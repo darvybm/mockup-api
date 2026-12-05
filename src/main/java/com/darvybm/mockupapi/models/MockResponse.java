@@ -1,11 +1,10 @@
 package com.darvybm.mockupapi.models;
 
 import jakarta.persistence.*;
+import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.UUID;
 
 @Data
 @AllArgsConstructor
@@ -14,14 +13,13 @@ import java.util.UUID;
 @Table(name = "mocks_response")
 public class MockResponse {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  private UUID id;
 
-    private String ruleTrigger;
-    private Integer statusCode;
+  private String ruleTrigger;
+  private Integer statusCode;
 
-    @Column(length = 60000)
-    private String body;
-
+  @Column(length = 60000)
+  private String body;
 }

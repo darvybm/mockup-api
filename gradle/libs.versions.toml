@@ -3,7 +3,7 @@ spring-boot = "4.2.0"
 spring-dependency-management = "1.1.7"
 jjwt = "0.13.0"
 spotless = "8.12.0"
-google-java-format = "1.37.0"
+google-java-format = "2.0.0"
 
 [libraries]
 jjwt-api = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jjwt" }
