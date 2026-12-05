@@ -1,0 +1,5 @@
+dist
+coverage
+public
+pnpm-lock.yaml
+src/lib/api/schema.d.ts
