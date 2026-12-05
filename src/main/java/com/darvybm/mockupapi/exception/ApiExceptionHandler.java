@@ -18,6 +18,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -27,6 +28,8 @@ import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DatabindException;
 
 /**
  * Turns every exception raised by REST controllers into an RFC 9457 problem detail. Standard Spring
@@ -79,6 +82,19 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             "Data conflict",
             "The request conflicts with existing data");
     return handleExceptionInternal(ex, problem, new HttpHeaders(), HttpStatus.CONFLICT, request);
+  }
+
+  /** E.g. a session whose user was deleted meanwhile. */
+  @ExceptionHandler(AuthenticationException.class)
+  ResponseEntity<Object> handleAuthentication(AuthenticationException ex, WebRequest request) {
+    ProblemDetail problem =
+        ProblemDetails.create(
+            HttpStatus.UNAUTHORIZED,
+            "unauthorized",
+            "Unauthorized",
+            "Authentication is required to access this resource");
+    return handleExceptionInternal(
+        ex, problem, new HttpHeaders(), HttpStatus.UNAUTHORIZED, request);
   }
 
   @ExceptionHandler(AccessDeniedException.class)
@@ -151,13 +167,36 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
+    String field = fieldPath(ex.getMostSpecificCause());
     ProblemDetail problem =
-        ProblemDetails.create(
-            status,
-            "malformed-request",
-            "Malformed request",
-            "The request body is missing or is not valid JSON");
+        field == null
+            ? ProblemDetails.create(
+                status,
+                "malformed-request",
+                "Malformed request",
+                "The request body is missing or is not valid JSON")
+            : ProblemDetails.validation(
+                List.of(new InvalidField(field, "has an invalid value or type")));
     return handleExceptionInternal(ex, problem, headers, status, request);
+  }
+
+  /**
+   * Path of the JSON field that could not be read, e.g. {@code responses[0].statusCode}, without
+   * exposing parser messages that mention internal class names.
+   */
+  private static String fieldPath(Throwable cause) {
+    if (!(cause instanceof DatabindException databind) || databind.getPath().isEmpty()) {
+      return null;
+    }
+    StringBuilder path = new StringBuilder();
+    for (JacksonException.Reference reference : databind.getPath()) {
+      if (reference.getPropertyName() != null) {
+        path.append(path.isEmpty() ? "" : ".").append(reference.getPropertyName());
+      } else if (reference.getIndex() >= 0) {
+        path.append('[').append(reference.getIndex()).append(']');
+      }
+    }
+    return path.isEmpty() ? null : path.toString();
   }
 
   /** Completes every problem detail with a type URI and the request path as instance. */

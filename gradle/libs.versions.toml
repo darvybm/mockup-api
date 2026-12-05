@@ -2,6 +2,7 @@
 spring-boot = "4.2.0"
 spring-dependency-management = "1.1.7"
 jjwt = "0.13.0"
+springdoc = "3.2.1"
 spotless = "8.12.0"
 google-java-format = "2.0.0"
 
@@ -9,6 +10,8 @@ google-java-format = "2.0.0"
 jjwt-api = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jjwt" }
 jjwt-impl = { module = "io.jsonwebtoken:jjwt-impl", version.ref = "jjwt" }
 jjwt-jackson = { module = "io.jsonwebtoken:jjwt-jackson", version.ref = "jjwt" }
+
+springdoc-openapi = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

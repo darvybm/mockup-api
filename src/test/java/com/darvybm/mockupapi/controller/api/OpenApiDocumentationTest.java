@@ -1,0 +1,38 @@
+package com.darvybm.mockupapi.controller.api;
+
+import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+
+class OpenApiDocumentationTest extends ApiTestSupport {
+
+  @Test
+  void specIsPublicAndDescribesOnlyTheManagementApi() throws Exception {
+    mockMvc
+        .perform(get("/v3/api-docs"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.info.title").value("MockupAPI management API"))
+        .andExpect(jsonPath("$.paths", hasKey("/api/projects")))
+        .andExpect(jsonPath("$.paths", hasKey("/api/projects/{projectId}/endpoints/{id}")))
+        .andExpect(jsonPath("$.paths", not(hasKey("/error/api"))))
+        .andExpect(jsonPath("$.components.schemas.ProblemDetail").exists())
+        .andExpect(jsonPath("$.paths['/api/projects'].post.responses['409']").exists());
+  }
+
+  @Test
+  void swaggerUiIsPublicWithItsOwnContentSecurityPolicy() throws Exception {
+    mockMvc
+        .perform(get("/swagger-ui/index.html"))
+        .andExpect(status().isOk())
+        .andExpect(
+            header()
+                .string(
+                    "Content-Security-Policy",
+                    org.hamcrest.Matchers.containsString("style-src 'self' 'unsafe-inline'")));
+  }
+}

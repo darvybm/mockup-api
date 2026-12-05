@@ -59,10 +59,10 @@ class SecurityConfigTest {
     @Test
     @WithMockUser(roles = "USER")
     void unsafeRequestWithCsrfTokenPassesSecurity() throws Exception {
-      // No controller exists yet, so passing security means reaching the 404 for the route.
+      // No controller handles this route: passing security means reaching its 404.
       mockMvc
           .perform(
-              post("/api/projects")
+              post("/api/no-such-route")
                   .with(csrf())
                   .contentType(MediaType.APPLICATION_JSON)
                   .content("{}"))

@@ -374,7 +374,7 @@ class MockEngineIntegrationTest {
     endpoint(HttpMethod.POST, "/upload", "{}");
     byte[] large = new byte[1024 * 1024 + 1];
 
-    mockMvc.perform(post(base + "/upload").content(large)).andExpect(status().isPayloadTooLarge());
+    mockMvc.perform(post(base + "/upload").content(large)).andExpect(status().is(413));
   }
 
   @Test

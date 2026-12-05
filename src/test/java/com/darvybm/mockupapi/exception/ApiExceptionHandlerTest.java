@@ -152,4 +152,17 @@ class ApiExceptionHandlerTest {
         .andExpect(jsonPath("$.traceId", hasLength(12)))
         .andExpect(content().string(not(containsString("hunter2"))));
   }
+
+  @Test
+  void wrongJsonTypeNamesTheFieldWithoutParserDetails() throws Exception {
+    var result =
+        mockMvc.perform(
+            post("/api/test/validate")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"Ana\", \"count\": \"many\"}"));
+
+    expectProblem(result, 400, "validation-error", "/api/test/validate")
+        .andExpect(jsonPath("$.errors[0].field").value("count"))
+        .andExpect(content().string(not(containsString("java"))));
+  }
 }
