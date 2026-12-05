@@ -8,16 +8,26 @@ import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.FrameOptionsConfig;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
 /**
- * Two filter chains: the REST API answers security failures with JSON problem details, while the
- * server-rendered UI uses form login. Both share the session and require a CSRF token on unsafe
- * requests (as a form field or the {@code X-CSRF-TOKEN} header).
+ * Three filter chains:
+ *
+ * <ul>
+ *   <li>Mock APIs ({@code /m/**}): public and stateless; their own authentication is checked by the
+ *       engine according to each project's settings.
+ *   <li>REST API ({@code /api/**}): answers security failures with JSON problem details.
+ *   <li>Server-rendered UI: form login.
+ * </ul>
+ *
+ * The API and the UI share the session and require a CSRF token on unsafe requests (as a form field
+ * or the {@code X-CSRF-TOKEN} header).
  */
 @Configuration
 @EnableWebSecurity
@@ -34,6 +44,20 @@ public class SecurityConfig {
   @Bean
   public PasswordEncoder passwordEncoder() {
     return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+  }
+
+  @Bean
+  @Order(0)
+  public SecurityFilterChain mockApiSecurityFilterChain(HttpSecurity http) throws Exception {
+    return http.securityMatcher("/m/**")
+        .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+        .csrf(AbstractHttpConfigurer::disable)
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .requestCache(AbstractHttpConfigurer::disable)
+        .securityContext(AbstractHttpConfigurer::disable)
+        .anonymous(AbstractHttpConfigurer::disable)
+        .build();
   }
 
   @Bean
@@ -55,13 +79,10 @@ public class SecurityConfig {
             auth.requestMatchers(
                     "/login", "/error/**", "/css/**", "/js/**", "/assets/**", "/favicon.ico")
                 .permitAll()
-                .requestMatchers("/m/**")
-                .permitAll()
                 .requestMatchers("/admin/**")
                 .hasRole(ADMIN)
                 .anyRequest()
                 .authenticated())
-        .csrf(csrf -> csrf.ignoringRequestMatchers("/m/**"))
         .formLogin(
             login -> login.loginPage("/login").defaultSuccessUrl("/projects", true).permitAll())
         .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
