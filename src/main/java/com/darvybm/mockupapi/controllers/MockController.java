@@ -1,8 +1,7 @@
 package com.darvybm.mockupapi.controllers;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.darvybm.mockupapi.models.Mock;
 import com.darvybm.mockupapi.models.MockResponse;
 import com.darvybm.mockupapi.payload.request.MockRequest;
@@ -24,7 +23,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -91,7 +90,7 @@ public class MockController {
             Map<String, String> headersMap = objectMapper.readValue(headersJson, new TypeReference<Map<String, String>>() {});
             // Convertir el Map a una lista de entradas (clave, valor)
             return new ArrayList<>(headersMap.entrySet());
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             e.printStackTrace();
             // Manejar la excepción si hay un problema al parsear los headers
             return Collections.emptyList();
