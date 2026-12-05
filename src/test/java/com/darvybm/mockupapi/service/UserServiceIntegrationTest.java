@@ -22,11 +22,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @Transactional
+@WithMockUser(roles = "ADMIN")
 class UserServiceIntegrationTest {
 
   @Autowired private UserService userService;
@@ -202,5 +205,39 @@ class UserServiceIntegrationTest {
   void missingUserIsNotFound() {
     assertThatThrownBy(() -> userService.get(UUID.randomUUID()))
         .isInstanceOf(ResourceNotFoundException.class);
+  }
+
+  @Test
+  @WithMockUser(roles = "USER")
+  void administrationRequiresAdminRole() {
+    UserCreateRequest request =
+        new UserCreateRequest("X", "intruder", "intruder@example.com", "Secret123", UserRole.USER);
+
+    assertThatThrownBy(() -> userService.list(null, PageRequest.of(0, 10)))
+        .isInstanceOf(AccessDeniedException.class);
+    assertThatThrownBy(() -> userService.create(request)).isInstanceOf(AccessDeniedException.class);
+    assertThatThrownBy(() -> userService.delete(admin.getId(), admin))
+        .isInstanceOf(AccessDeniedException.class);
+  }
+
+  @Test
+  @WithMockUser(roles = "USER")
+  void anyUserCanChangeOwnPassword() {
+    UUID ana = createUserAsAdmin("ana");
+    User anaUser = userRepository.findById(ana).orElseThrow();
+
+    userService.changeOwnPassword(anaUser, new PasswordChangeRequest("Secret123", "NewPass456"));
+  }
+
+  private UUID createUserAsAdmin(String username) {
+    return userRepository
+        .saveAndFlush(
+            new User(
+                "Test " + username,
+                username,
+                username + "@example.com",
+                passwordEncoder.encode("Secret123"),
+                UserRole.USER))
+        .getId();
   }
 }

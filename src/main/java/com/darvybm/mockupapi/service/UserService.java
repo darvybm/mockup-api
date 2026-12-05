@@ -20,15 +20,21 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** User administration and self-service account operations. */
+/**
+ * User administration (administrators only, enforced on each method) and self-service account
+ * operations for any authenticated user.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserService {
+
+  private static final String ADMIN_ONLY = "hasRole('ADMIN')";
 
   private final UserRepository userRepository;
   private final ProjectRepository projectRepository;
@@ -36,6 +42,7 @@ public class UserService {
   private final UserMapper userMapper;
   private final EntityValidator entityValidator;
 
+  @PreAuthorize(ADMIN_ONLY)
   public PageResponse<UserResponse> list(String query, Pageable pageable) {
     Page<User> page =
         query == null || query.isBlank()
@@ -44,11 +51,13 @@ public class UserService {
     return PageResponse.of(page, userMapper::toResponse);
   }
 
+  @PreAuthorize(ADMIN_ONLY)
   public UserResponse get(UUID id) {
     return userMapper.toResponse(find(id));
   }
 
   @Transactional
+  @PreAuthorize(ADMIN_ONLY)
   public UserResponse create(UserCreateRequest request) {
     String username = normalize(request.username());
     String email = normalize(request.email());
@@ -71,6 +80,7 @@ public class UserService {
   }
 
   @Transactional
+  @PreAuthorize(ADMIN_ONLY)
   public UserResponse update(UUID id, UserUpdateRequest request, User actingUser) {
     User user = find(id);
     String email = normalize(request.email());
@@ -100,6 +110,7 @@ public class UserService {
   }
 
   @Transactional
+  @PreAuthorize(ADMIN_ONLY)
   public void resetPassword(UUID id, PasswordResetRequest request) {
     User user = find(id);
     user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
@@ -116,6 +127,7 @@ public class UserService {
 
   /** Deletes a user together with all of their projects. */
   @Transactional
+  @PreAuthorize(ADMIN_ONLY)
   public void delete(UUID id, User actingUser) {
     User user = find(id);
     if (user.getId().equals(actingUser.getId())) {

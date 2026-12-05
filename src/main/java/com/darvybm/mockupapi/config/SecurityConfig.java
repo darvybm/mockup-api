@@ -1,36 +1,76 @@
 package com.darvybm.mockupapi.config;
 
 import com.darvybm.mockupapi.model.enums.UserRole;
+import com.darvybm.mockupapi.security.ProblemDetailsSecurityHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.FrameOptionsConfig;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
+/**
+ * Two filter chains: the REST API answers security failures with JSON problem details, while the
+ * server-rendered UI uses form login. Both share the session and require a CSRF token on unsafe
+ * requests (as a form field or the {@code X-CSRF-TOKEN} header).
+ */
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
+  static final String CONTENT_SECURITY_POLICY =
+      "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; "
+          + "form-action 'self'; frame-ancestors 'none'";
+
+  private static final String ADMIN = UserRole.ADMIN.name();
+
+  /** Stores hashes with an algorithm prefix (e.g. {@code {bcrypt}}) so it can evolve later. */
   @Bean
   public PasswordEncoder passwordEncoder() {
-    return new BCryptPasswordEncoder();
+    return PasswordEncoderFactories.createDelegatingPasswordEncoder();
   }
 
   @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    return http.csrf(AbstractHttpConfigurer::disable)
+  @Order(1)
+  public SecurityFilterChain apiSecurityFilterChain(
+      HttpSecurity http, ProblemDetailsSecurityHandler problemHandler) throws Exception {
+    return http.securityMatcher("/api/**")
         .authorizeHttpRequests(auth ->
-            auth.requestMatchers("/error/**", "/assets/**", "/css/**", "/js/**")
+            auth.requestMatchers("/api/admin/**").hasRole(ADMIN).anyRequest().authenticated())
+        .exceptionHandling(exceptions ->
+            exceptions.authenticationEntryPoint(problemHandler).accessDeniedHandler(problemHandler))
+        .build();
+  }
+
+  @Bean
+  @Order(2)
+  public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) throws Exception {
+    return http.authorizeHttpRequests(auth ->
+            auth.requestMatchers(
+                    "/login", "/error/**", "/css/**", "/js/**", "/assets/**", "/favicon.ico")
                 .permitAll()
-                .requestMatchers("/manage/**")
-                .hasRole(UserRole.ADMIN.name())
+                .requestMatchers("/m/**")
+                .permitAll()
+                .requestMatchers("/admin/**")
+                .hasRole(ADMIN)
                 .anyRequest()
                 .authenticated())
-        .formLogin(login -> login.loginPage("/login").defaultSuccessUrl("/projects").permitAll())
+        .csrf(csrf -> csrf.ignoringRequestMatchers("/m/**"))
+        .formLogin(
+            login -> login.loginPage("/login").defaultSuccessUrl("/projects", true).permitAll())
         .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
+        .headers(headers ->
+            headers
+                .frameOptions(FrameOptionsConfig::deny)
+                .referrerPolicy(
+                    referrer -> referrer.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY)))
         .build();
   }
 }
