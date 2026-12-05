@@ -4,9 +4,9 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.darvybm.mockupapi.exception.ProblemDetails;
@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -71,46 +72,30 @@ class SecurityConfigTest {
   }
 
   @Nested
-  class Web {
+  class OtherRoutes {
 
     @Test
-    void anonymousPageRequestRedirectsToLogin() throws Exception {
+    void serverServesNoFrontendRoutes() throws Exception {
       mockMvc
-          .perform(get("/projects"))
-          .andExpect(status().is3xxRedirection())
-          .andExpect(redirectedUrl("/login"));
+          .perform(get("/projects/3f2a1c9e"))
+          .andExpect(status().isNotFound())
+          .andExpect(forwardedUrl(null));
+      mockMvc.perform(get("/")).andExpect(status().isNotFound());
     }
 
     @Test
-    void loginPageIsPublicAndSendsSecurityHeaders() throws Exception {
+    void otherRoutesAreStatelessAndSendSecurityHeaders() throws Exception {
       mockMvc
-          .perform(get("/login"))
-          .andExpect(status().isOk())
+          .perform(get("/anything"))
           .andExpect(header().string("X-Frame-Options", "DENY"))
-          .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
           .andExpect(
-              header().string("Content-Security-Policy", SecurityConfig.CONTENT_SECURITY_POLICY));
-    }
-
-    @Test
-    @WithMockUser(roles = "USER")
-    void adminPagesRequireAdminRole() throws Exception {
-      mockMvc.perform(get("/admin/users")).andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "USER")
-    void logoutRequiresPostWithCsrfToken() throws Exception {
-      mockMvc.perform(post("/logout")).andExpect(status().isForbidden());
-      mockMvc
-          .perform(post("/logout").with(csrf()))
-          .andExpect(status().is3xxRedirection())
-          .andExpect(redirectedUrl("/login?logout"));
+              header().string("Content-Security-Policy", SecurityConfig.CONTENT_SECURITY_POLICY))
+          .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
     }
 
     @Test
     void publicMockRoutesNeedNoSessionOrCsrfToken() throws Exception {
-      // The mock engine is not implemented yet: reaching the 404 proves the route is public.
+      // No project uses this id: reaching the engine's 404 proves the route is public.
       mockMvc.perform(post("/m/k3x9q2/books")).andExpect(status().isNotFound());
     }
   }

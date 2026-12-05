@@ -45,9 +45,10 @@ public class OpenApiConfig {
                 .title("MockupAPI management API")
                 .version("0.1.0")
                 .description(
-                    "Manage projects, mock endpoints and users. Sign in at /login first: requests"
-                        + " use the session cookie, and unsafe requests must send the XSRF-TOKEN"
-                        + " cookie value in the X-XSRF-TOKEN header. Swagger UI does both.")
+                    "Manage projects, mock endpoints and users. Sign in with POST /api/auth/login:"
+                        + " later requests use the session cookie, and unsafe requests must send"
+                        + " the XSRF-TOKEN cookie value in the X-XSRF-TOKEN header. Swagger UI"
+                        + " does both.")
                 .license(new License().name("MIT")))
         .components(
             new Components()
@@ -58,7 +59,7 @@ public class OpenApiConfig {
                         .type(SecurityScheme.Type.APIKEY)
                         .in(SecurityScheme.In.COOKIE)
                         .name("JSESSIONID")
-                        .description("Session cookie obtained by signing in at /login")))
+                        .description("Session cookie obtained from POST /api/auth/login")))
         .addSecurityItem(new SecurityRequirement().addList("session"));
   }
 

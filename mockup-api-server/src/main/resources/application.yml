@@ -29,6 +29,12 @@ spring:
         max-page-size: 100
 
 server:
+  servlet:
+    session:
+      cookie:
+        # The session cookie is never readable by JavaScript and is not sent on cross-site requests
+        http-only: true
+        same-site: lax
   error:
     # Custom error pages and problem details; never expose internal details
     path: /error

@@ -15,7 +15,7 @@ class ApiErrorControllerTest {
   private final ApiErrorController controller = new ApiErrorController();
 
   private static MockHttpServletRequest errorRequest(Integer status, String uri) {
-    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/error/api");
+    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/error");
     request.setAttribute(RequestDispatcher.ERROR_STATUS_CODE, status);
     request.setAttribute(RequestDispatcher.ERROR_REQUEST_URI, uri);
     return request;
@@ -32,7 +32,7 @@ class ApiErrorControllerTest {
     ProblemDetail problem = response.getBody();
     assertThat(problem).isNotNull();
     assertThat(problem.getType()).isEqualTo(ProblemDetails.typeUri("not-found"));
-    assertThat(problem.getDetail()).isEqualTo("No API route matches this path");
+    assertThat(problem.getDetail()).isEqualTo("No route matches this path");
     assertThat(problem.getInstance()).hasToString("/api/unknown");
   }
 

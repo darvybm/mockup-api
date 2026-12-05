@@ -4,6 +4,7 @@ import com.darvybm.mockupapi.exception.ProblemDetails;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
+import org.springframework.boot.webmvc.error.ErrorController;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -12,12 +13,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Renders container-level errors on {@code /api/} paths (e.g. unknown routes) as problem details.
+ * Renders errors raised outside controllers (unknown routes, filters) as RFC 9457 problem details.
+ * The application serves a single-page app, so there are no HTML error pages: the SPA shows its
+ * own.
  */
 @RestController
-public class ApiErrorController {
+public class ApiErrorController implements ErrorController {
 
-  @RequestMapping("/error/api")
+  @RequestMapping("/error")
   public ResponseEntity<ProblemDetail> handleError(HttpServletRequest request) {
     Object code = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
     HttpStatus status =
@@ -26,7 +29,7 @@ public class ApiErrorController {
             : HttpStatus.INTERNAL_SERVER_ERROR;
     String detail =
         status == HttpStatus.NOT_FOUND
-            ? "No API route matches this path"
+            ? "No route matches this path"
             : status.is5xxServerError() ? "An unexpected error occurred" : status.getReasonPhrase();
 
     ProblemDetail problem =
