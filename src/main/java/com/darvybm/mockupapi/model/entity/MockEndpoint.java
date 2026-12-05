@@ -24,10 +24,12 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 
 /** A hand-defined route of a project, answered by one of its responses. */
 @Getter
@@ -38,12 +40,14 @@ import lombok.Setter;
     name = "mock_endpoints",
     uniqueConstraints =
         @UniqueConstraint(
-            name = "uk_endpoints_project_method_path",
-            columnNames = {"project_id", "method", "path_template"}))
+            name = "uk_endpoints_project_method_route",
+            columnNames = {"project_id", "method", "route_key"}))
 @SingleDefaultResponse
 public class MockEndpoint extends BaseEntity {
 
   public static final int MAX_RESPONSES = 20;
+
+  private static final Pattern PATH_PARAM = Pattern.compile("\\{[^}/]+}");
 
   @NotNull
   @Setter(AccessLevel.PACKAGE)
@@ -68,8 +72,17 @@ public class MockEndpoint extends BaseEntity {
   @NotBlank
   @Size(max = 255)
   @ValidPathTemplate
+  @Setter(AccessLevel.NONE)
   @Column(name = "path_template", nullable = false, length = 255)
   private String pathTemplate;
+
+  /**
+   * Path template with parameter names erased, e.g. {@code /users/{}}. Two endpoints with the same
+   * method and route key would match the same requests, so the pair is unique per project.
+   */
+  @Setter(AccessLevel.NONE)
+  @Column(name = "route_key", nullable = false, length = 255)
+  private String routeKey;
 
   @Column(nullable = false)
   private boolean enabled = true;
@@ -90,10 +103,31 @@ public class MockEndpoint extends BaseEntity {
   @OrderBy("defaultResponse DESC, priority ASC")
   private List<EndpointResponse> responses = new ArrayList<>();
 
+  /** Number of responses, computed in the same query to avoid loading the collection. */
+  @Setter(AccessLevel.NONE)
+  @Formula("(select count(*) from endpoint_responses r where r.endpoint_id = id)")
+  private int responseCount;
+
   public MockEndpoint(String name, HttpMethod method, String pathTemplate) {
     this.name = name;
     this.method = method;
-    this.pathTemplate = pathTemplate;
+    setPathTemplate(pathTemplate);
+  }
+
+  public void setPathTemplate(String pathTemplate) {
+    this.pathTemplate = pathTemplate == null ? null : pathTemplate.strip();
+    this.routeKey = routeKeyOf(this.pathTemplate);
+  }
+
+  /** Erases parameter names so that equivalent templates share the same key. */
+  public static String routeKeyOf(String pathTemplate) {
+    return pathTemplate == null ? null : PATH_PARAM.matcher(pathTemplate).replaceAll("{}");
+  }
+
+  /** Removes every response; used when an endpoint is saved as a whole. */
+  public void clearResponses() {
+    responses.forEach(response -> response.setEndpoint(null));
+    responses.clear();
   }
 
   public List<EndpointResponse> getResponses() {

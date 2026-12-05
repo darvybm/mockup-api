@@ -12,8 +12,12 @@ public interface MockEndpointRepository extends JpaRepository<MockEndpoint, UUID
 
   Page<MockEndpoint> findAllByProjectId(UUID projectId, Pageable pageable);
 
-  Optional<MockEndpoint> findByIdAndProjectOwnerId(UUID id, UUID ownerId);
+  Optional<MockEndpoint> findByIdAndProjectId(UUID id, UUID projectId);
 
-  boolean existsByProjectIdAndMethodAndPathTemplate(
-      UUID projectId, HttpMethod method, String pathTemplate);
+  long countByProjectId(UUID projectId);
+
+  boolean existsByProjectIdAndMethodAndRouteKey(UUID projectId, HttpMethod method, String routeKey);
+
+  boolean existsByProjectIdAndMethodAndRouteKeyAndIdNot(
+      UUID projectId, HttpMethod method, String routeKey, UUID id);
 }

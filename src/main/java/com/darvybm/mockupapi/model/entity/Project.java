@@ -25,6 +25,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 
 /** A mock API owned by a user, reachable at {@code /m/{publicId}/...}. */
 @Getter
@@ -43,6 +44,7 @@ import lombok.Setter;
 public class Project extends BaseEntity {
 
   public static final int PUBLIC_ID_LENGTH = 8;
+  public static final int MAX_ENDPOINTS = 200;
 
   private static final String PUBLIC_ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
   private static final SecureRandom RANDOM = new SecureRandom();
@@ -77,6 +79,11 @@ public class Project extends BaseEntity {
   @OrderBy("pathTemplate ASC, method ASC")
   private List<MockEndpoint> endpoints = new ArrayList<>();
 
+  /** Number of endpoints, computed in the same query to avoid loading the collection. */
+  @Setter(AccessLevel.NONE)
+  @Formula("(select count(*) from mock_endpoints e where e.project_id = id)")
+  private int endpointCount;
+
   public Project(User owner, String name, String description) {
     this.owner = owner;
     setName(name);
@@ -88,13 +95,23 @@ public class Project extends BaseEntity {
     this.name = name == null ? null : name.strip();
   }
 
-  /** Assigns a new random public id; the previous public URL stops working. */
-  public void regeneratePublicId() {
+  /** Returns a random candidate public id; uniqueness is checked by the caller. */
+  public static String randomPublicId() {
     StringBuilder id = new StringBuilder(PUBLIC_ID_LENGTH);
     for (int i = 0; i < PUBLIC_ID_LENGTH; i++) {
       id.append(PUBLIC_ID_ALPHABET.charAt(RANDOM.nextInt(PUBLIC_ID_ALPHABET.length())));
     }
-    this.publicId = id.toString();
+    return id.toString();
+  }
+
+  /** Changes the public id; the previous public URL stops working. */
+  public void changePublicId(String publicId) {
+    this.publicId = publicId;
+  }
+
+  /** Assigns a new random public id; the previous public URL stops working. */
+  public void regeneratePublicId() {
+    changePublicId(randomPublicId());
   }
 
   public List<MockEndpoint> getEndpoints() {
