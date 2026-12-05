@@ -6,8 +6,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import com.darvybm.mockupapi.model.entity.User;
 import com.darvybm.mockupapi.model.enums.UserRole;
 import com.darvybm.mockupapi.repository.UserRepository;
+import com.darvybm.mockupapi.support.IntegrationTest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -19,7 +19,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Shared setup for API tests: real services and database, a signed-in user and CSRF token. */
-@SpringBootTest
+@IntegrationTest
 @AutoConfigureMockMvc
 @Transactional
 abstract class ApiTestSupport {

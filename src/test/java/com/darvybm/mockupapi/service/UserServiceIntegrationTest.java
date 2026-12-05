@@ -15,19 +15,19 @@ import com.darvybm.mockupapi.model.entity.User;
 import com.darvybm.mockupapi.model.enums.UserRole;
 import com.darvybm.mockupapi.repository.ProjectRepository;
 import com.darvybm.mockupapi.repository.UserRepository;
+import com.darvybm.mockupapi.support.IntegrationTest;
 import jakarta.persistence.EntityManager;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest
+@IntegrationTest
 @Transactional
 @WithMockUser(roles = "ADMIN")
 class UserServiceIntegrationTest {

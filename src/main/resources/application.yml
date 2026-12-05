@@ -1,0 +1,73 @@
+# Base configuration shared by every environment. Environment-specific values live in the
+# profile documents below; secrets always come from environment variables.
+
+spring:
+  application:
+    name: mockup-api
+  profiles:
+    default: dev
+  threads:
+    virtual:
+      # Java 21 virtual threads: simulated mock latency does not block platform threads
+      enabled: true
+  jpa:
+    # Keep database sessions within service transactions only
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks that it matches the entities
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  jackson:
+    deserialization:
+      # Omitted numeric and boolean fields take their default (0 / false), as in Jackson 2
+      fail-on-null-for-primitives: false
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+
+server:
+  error:
+    # Custom error pages and problem details; never expose internal details
+    path: /error
+    whitelabel:
+      enabled: false
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+
+springdoc:
+  # OpenAPI documentation of the management API, served by Swagger UI
+  paths-to-match: /api/**
+  default-produces-media-type: application/json
+  swagger-ui:
+    path: /swagger-ui.html
+    csrf:
+      enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+
+mockupapi:
+  admin:
+    # Initial administrator; set MOCKUPAPI_ADMIN_PASSWORD to choose its password
+    bootstrap-enabled: true
+  sample-data:
+    enabled: false
+
+---
+# Local development: PostgreSQL from compose.yaml (started by Spring Boot) and sample data.
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+mockupapi:
+  sample-data:
+    enabled: true
+
+logging:
+  level:
+    com.darvybm.mockupapi: DEBUG

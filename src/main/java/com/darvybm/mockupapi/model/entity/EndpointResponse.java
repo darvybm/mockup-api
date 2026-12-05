@@ -13,7 +13,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.OneToMany;
@@ -105,8 +104,8 @@ public class EndpointResponse extends BaseEntity {
           @NotNull @Size(max = 2000) String>
       headers = new LinkedHashMap<>();
 
-  @Lob
   @Size(max = MAX_BODY_LENGTH)
+  @Column(length = MAX_BODY_LENGTH)
   private String body;
 
   /** Whether {@link #body} and header values contain {@code {{...}}} template expressions. */

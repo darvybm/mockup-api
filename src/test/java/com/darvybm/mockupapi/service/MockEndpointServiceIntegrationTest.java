@@ -16,6 +16,7 @@ import com.darvybm.mockupapi.model.enums.RuleOperator;
 import com.darvybm.mockupapi.model.enums.RuleSource;
 import com.darvybm.mockupapi.model.enums.UserRole;
 import com.darvybm.mockupapi.repository.UserRepository;
+import com.darvybm.mockupapi.support.IntegrationTest;
 import jakarta.persistence.EntityManager;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
@@ -23,11 +24,10 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest
+@IntegrationTest
 @Transactional
 class MockEndpointServiceIntegrationTest {
 
