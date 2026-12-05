@@ -129,8 +129,6 @@
         <script>
             function confirmDelete(id) {
 
-                console.log(id);
-                console.log("confirmDelete");
 
                 Swal.fire({
                     title: "¿Estás seguro de eliminar este Mock?",
@@ -147,7 +145,6 @@
 
             function deleteMock(id) {
 
-                console.log("deleteMock")
 
                 $.ajax({
                     type: 'GET',

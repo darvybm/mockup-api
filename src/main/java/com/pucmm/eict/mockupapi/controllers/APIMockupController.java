@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -98,7 +99,7 @@ public class APIMockupController {
             }
 
             if ("GET".equalsIgnoreCase(request.getMethod())) {
-                String requestQueryString = request.getQueryString();
+                String requestQueryString = Objects.requireNonNullElse(request.getQueryString(), "");
                 for(MockResponse response : mock.getResponses()){
                     if(requestQueryString.toLowerCase().contains(response.getRuleTrigger().toLowerCase())){
                         responseBody = response.getBody();

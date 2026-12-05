@@ -571,7 +571,6 @@
 
 <script th:inline="javascript">
     function createMock() {
-        console.log("Creando mock...");
 
         var mockData = {
             name: $('#name').val(),
@@ -589,7 +588,6 @@
             responses: prepareResponses(),
         };
 
-        console.log(mockData);
 
         $.ajax({
             type: 'POST',
@@ -597,7 +595,6 @@
             contentType: 'application/json',
             data: JSON.stringify(mockData),
             success: function (response) {
-                console.log("ENTRO A SUCCESS")
                 Swal.fire({
                     icon: 'success',
                     title: 'Mock Creado exitosamente',
@@ -621,7 +618,6 @@
     }
 
     function updateMock() {
-        console.log("Actualizando mock...");
 
         var mockData = {
             name: $('#name').val(),
@@ -638,7 +634,6 @@
             responses: prepareResponses(),
         };
 
-        console.log(mockData);
 
         var id = $('#mockID').val()
 

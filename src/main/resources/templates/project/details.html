@@ -109,8 +109,6 @@
         <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>
             function confirmDelete(id) {
-                console.log(id);
-                console.log("confirmDelete");
                 Swal.fire({
                     title: "¿Estás seguro de eliminar este Mock?",
                     text: "Los datos del mock serán eliminados.",
@@ -125,7 +123,6 @@
             }
 
             function deleteMock(id) {
-                console.log("deleteMock")
                 $.ajax({
                     type: 'GET',
                     url: '/mocks/delete/' + id,
