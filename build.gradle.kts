@@ -64,7 +64,6 @@ spotless {
                 .get(),
         )
         removeUnusedImports()
-        formatAnnotations()
         trimTrailingWhitespace()
         endWithNewline()
     }
