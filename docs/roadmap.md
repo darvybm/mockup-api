@@ -1,0 +1,46 @@
+# Características por implementar
+
+Ideas acordadas para la interfaz nueva, ordenadas por estado. Cada una se diseña vista por vista
+antes de construirla.
+
+## En curso: editor de endpoints
+
+| Característica | Estado | Notas |
+| --- | --- | --- |
+| Reglas como sección propia ("Cuándo se envía") | Hecho | Encima de cuerpo, headers y comportamiento, porque decide qué respuesta se envía. |
+| Duplicar una respuesta | Hecho | La copia queda justo después de la original y siempre es condicional. |
+| Respuestas desde plantilla | Hecho | 404, 401, 403, 422, 429 y 500, cada una con una regla inicial, cuerpo y headers típicos. |
+| Reordenar respuestas arrastrando | Hecho | Asa en las pestañas condicionales e indicador de dónde caerá. Los botones de mover siguen disponibles para teclado. |
+| Copiar como cURL o fetch | Pendiente | Desde el menú de cada endpoint y desde el editor. |
+| Editor de código real | Pendiente | CodeMirror en tema claro, validación JSON en línea y autocompletado de variables de plantilla. |
+| Probar en vivo | Pendiente | Panel que evalúa la configuración actual, aunque no esté guardada: qué respuesta gana, latencia, fallos, estado, headers y cuerpo. |
+| Estadísticas de uso como línea de tendencia | Pendiente | En las tarjetas del listado y en el detalle. Datos de ejemplo en modo mock; el servidor todavía no guarda el uso. |
+
+## Para más adelante
+
+### Historial de cambios del endpoint
+
+Ver qué cambió, quién lo cambió y cuándo, y volver a una versión anterior. Hay que tomarlo con
+pinzas: implica guardar versiones en el servidor, decidir cuánto tiempo se conservan y cómo se
+muestran las diferencias. Antes de construirlo hace falta una propuesta propia.
+
+### Agrupar y reordenar endpoints
+
+Agrupar endpoints en carpetas o secciones definidas por el usuario (hoy se agrupan solo por
+recurso) y cambiar su orden en el listado.
+
+### Plantillas de proyecto
+
+Crear un proyecto a partir de una plantilla con endpoints y respuestas listos, como el proyecto de
+ejemplo de la Pokédex.
+
+### Duplicar un proyecto
+
+Copiar un proyecto completo, con sus endpoints y respuestas, para partir de él.
+
+## Necesita trabajo en el servidor
+
+- **Estadísticas de uso.** El servidor ya emite un evento por cada petición atendida, pero nada lo
+  guarda. Hace falta un listener y una tabla de agregados por endpoint y por hora.
+- **Plantillas en el cuerpo.** El servidor guarda la marca de "plantilla", pero todavía no sustituye
+  las variables (`{{request.path.id}}`, `{{faker.person.fullName}}`, etc.).

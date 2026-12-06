@@ -47,9 +47,24 @@ export const routes: RouteObject[] = [
               placeholder("resources", "nav.resources"),
               placeholder("resources/new", "nav.newResource"),
               placeholder("resources/:resourceId", "nav.resources"),
-              placeholder("endpoints", "nav.endpoints"),
-              placeholder("endpoints/new", "nav.newEndpoint"),
-              placeholder("endpoints/:endpointId", "nav.endpoints"),
+              {
+                path: "endpoints",
+                handle: page("nav.endpoints"),
+                lazy: async () => ({
+                  Component: (await import("@/features/endpoints/EndpointsPage")).EndpointsPage,
+                }),
+              },
+              {
+                path: "endpoints/:endpointId",
+                handle: page("nav.endpoints"),
+                lazy: async () => ({
+                  Component: (await import("@/features/endpoints/editor/EndpointEditorPage"))
+                    .EndpointEditorPage,
+                }),
+              },
+              placeholder("streams", "nav.streams"),
+              placeholder("webhooks", "nav.webhooks"),
+              placeholder("scenarios", "nav.scenarios"),
               placeholder("console", "nav.console"),
               placeholder("inspector", "nav.inspector"),
               placeholder("snapshots", "nav.snapshots"),
