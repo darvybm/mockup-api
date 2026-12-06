@@ -71,6 +71,10 @@ spring:
       on-profile: dev
 
 mockupapi:
+  admin:
+    # Fixed development credentials, never used outside the dev profile
+    username: admin
+    password: admin123
   sample-data:
     enabled: true
 
