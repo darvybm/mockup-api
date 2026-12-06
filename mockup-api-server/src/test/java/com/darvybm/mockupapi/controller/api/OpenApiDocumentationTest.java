@@ -1,5 +1,7 @@
 package com.darvybm.mockupapi.controller.api;
 
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -22,6 +24,23 @@ class OpenApiDocumentationTest extends ApiTestSupport {
         .andExpect(jsonPath("$.paths", not(hasKey("/error/api"))))
         .andExpect(jsonPath("$.components.schemas.ProblemDetail").exists())
         .andExpect(jsonPath("$.paths['/api/projects'].post.responses['409']").exists());
+  }
+
+  @Test
+  void responseFieldsAreRequiredAndOnlyNullableOnesAcceptNull() throws Exception {
+    String schemas = "$.components.schemas.";
+    mockMvc
+        .perform(get("/v3/api-docs"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath(schemas + "UserResponse.required", hasItems("id", "name", "role")))
+        .andExpect(jsonPath(schemas + "ProjectResponse.required", hasItems("description")))
+        .andExpect(
+            jsonPath(schemas + "ProjectResponse.properties.description.type", hasItem("null")))
+        .andExpect(jsonPath(schemas + "ProjectResponse.properties.name.type", not(hasItem("null"))))
+        .andExpect(
+            jsonPath(schemas + "PageResponseProjectSummaryResponse.required", hasItems("content")))
+        // Request bodies keep the required fields derived from their validation annotations.
+        .andExpect(jsonPath(schemas + "ProjectRequest.required", not(hasItem("description"))));
   }
 
   @Test

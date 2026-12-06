@@ -5,17 +5,18 @@ import com.darvybm.mockupapi.model.enums.HttpMethod;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /** Full endpoint view, including every response and rule. */
 public record EndpointDetailResponse(
     UUID id,
     UUID projectId,
     String name,
-    String description,
+    @Nullable String description,
     HttpMethod method,
     String pathTemplate,
     boolean enabled,
-    Instant expiresAt,
+    @Nullable Instant expiresAt,
     AuthMode authMode,
     List<EndpointResponseDto> responses,
     Instant createdAt,

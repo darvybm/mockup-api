@@ -3,6 +3,7 @@ package com.darvybm.mockupapi.dto.response;
 import com.darvybm.mockupapi.model.enums.HttpMethod;
 import java.time.Instant;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /** Lightweight endpoint view for lists. */
 public record EndpointSummaryResponse(
@@ -11,6 +12,6 @@ public record EndpointSummaryResponse(
     HttpMethod method,
     String pathTemplate,
     boolean enabled,
-    Instant expiresAt,
+    @Nullable Instant expiresAt,
     int responseCount,
     Instant updatedAt) {}

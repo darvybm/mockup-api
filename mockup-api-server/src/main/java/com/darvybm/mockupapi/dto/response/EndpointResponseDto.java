@@ -4,6 +4,7 @@ import com.darvybm.mockupapi.model.enums.MatchMode;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Output view of an endpoint response. Named with a {@code Dto} suffix because the entity itself is
@@ -18,7 +19,7 @@ public record EndpointResponseDto(
     int statusCode,
     String contentType,
     Map<String, String> headers,
-    String body,
+    @Nullable String body,
     boolean templated,
     int delayMinMs,
     int delayMaxMs,
