@@ -3,7 +3,15 @@
     "appName": "MockupAPI",
     "loading": "Cargando…",
     "retry": "Reintentar",
-    "backHome": "Volver al inicio"
+    "backHome": "Volver al inicio",
+    "close": "Cerrar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "soon": "Pronto",
+    "search": "Buscar",
+    "openMenu": "Abrir menú"
   },
   "errors": {
     "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
@@ -13,10 +21,179 @@
     "maxLength": "Máximo {{max}} caracteres."
   },
   "landing": {
-    "tagline": "Tu API lista en 60 segundos.",
-    "description": "Describe qué datos tiene tu producto y obtén endpoints, datos realistas, paginación y validación al instante, mientras el backend real se construye.",
+    "nav": {
+      "label": "Secciones",
+      "howItWorks": "Cómo funciona",
+      "features": "Funciones",
+      "docs": "Documentación"
+    },
+    "themeToDark": "Cambiar a modo oscuro",
+    "themeToLight": "Cambiar a modo claro",
     "signIn": "Iniciar sesión",
-    "openConsole": "Entrar a la consola"
+    "hero": {
+      "highlights": {
+        "label": "Lo más importante",
+        "endpoints": "Endpoints a medida",
+        "scenarios": "Simulación de escenarios",
+        "data": "Generador de datos realistas",
+        "streaming": "Data streaming en tiempo real"
+      },
+      "titleStart": "Tu",
+      "titleHighlight": "API",
+      "titleEnd": "lista en",
+      "titleSecondLine": "60 segundos.",
+      "description": "Describe qué datos tiene tu producto y obtén endpoints, datos realistas, paginación y validación al instante, mientras el backend real se construye.",
+      "openConsole": "Entrar a la consola",
+      "viewOnGithub": "Open source en GitHub",
+      "opensInNewTab": "(se abre en una pestaña nueva)"
+    },
+    "modes": {
+      "title": "Genera en segundos.",
+      "titleSecondLine": "Personaliza sin límites.",
+      "description": "Dos formas de construir con el mismo peso: genera una API completa a partir de un esquema, o toma el control total de cada endpoint.",
+      "resources": {
+        "label": "Recursos",
+        "title": "Define tus recursos.",
+        "titleHighlight": "Nosotros generamos el resto.",
+        "description": "Define los campos o pega un JSON de ejemplo. MockupAPI genera los registros y un CRUD completo con paginación, filtros, orden y validación.",
+        "summary": "{{fields}} campos · {{count}} registros",
+        "endpoints": {
+          "list": "Lista paginada",
+          "detail": "Detalle",
+          "create": "Crear con validación",
+          "update": "Actualizar",
+          "remove": "Eliminar"
+        },
+        "responses": {
+          "list": "20 de 120 · página 1",
+          "detail": "{ \"id\": 42, \"title\": … }",
+          "create": "creado · id 121",
+          "update": "actualizado",
+          "remove": "sin contenido"
+        }
+      },
+      "endpoints": {
+        "label": "Endpoints",
+        "title": "Crea endpoints",
+        "titleHighlight": "a tu medida, regla por regla.",
+        "description": "Cualquier ruta, como la necesites: respuestas condicionales con prioridad, plantillas con datos de la petición, latencia y fallos simulados.",
+        "if": "si",
+        "sometimes": "10 % de las veces"
+      }
+    },
+    "inDevelopment": "En desarrollo",
+    "generator": {
+      "label": "Generador de datos",
+      "title": "Adiós,",
+      "titleHighlight": "Tus datos de prueba, por fin creíbles.",
+      "description": "Llena tu API con datos que tu equipo creerá que salieron de producción: personas, direcciones, pedidos y fechas que encajan entre sí. Elige el idioma, fija una semilla y obtén siempre el mismo conjunto.",
+      "points": {
+        "localesTitle": "Multi-idioma",
+        "locales": "Nombres, direcciones y teléfonos con el formato de cada país.",
+        "coherentTitle": "Coherencia total",
+        "coherent": "El correo sale del nombre, las fechas respetan su orden y cada relación apunta a un registro que existe.",
+        "seedTitle": "Reproducible",
+        "seed": "La misma semilla genera siempre los mismos datos: pruebas estables y demos sin sorpresas."
+      },
+      "regenerate": "Regenerar",
+      "titleAccent": "lorem ipsum"
+    },
+    "realtime": {
+      "label": "Tiempo real",
+      "title": "Datos que no paran.",
+      "titleHighlight": "Prueba tu pipeline con streams en vivo.",
+      "description": "Alimenta tu pipeline, tu dashboard o tu app con eventos que no dejan de llegar: lecturas de sensores, telemetría o precios. Tú eliges el canal y el ritmo; MockupAPI genera el flujo.",
+      "points": {
+        "channelsTitle": "Tres canales",
+        "channels": "Server-Sent Events, WebSocket o webhooks hacia tu propia URL.",
+        "rateTitle": "A tu ritmo",
+        "rate": "Desde un evento por minuto hasta cientos por segundo.",
+        "seriesTitle": "Series realistas",
+        "series": "Tendencias, ruido y picos, como los de un sensor de verdad."
+      },
+      "eventsPerSecond": "{{count}} ev/s",
+      "action": "Construye tu data stream"
+    },
+    "features": {
+      "label": "Funciones",
+      "title": "Y todo lo demás.",
+      "highlight": "Lo que hace falta para probar en serio.",
+      "description": "Escenarios, reglas, autenticación y plantillas para que tu frontend se enfrente a una API que se comporta como la real, antes de que exista.",
+      "inspector": {
+        "title": "Inspector en vivo",
+        "description": "Cada petición aparece al instante, con la respuesta y la regla que la resolvió.",
+        "listening": "escuchando"
+      },
+      "latency": {
+        "title": "Latencia y fallos",
+        "description": "Redes lentas y errores 5xx para probar los casos difíciles."
+      },
+      "rules": {
+        "title": "Escenarios y reglas",
+        "description": "Respuestas según header, query, body o ruta, con prioridad.",
+        "route": "ruta"
+      },
+      "contract": {
+        "title": "Contrato configurable",
+        "description": "Paginación, envoltorio, convención de nombres y formato de errores a tu medida."
+      },
+      "snapshots": {
+        "title": "Snapshots",
+        "description": "Guarda el estado de tus datos y vuelve a él cuando quieras."
+      },
+      "docs": {
+        "title": "Documentación OpenAPI",
+        "description": "Referencia legible para tu equipo, generada y descargable."
+      },
+      "auth": {
+        "title": "Autenticación simulada",
+        "description": "Protege cada mock con API key, Bearer JWT o Basic, y configura CORS por proyecto.",
+        "noCredentials": "sin credenciales"
+      },
+      "portability": {
+        "title": "Importa y exporta",
+        "description": "Empieza desde un OpenAPI o un cURL, y lleva tus proyectos a donde quieras en JSON."
+      },
+      "templates": {
+        "title": "Plantillas dinámicas",
+        "description": "Respuestas que usan datos de la petición: parámetros de ruta, query, headers o body."
+      }
+    },
+    "tryIt": {
+      "title": "¿Qué estás construyendo?",
+      "description": "Elige un tipo de proyecto y mira la API que MockupAPI prepara: esquema, datos de ejemplo y endpoints listos para usar.",
+      "options": {
+        "store": "Tienda online",
+        "blog": "Blog",
+        "fitness": "App de fitness",
+        "payments": "Pagos"
+      },
+      "steps": {
+        "schema": "Esquema",
+        "data": "Datos de ejemplo",
+        "endpoints": "Endpoints"
+      },
+      "generating": "Generando…",
+      "ready": "Lista",
+      "cta": "Entrar a la consola",
+      "ctaHint": "Open source · corre en tu máquina",
+      "moreFields": "+{{count}} campos"
+    },
+    "footer": {
+      "license": "Licencia MIT",
+      "icons": "Iconos de Solar (CC BY 4.0) y Tabler",
+      "links": "Enlaces del sitio"
+    },
+    "preview": {
+      "label": "Vista previa de la consola de MockupAPI",
+      "records": "registros · 5 campos · 7 endpoints",
+      "regenerate": "Regenerar datos",
+      "schema": "Esquema",
+      "data": "Datos",
+      "generatedEndpoints": "Endpoints generados",
+      "settings": "Configuración",
+      "copy": "Copiar"
+    }
   },
   "auth": {
     "login": {
@@ -27,17 +204,82 @@
       "submit": "Iniciar sesión",
       "submitting": "Iniciando sesión…",
       "invalidCredentials": "Usuario o contraseña incorrectos. Revisa tus datos e inténtalo de nuevo.",
-      "accountsNote": "Las cuentas las crea un administrador de tu equipo."
+      "accountsNote": "Las cuentas las crea un administrador de tu equipo.",
+      "forgot": "¿La olvidaste?",
+      "remember": "Mantener la sesión iniciada",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
+      "taglineStart": "Tu",
+      "taglineHighlight": "API",
+      "taglineEnd": ", lista mientras el backend se construye.",
+      "license": "MockupAPI · Licencia MIT",
+      "listening": "Inspector · escuchando",
+      "realApi": "api-real · en construcción",
+      "response": "respuesta",
+      "if": "si"
     },
     "logout": "Cerrar sesión"
+  },
+  "nav": {
+    "main": "Navegación principal",
+    "projects": "Proyectos",
+    "account": "Mi cuenta",
+    "admin": "Administración",
+    "overview": "Resumen",
+    "resources": "Recursos",
+    "endpoints": "Endpoints",
+    "console": "Consola",
+    "inspector": "Inspector",
+    "snapshots": "Snapshots",
+    "docs": "Documentación",
+    "settings": "Configuración",
+    "project": "Proyecto",
+    "switchProject": "Cambiar de proyecto",
+    "allProjects": "Ver todos los proyectos",
+    "newResource": "Nuevo recurso",
+    "newEndpoint": "Nuevo endpoint",
+    "uiKit": "Kit de interfaz",
+    "groups": {
+      "build": "Construir",
+      "observe": "Observar",
+      "project": "Proyecto",
+      "general": "General"
+    },
+    "copyMockUrl": "Copiar la URL del mock"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
+  },
+  "placeholder": {
+    "title": "Pantalla en diseño",
+    "description": "Esta vista se construye en la fase de diseño, a partir de las referencias aprobadas."
   },
   "projects": {
     "title": "Proyectos",
     "welcome": "Hola, {{name}}.",
     "placeholder": "Aquí estará la lista de tus proyectos."
   },
+  "forbidden": {
+    "title": "No tienes acceso a esta sección",
+    "description": "Solo los administradores pueden ver esta página."
+  },
   "notFound": {
     "title": "Página no encontrada",
     "description": "La dirección que buscas no existe o se ha movido."
+  },
+  "mocks": {
+    "badge": "Modo mock",
+    "description": "La API responde desde el navegador con datos ficticios.",
+    "scenario": "Escenario",
+    "scenarios": {
+      "normal": "Normal",
+      "empty": "Listas vacías",
+      "server-error": "Error del servidor",
+      "slow": "Red lenta"
+    },
+    "reset": "Restablecer datos"
   }
 }

@@ -1,25 +1,89 @@
 import { Navigate, type RouteObject } from "react-router";
 
-import { LoginPage } from "@/features/auth/LoginPage";
+import { PagePlaceholder } from "@/components/layout/PagePlaceholder";
+import type { PageHandle } from "@/components/layout/navigation";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { LandingPage } from "@/features/landing/LandingPage";
-import { NotFoundPage } from "@/features/not-found/NotFoundPage";
-import { ProjectsPage } from "@/features/projects/ProjectsPage";
+
+const page = (titleKey: PageHandle["titleKey"]): PageHandle => ({ titleKey });
+
+/** Screens still in design share one placeholder; each is replaced by its real page. */
+const placeholder = (path: string, titleKey: PageHandle["titleKey"]): RouteObject => ({
+  path,
+  handle: page(titleKey),
+  Component: PagePlaceholder,
+});
 
 /**
- * Public pages live at the root; the console lives under `/app` and requires a session.
+ * Public pages live at the root; the console lives under `/app` and requires a session. Console
+ * screens load on demand, so visiting the landing page does not download the whole console.
  * The paths `/api`, `/m` and the API docs belong to the server and never reach the app.
  */
 export const routes: RouteObject[] = [
   { path: "/", element: <LandingPage /> },
-  { path: "/login", element: <LoginPage /> },
+  {
+    path: "/login",
+    lazy: async () => ({ Component: (await import("@/features/auth/LoginPage")).LoginPage }),
+  },
   {
     path: "/app",
     element: <RequireAuth />,
     children: [
-      { index: true, element: <Navigate to="projects" replace /> },
-      { path: "projects", element: <ProjectsPage /> },
+      {
+        lazy: async () => ({ Component: (await import("@/components/layout/AppShell")).AppShell }),
+        children: [
+          { index: true, element: <Navigate to="projects" replace /> },
+          {
+            path: "projects",
+            handle: page("nav.projects"),
+            lazy: async () => ({
+              Component: (await import("@/features/projects/ProjectsPage")).ProjectsPage,
+            }),
+          },
+          {
+            path: "projects/:projectId",
+            children: [
+              { index: true, handle: page("nav.overview"), Component: PagePlaceholder },
+              placeholder("resources", "nav.resources"),
+              placeholder("resources/new", "nav.newResource"),
+              placeholder("resources/:resourceId", "nav.resources"),
+              placeholder("endpoints", "nav.endpoints"),
+              placeholder("endpoints/new", "nav.newEndpoint"),
+              placeholder("endpoints/:endpointId", "nav.endpoints"),
+              placeholder("console", "nav.console"),
+              placeholder("inspector", "nav.inspector"),
+              placeholder("snapshots", "nav.snapshots"),
+              placeholder("docs", "nav.docs"),
+              placeholder("settings", "nav.settings"),
+            ],
+          },
+          placeholder("account", "nav.account"),
+          {
+            path: "admin",
+            lazy: async () => ({
+              Component: (await import("@/features/auth/RequireAdmin")).RequireAdmin,
+            }),
+            children: [placeholder("users", "nav.admin")],
+          },
+          ...(import.meta.env.DEV
+            ? [
+                {
+                  path: "_ui",
+                  handle: page("nav.uiKit"),
+                  lazy: async () => ({
+                    Component: (await import("@/features/ui-kit/UiKitPage")).UiKitPage,
+                  }),
+                },
+              ]
+            : []),
+        ],
+      },
     ],
   },
-  { path: "*", element: <NotFoundPage /> },
+  {
+    path: "*",
+    lazy: async () => ({
+      Component: (await import("@/features/not-found/NotFoundPage")).NotFoundPage,
+    }),
+  },
 ];

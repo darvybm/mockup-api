@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="24" viewBox="0 0 16 24">
+  <!-- Text cursor (I-beam): dark with a light outline, visible on light and dark fields. -->
+  <path d="M4 3h3l1 1 1-1h3M8 4v16M4 21h3l1-1 1 1h3" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4 3h3l1 1 1-1h3M8 4v16M4 21h3l1-1 1 1h3" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -53,6 +53,14 @@
   --mk-method-patch: light-dark(#7a4fb0, #d3b0ee);
   --mk-method-delete: light-dark(#b64235, #f2a08f);
 
+  /* Marketing pages: warm glow, faint brand strokes and dotted textures */
+  --mk-warm: light-dark(#fbe9dd, #1e140f);
+  --mk-glow: light-dark(rgb(230 105 51 / 0.14), rgb(240 129 79 / 0.14));
+  --mk-stroke-faint: light-dark(rgb(230 105 51 / 0.16), rgb(240 129 79 / 0.18));
+  --mk-dot: light-dark(#e3e6eb, #1f242c);
+  --mk-dot-strong: light-dark(#c5cbd3, #3a414c);
+  --mk-ink-line: light-dark(#0e1116, #3a414c);
+
   /* Elevation */
   --mk-overlay: light-dark(rgb(23 23 23 / 0.4), rgb(0 0 0 / 0.6));
 
@@ -112,6 +120,13 @@
   --color-method-delete: var(--mk-method-delete);
 
   --color-overlay: var(--mk-overlay);
+
+  --color-warm: var(--mk-warm);
+  --color-glow: var(--mk-glow);
+  --color-stroke-faint: var(--mk-stroke-faint);
+  --color-dot: var(--mk-dot);
+  --color-dot-strong: var(--mk-dot-strong);
+  --color-ink-line: var(--mk-ink-line);
 
   --shadow-card: var(--mk-shadow-card);
   --shadow-overlay: var(--mk-shadow-overlay);

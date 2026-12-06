@@ -32,6 +32,18 @@ export function useSession() {
   return useQuery(sessionQueryOptions);
 }
 
+/**
+ * The signed-in user, for components rendered inside RequireAuth, which only renders its children
+ * once the session has loaded.
+ */
+export function useCurrentUser(): User {
+  const { data } = useSession();
+  if (!data) {
+    throw new Error("useCurrentUser must be used inside RequireAuth");
+  }
+  return data;
+}
+
 export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({

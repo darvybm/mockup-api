@@ -3,17 +3,17 @@ import { lazy, Suspense, useState } from "react";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 
+import { Toaster } from "@/components/ui/Toaster";
+import { TooltipProvider } from "@/components/ui/Tooltip";
+
 import { createQueryClient } from "./query-client";
 import { routes } from "./routes";
 
-// Only loaded in development; production builds leave the devtools out.
-const ReactQueryDevtools = import.meta.env.DEV
-  ? lazy(() =>
-      import("@tanstack/react-query-devtools").then((module) => ({
-        default: module.ReactQueryDevtools,
-      })),
-    )
-  : () => null;
+// The condition is inline so production builds can remove the mocks entirely.
+const MockToolbar =
+  import.meta.env.DEV && import.meta.env.VITE_USE_MOCKS === "true"
+    ? lazy(() => import("@/mocks/MockToolbar").then((module) => ({ default: module.MockToolbar })))
+    : null;
 
 export function App() {
   const [queryClient] = useState(createQueryClient);
@@ -21,10 +21,11 @@ export function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-      <Suspense fallback={null}>
-        <ReactQueryDevtools buttonPosition="bottom-left" />
-      </Suspense>
+      <TooltipProvider delayDuration={300}>
+        <RouterProvider router={router} />
+        <Toaster />
+      </TooltipProvider>
+      <Suspense fallback={null}>{MockToolbar && <MockToolbar />}</Suspense>
     </QueryClientProvider>
   );
 }
