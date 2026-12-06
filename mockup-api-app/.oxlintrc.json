@@ -19,7 +19,7 @@
     "import/no-duplicates": "error",
     "import/no-unassigned-import": [
       "warn",
-      { "allow": ["**/*.css", "@testing-library/jest-dom/vitest"] }
+      { "allow": ["**/*.css", "@/i18n", "i18next", "@testing-library/jest-dom/vitest"] }
     ],
     "typescript/consistent-type-imports": "error",
     "typescript/no-explicit-any": "error",

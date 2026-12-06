@@ -1,0 +1,43 @@
+{
+  "common": {
+    "appName": "MockupAPI",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "backHome": "Volver al inicio"
+  },
+  "errors": {
+    "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+    "unexpected": "Algo salió mal. Inténtalo de nuevo en unos segundos.",
+    "sessionCheck": "No pudimos comprobar tu sesión.",
+    "required": "Este campo es obligatorio.",
+    "maxLength": "Máximo {{max}} caracteres."
+  },
+  "landing": {
+    "tagline": "Tu API lista en 60 segundos.",
+    "description": "Describe qué datos tiene tu producto y obtén endpoints, datos realistas, paginación y validación al instante, mientras el backend real se construye.",
+    "signIn": "Iniciar sesión",
+    "openConsole": "Entrar a la consola"
+  },
+  "auth": {
+    "login": {
+      "title": "Inicia sesión",
+      "subtitle": "Entra a tu consola para seguir construyendo tus APIs.",
+      "username": "Usuario",
+      "password": "Contraseña",
+      "submit": "Iniciar sesión",
+      "submitting": "Iniciando sesión…",
+      "invalidCredentials": "Usuario o contraseña incorrectos. Revisa tus datos e inténtalo de nuevo.",
+      "accountsNote": "Las cuentas las crea un administrador de tu equipo."
+    },
+    "logout": "Cerrar sesión"
+  },
+  "projects": {
+    "title": "Proyectos",
+    "welcome": "Hola, {{name}}.",
+    "placeholder": "Aquí estará la lista de tus proyectos."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "La dirección que buscas no existe o se ha movido."
+  }
+}
