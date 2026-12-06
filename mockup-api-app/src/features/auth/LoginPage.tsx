@@ -1,17 +1,30 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router";
 
 import { Logo } from "@/components/brand/Logo";
+import {
+  IconArrowLeft,
+  IconEye,
+  IconEyeClosed,
+  IconInfo,
+  IconLock,
+  IconUser,
+} from "@/components/icons";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { FullPageLoader } from "@/components/ui/Loader";
+import { FrameLines } from "@/features/landing/FrameLines";
+import { InDevelopment } from "@/features/landing/InDevelopment";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
+import { cn } from "@/lib/cn";
 
 import { useLogin, useSession } from "./api";
+import { LoginDecor } from "./LoginDecor";
 import {
   isValidationKey,
   loginSchema,
@@ -20,6 +33,9 @@ import {
   type LoginValues,
 } from "./login-schema";
 import { redirectTarget } from "./redirect";
+
+/** Taller inputs with room for the leading icon. */
+const INPUT = "h-12 rounded-xl bg-canvas pl-11 text-[15px]";
 
 const MAX_LENGTHS: Record<keyof LoginValues, number> = {
   username: USERNAME_MAX_LENGTH,
@@ -32,6 +48,7 @@ export function LoginPage() {
   const session = useSession();
   const login = useLogin();
 
+  const [showPassword, setShowPassword] = useState(false);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { username: "", password: "" },
@@ -76,53 +93,158 @@ export function LoginPage() {
   const bannerMessage = login.error ? loginErrorMessage(login.error, t) : undefined;
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-6 py-12">
-      <div className="w-full max-w-sm">
-        <Link to="/" className="mb-10 inline-flex">
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-[linear-gradient(180deg,var(--color-canvas)_0%,var(--color-canvas)_50%,var(--color-warm)_100%)]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--color-dot)_1px,transparent_1px)] mask-[radial-gradient(ellipse_80%_70%_at_50%_45%,#000_40%,transparent_85%)] bg-size-[22px_22px]"
+      />
+      <FrameLines />
+      <LoginDecor />
+
+      <header className="relative z-10 mx-auto flex w-full max-w-[1240px] items-center justify-between px-4 py-5 sm:px-6">
+        <Link to="/" aria-label="MockupAPI" className="flex sm:pl-8">
           <Logo className="h-7" />
         </Link>
+        <div className="flex items-center gap-2 sm:pr-6">
+          <Link
+            to="/"
+            className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-fg-muted transition-colors hover:bg-subtle hover:text-fg sm:inline-flex"
+          >
+            <IconArrowLeft className="size-4" aria-hidden />
+            {t("common.backHome")}
+          </Link>
+          <ThemeToggle />
+        </div>
+      </header>
 
-        <h1 className="text-2xl font-semibold tracking-tight">{t("auth.login.title")}</h1>
-        <p className="mt-1.5 text-sm text-fg-muted">{t("auth.login.subtitle")}</p>
+      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-10">
+        <div className="relative w-full max-w-[440px]">
+          {/* Offset dashed frame behind the card, as in the design. */}
+          <div
+            aria-hidden
+            className="absolute inset-0 translate-x-4 -translate-y-4 rounded-[28px] border border-dashed border-line-strong"
+          />
 
-        <form
-          noValidate
-          onSubmit={(event) => void onSubmit(event)}
-          className="mt-8 flex flex-col gap-5"
-        >
-          {bannerMessage && <Alert tone="danger">{bannerMessage}</Alert>}
+          <div className="relative rounded-[28px] bg-surface p-7 shadow-[0_30px_80px_rgb(14_17_22/0.12)] sm:p-10">
+            <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
+              {t("auth.login.title")}
+            </h1>
+            <p className="mt-2 text-[15px] text-fg-muted">{t("auth.login.subtitle")}</p>
 
-          <Field label={t("auth.login.username")} error={fieldError(errors, "username")}>
-            {(control) => (
-              <Input
-                {...control}
-                {...form.register("username")}
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck={false}
+            <form
+              noValidate
+              onSubmit={(event) => void onSubmit(event)}
+              className="mt-7 flex flex-col gap-5"
+            >
+              {bannerMessage && <Alert tone="danger">{bannerMessage}</Alert>}
+
+              <Field label={t("auth.login.username")} error={fieldError(errors, "username")}>
+                {(control) => (
+                  <div className="relative">
+                    <IconUser
+                      aria-hidden
+                      className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-fg-subtle"
+                    />
+                    <Input
+                      {...control}
+                      {...form.register("username")}
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      className={INPUT}
+                    />
+                  </div>
+                )}
+              </Field>
+
+              <Field
+                label={t("auth.login.password")}
+                error={fieldError(errors, "password")}
+                labelAside={
+                  <span className="inline-flex items-center gap-2 text-sm text-fg-subtle">
+                    <span className="cursor-not-allowed">{t("auth.login.forgot")}</span>
+                    <InDevelopment />
+                  </span>
+                }
+              >
+                {(control) => (
+                  <div className="relative">
+                    <IconLock
+                      aria-hidden
+                      className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-fg-subtle"
+                    />
+                    <Input
+                      {...control}
+                      {...form.register("password")}
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      className={cn(INPUT, "pr-12")}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((shown) => !shown)}
+                      aria-label={
+                        showPassword ? t("auth.login.hidePassword") : t("auth.login.showPassword")
+                      }
+                      aria-pressed={showPassword}
+                      className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-subtle hover:text-fg"
+                    >
+                      {showPassword ? (
+                        <IconEyeClosed className="size-[18px]" aria-hidden />
+                      ) : (
+                        <IconEye className="size-[18px]" aria-hidden />
+                      )}
+                    </button>
+                  </div>
+                )}
+              </Field>
+
+              <label className="flex cursor-not-allowed items-center gap-3 text-sm text-fg-subtle">
+                <input type="checkbox" disabled className="size-4 rounded accent-brand" />
+                {t("auth.login.remember")}
+                <InDevelopment />
+              </label>
+
+              <button
+                type="submit"
+                disabled={login.isPending}
+                className="mt-1 h-13 w-full rounded-2xl border-[1.5px] border-ink-line bg-brand text-[15px] font-semibold text-brand-fg shadow-[0_4px_0_var(--color-ink-line)] transition-[transform,box-shadow] duration-150 hover:translate-y-0.5 hover:shadow-[0_2px_0_var(--color-ink-line)] disabled:translate-y-0.5 disabled:opacity-80"
+              >
+                {login.isPending ? t("auth.login.submitting") : t("auth.login.submit")}
+              </button>
+            </form>
+
+            <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-fg-subtle">
+              <IconInfo className="size-4 shrink-0" aria-hidden />
+              {t("auth.login.accountsNote")}
+            </p>
+          </div>
+        </div>
+
+        <p className="mt-10 flex items-center gap-3 text-[17px] text-fg-muted">
+          <span aria-hidden className="inline-flex gap-1">
+            {[0, 200, 400].map((delay) => (
+              <span
+                key={delay}
+                className="size-2 animate-blink rounded-full bg-brand"
+                style={{ animationDelay: `${delay}ms` }}
               />
-            )}
-          </Field>
+            ))}
+          </span>
+          <span>
+            {t("auth.login.taglineStart")}{" "}
+            <span className="font-semibold text-brand-text">
+              {t("auth.login.taglineHighlight")}
+            </span>
+            {t("auth.login.taglineEnd")}
+          </span>
+        </p>
+      </main>
 
-          <Field label={t("auth.login.password")} error={fieldError(errors, "password")}>
-            {(control) => (
-              <Input
-                {...control}
-                {...form.register("password")}
-                type="password"
-                autoComplete="current-password"
-              />
-            )}
-          </Field>
-
-          <Button type="submit" disabled={login.isPending} className="mt-1 w-full">
-            {login.isPending ? t("auth.login.submitting") : t("auth.login.submit")}
-          </Button>
-        </form>
-
-        <p className="mt-8 text-center text-xs text-fg-subtle">{t("auth.login.accountsNote")}</p>
-      </div>
-    </main>
+      <footer className="relative z-10 py-6 text-center text-xs text-fg-subtle">
+        {t("auth.login.license")}
+      </footer>
+    </div>
   );
 }
 

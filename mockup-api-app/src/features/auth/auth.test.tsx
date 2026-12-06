@@ -114,7 +114,8 @@ describe("login page", () => {
     );
     const { user: actor, router } = renderApp("/app/projects");
 
-    await actor.click(await screen.findByRole("button", { name: "Cerrar sesión" }));
+    await actor.click(await screen.findByRole("button", { name: /Ana Torres/ }));
+    await actor.click(await screen.findByRole("menuitem", { name: "Cerrar sesión" }));
 
     expect(await screen.findByRole("heading", { name: "Inicia sesión" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/login");
