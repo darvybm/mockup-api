@@ -1,0 +1,102 @@
+package com.darvybm.mockupapi.config;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.darvybm.mockupapi.exception.ProblemDetails;
+import com.darvybm.mockupapi.support.IntegrationTest;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+@IntegrationTest
+@AutoConfigureMockMvc
+class SecurityConfigTest {
+
+  @Autowired private MockMvc mockMvc;
+
+  @Nested
+  class Api {
+
+    @Test
+    void anonymousRequestGetsUnauthorizedProblem() throws Exception {
+      mockMvc
+          .perform(get("/api/projects"))
+          .andExpect(status().isUnauthorized())
+          .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+          .andExpect(jsonPath("$.type").value(ProblemDetails.TYPE_BASE_URI + "unauthorized"))
+          .andExpect(jsonPath("$.instance").value("/api/projects"));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void adminRoutesRequireAdminRole() throws Exception {
+      mockMvc
+          .perform(get("/api/admin/users"))
+          .andExpect(status().isForbidden())
+          .andExpect(jsonPath("$.type").value(ProblemDetails.TYPE_BASE_URI + "access-denied"));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void unsafeRequestWithoutCsrfTokenIsRejected() throws Exception {
+      mockMvc
+          .perform(post("/api/projects").contentType(MediaType.APPLICATION_JSON).content("{}"))
+          .andExpect(status().isForbidden())
+          .andExpect(jsonPath("$.type").value(ProblemDetails.TYPE_BASE_URI + "invalid-csrf-token"));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void unsafeRequestWithCsrfTokenPassesSecurity() throws Exception {
+      // No controller handles this route: passing security means reaching its 404.
+      mockMvc
+          .perform(
+              post("/api/no-such-route")
+                  .with(csrf())
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{}"))
+          .andExpect(status().isNotFound());
+    }
+  }
+
+  @Nested
+  class OtherRoutes {
+
+    @Test
+    void serverServesNoFrontendRoutes() throws Exception {
+      mockMvc
+          .perform(get("/projects/3f2a1c9e"))
+          .andExpect(status().isNotFound())
+          .andExpect(forwardedUrl(null));
+      mockMvc.perform(get("/")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void otherRoutesAreStatelessAndSendSecurityHeaders() throws Exception {
+      mockMvc
+          .perform(get("/anything"))
+          .andExpect(header().string("X-Frame-Options", "DENY"))
+          .andExpect(
+              header().string("Content-Security-Policy", SecurityConfig.CONTENT_SECURITY_POLICY))
+          .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+    }
+
+    @Test
+    void publicMockRoutesNeedNoSessionOrCsrfToken() throws Exception {
+      // No project uses this id: reaching the engine's 404 proves the route is public.
+      mockMvc.perform(post("/m/k3x9q2/books")).andExpect(status().isNotFound());
+    }
+  }
+}

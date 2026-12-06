@@ -1,0 +1,11 @@
+# Integration tests: a disposable PostgreSQL started by Testcontainers through its JDBC URL.
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:18-alpine:///mockupapi
+
+mockupapi:
+  admin:
+    # Tests create their own users; the startup administrator would interfere with them.
+    bootstrap-enabled: false
+  sample-data:
+    enabled: false

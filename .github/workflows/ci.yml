@@ -13,10 +13,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build and test
+  server:
+    name: Server - build and test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mockup-api-server
     steps:
       - uses: actions/checkout@v7
 
@@ -34,5 +37,40 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: test-reports
-          path: build/reports/tests/
+          name: server-test-reports
+          path: mockup-api-server/build/reports/tests/
+
+  app:
+    name: App - lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mockup-api-app
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: mockup-api-app/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: mockup-api-app/.node-version
+          cache: pnpm
+          cache-dependency-path: mockup-api-app/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Type-check and build
+        run: pnpm build
