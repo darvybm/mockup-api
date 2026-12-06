@@ -1,0 +1,25 @@
+import type { Schemas } from "@/lib/api/client";
+
+export type User = Schemas["UserResponse"];
+export type Project = Schemas["ProjectResponse"];
+export type Endpoint = Schemas["EndpointDetailResponse"];
+export type EndpointResponse = Schemas["EndpointResponseDto"];
+export type HttpMethod = Endpoint["method"];
+
+/** Users keep their password in the mock store only; the API never returns it. */
+export interface StoredUser extends User {
+  password: string;
+}
+
+/** Projects and endpoints remember their owner, as the server does in its database. */
+export interface StoredProject extends Project {
+  ownerId: string;
+}
+
+export interface MockState {
+  users: StoredUser[];
+  projects: StoredProject[];
+  endpoints: Endpoint[];
+  /** Id of the signed-in user, standing in for the server session. */
+  sessionUserId: string | null;
+}
