@@ -61,6 +61,63 @@ class ProjectApiControllerTest extends ApiTestSupport {
   }
 
   @Test
+  void savesAndChangesTheFolderColorAndIcon() throws Exception {
+    String id =
+        body(mockMvc
+                .perform(
+                    json(
+                            post("/api/projects"),
+                            "{\"name\": \"Pokedex\", \"color\": \"RED\", \"icon\": \"games\"}")
+                        .with(as(ana)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.color").value("RED"))
+                .andExpect(jsonPath("$.icon").value("games")))
+            .get("id")
+            .asString();
+
+    mockMvc
+        .perform(
+            json(
+                    put("/api/projects/" + id),
+                    "{\"name\": \"Pokedex\", \"color\": \"TEAL\", \"icon\": \"heart-pulse\"}")
+                .with(as(ana)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.color").value("TEAL"))
+        .andExpect(jsonPath("$.icon").value("heart-pulse"));
+    mockMvc
+        .perform(get("/api/projects").with(as(ana)))
+        .andExpect(jsonPath("$.content[0].color").value("TEAL"))
+        .andExpect(jsonPath("$.content[0].icon").value("heart-pulse"));
+  }
+
+  @Test
+  void colorAndIconAreOptional() throws Exception {
+    mockMvc
+        .perform(json(post("/api/projects"), "{\"name\": \"Plain\"}").with(as(ana)))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.color").value(org.hamcrest.Matchers.nullValue()))
+        .andExpect(jsonPath("$.icon").value(org.hamcrest.Matchers.nullValue()));
+  }
+
+  @Test
+  void rejectsIconsThatAreNotKeys() throws Exception {
+    mockMvc
+        .perform(
+            json(post("/api/projects"), "{\"name\": \"Shop\", \"icon\": \"<svg>\"}").with(as(ana)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].field").value("icon"));
+  }
+
+  @Test
+  void rejectsColorsOutsideThePalette() throws Exception {
+    mockMvc
+        .perform(
+            json(post("/api/projects"), "{\"name\": \"Shop\", \"color\": \"MAGENTA\"}")
+                .with(as(ana)))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
   void rejectsDuplicateNameWithConflict() throws Exception {
     create(ana, "Bookstore");
 

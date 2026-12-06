@@ -20,6 +20,8 @@ public class ProjectMapper {
         project.getId(),
         project.getName(),
         project.getDescription(),
+        project.getColor(),
+        project.getIcon(),
         project.getPublicId(),
         project.getEndpointCount(),
         project.getUpdatedAt());
@@ -30,6 +32,8 @@ public class ProjectMapper {
         project.getId(),
         project.getName(),
         project.getDescription(),
+        project.getColor(),
+        project.getIcon(),
         project.getPublicId(),
         toResponse(project.getSettings()),
         toResponse(project.getAuth()),

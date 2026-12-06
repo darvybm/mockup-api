@@ -50,6 +50,8 @@ public class ProjectService {
       throw duplicateName(name);
     }
     Project project = new Project(owner, name, request.description());
+    project.setColor(request.color());
+    project.setIcon(request.icon());
     project.changePublicId(uniquePublicId());
     entityValidator.validate(project);
     return projectMapper.toResponse(projectRepository.saveAndFlush(project));
@@ -64,6 +66,8 @@ public class ProjectService {
     }
     project.setName(name);
     project.setDescription(request.description());
+    project.setColor(request.color());
+    project.setIcon(request.icon());
     return save(project);
   }
 
