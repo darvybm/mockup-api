@@ -394,61 +394,61 @@ export interface components {
         };
         EndpointDetailResponse: {
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: uuid */
-            projectId?: string;
-            name?: string;
-            description?: string;
+            projectId: string;
+            name: string;
+            description: string | null;
             /** @enum {string} */
-            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-            pathTemplate?: string;
-            enabled?: boolean;
+            method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+            pathTemplate: string;
+            enabled: boolean;
             /** Format: date-time */
-            expiresAt?: string;
+            expiresAt: string | null;
             /** @enum {string} */
-            authMode?: "INHERIT" | "NONE";
-            responses?: components["schemas"]["EndpointResponseDto"][];
+            authMode: "INHERIT" | "NONE";
+            responses: components["schemas"]["EndpointResponseDto"][];
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         EndpointResponseDto: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
-            defaultResponse?: boolean;
+            id: string;
+            name: string;
+            defaultResponse: boolean;
             /** Format: int32 */
-            priority?: number;
+            priority: number;
             /** @enum {string} */
-            matchMode?: "ALL" | "ANY";
+            matchMode: "ALL" | "ANY";
             /** Format: int32 */
-            statusCode?: number;
-            contentType?: string;
-            headers?: {
+            statusCode: number;
+            contentType: string;
+            headers: {
                 [key: string]: string;
             };
-            body?: string;
-            templated?: boolean;
+            body: string | null;
+            templated: boolean;
             /** Format: int32 */
-            delayMinMs?: number;
+            delayMinMs: number;
             /** Format: int32 */
-            delayMaxMs?: number;
+            delayMaxMs: number;
             /** Format: int32 */
-            failureRate?: number;
+            failureRate: number;
             /** Format: int32 */
-            failureStatusCode?: number;
-            rules?: components["schemas"]["ResponseRuleDto"][];
+            failureStatusCode: number;
+            rules: components["schemas"]["ResponseRuleDto"][];
         };
         ResponseRuleDto: {
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** @enum {string} */
-            source?: "HEADER" | "QUERY" | "PATH_PARAM" | "BODY";
-            key?: string;
+            source: "HEADER" | "QUERY" | "PATH_PARAM" | "BODY";
+            key: string;
             /** @enum {string} */
-            operator?: "EQUALS" | "NOT_EQUALS" | "CONTAINS" | "REGEX" | "EXISTS" | "NOT_EXISTS";
-            value?: string;
+            operator: "EQUALS" | "NOT_EQUALS" | "CONTAINS" | "REGEX" | "EXISTS" | "NOT_EXISTS";
+            value: string | null;
         };
         ProjectRequest: {
             name: string;
@@ -456,41 +456,41 @@ export interface components {
         };
         AuthSettingsResponse: {
             /** @enum {string} */
-            type?: "NONE" | "API_KEY" | "BEARER" | "BASIC";
-            apiKeyHeader?: string;
-            apiKeyConfigured?: boolean;
-            jwtSecretConfigured?: boolean;
-            basicUsername?: string;
-            basicPasswordConfigured?: boolean;
+            type: "NONE" | "API_KEY" | "BEARER" | "BASIC";
+            apiKeyHeader: string | null;
+            apiKeyConfigured: boolean;
+            jwtSecretConfigured: boolean;
+            basicUsername: string | null;
+            basicPasswordConfigured: boolean;
         };
         ProjectResponse: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
-            description?: string;
-            publicId?: string;
-            settings?: components["schemas"]["ProjectSettingsResponse"];
-            auth?: components["schemas"]["AuthSettingsResponse"];
+            id: string;
+            name: string;
+            description: string | null;
+            publicId: string;
+            settings: components["schemas"]["ProjectSettingsResponse"];
+            auth: components["schemas"]["AuthSettingsResponse"];
             /** Format: int32 */
-            endpointCount?: number;
+            endpointCount: number;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         ProjectSettingsResponse: {
             /** @enum {string} */
-            paginationStyle?: "PAGE" | "OFFSET" | "CURSOR";
+            paginationStyle: "PAGE" | "OFFSET" | "CURSOR";
             /** @enum {string} */
-            responseEnvelope?: "NONE" | "DATA_META";
+            responseEnvelope: "NONE" | "DATA_META";
             /** @enum {string} */
-            namingConvention?: "CAMEL_CASE" | "SNAKE_CASE";
+            namingConvention: "CAMEL_CASE" | "SNAKE_CASE";
             /** @enum {string} */
-            errorFormat?: "PROBLEM_DETAILS" | "SIMPLE";
-            corsEnabled?: boolean;
-            allowedOrigins?: string[];
+            errorFormat: "PROBLEM_DETAILS" | "SIMPLE";
+            corsEnabled: boolean;
+            allowedOrigins: string[];
             /** Format: int32 */
-            defaultDelayMs?: number;
+            defaultDelayMs: number;
         };
         ProjectSettingsRequest: {
             /** @enum {string} */
@@ -529,17 +529,17 @@ export interface components {
         };
         UserResponse: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
-            username?: string;
-            email?: string;
+            id: string;
+            name: string;
+            username: string;
+            email: string;
             /** @enum {string} */
-            role?: "ADMIN" | "USER";
-            enabled?: boolean;
+            role: "ADMIN" | "USER";
+            enabled: boolean;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         PasswordResetRequest: {
             newPassword: string;
@@ -561,63 +561,63 @@ export interface components {
             enabled: boolean;
         };
         PageResponseProjectSummaryResponse: {
-            content?: components["schemas"]["ProjectSummaryResponse"][];
+            content: components["schemas"]["ProjectSummaryResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         ProjectSummaryResponse: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
-            description?: string;
-            publicId?: string;
+            id: string;
+            name: string;
+            description: string | null;
+            publicId: string;
             /** Format: int32 */
-            endpointCount?: number;
+            endpointCount: number;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         EndpointSummaryResponse: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
+            id: string;
+            name: string;
             /** @enum {string} */
-            method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-            pathTemplate?: string;
-            enabled?: boolean;
+            method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+            pathTemplate: string;
+            enabled: boolean;
             /** Format: date-time */
-            expiresAt?: string;
+            expiresAt: string | null;
             /** Format: int32 */
-            responseCount?: number;
+            responseCount: number;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         PageResponseEndpointSummaryResponse: {
-            content?: components["schemas"]["EndpointSummaryResponse"][];
+            content: components["schemas"]["EndpointSummaryResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
         PageResponseUserResponse: {
-            content?: components["schemas"]["UserResponse"][];
+            content: components["schemas"]["UserResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
+            totalPages: number;
         };
     };
     responses: never;

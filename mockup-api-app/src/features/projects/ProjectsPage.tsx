@@ -31,8 +31,7 @@ export function ProjectsPage() {
       <main className="py-10">
         <h1 className="text-2xl font-semibold tracking-tight">{t("projects.title")}</h1>
         <p className="mt-2 text-fg-muted">
-          {t("projects.welcome", { name: user?.name ?? user?.username ?? "" })}{" "}
-          {t("projects.placeholder")}
+          {t("projects.welcome", { name: user?.name ?? "" })} {t("projects.placeholder")}
         </p>
       </main>
     </div>
