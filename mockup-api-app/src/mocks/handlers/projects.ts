@@ -20,14 +20,52 @@ import type { StoredProject, StoredUser } from "../types";
 
 type ProjectRequest = Partial<Schemas["ProjectRequest"]>;
 
+type ProjectColor = NonNullable<Schemas["ProjectResponse"]["color"]>;
+
+const COLORS: readonly ProjectColor[] = [
+  "ORANGE",
+  "AMBER",
+  "LIME",
+  "GREEN",
+  "TEAL",
+  "SKY",
+  "BLUE",
+  "INDIGO",
+  "PURPLE",
+  "PINK",
+  "RED",
+  "SLATE",
+];
+
+/** Same rule as the server: lowercase words joined by hyphens. */
+const ICON_KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** A known palette color, or null (the real server answers 400 for an unknown one). */
+const colorOf = (value: unknown): ProjectColor | null =>
+  COLORS.find((color) => color === value) ?? null;
+const iconOf = (value: unknown): string | null =>
+  typeof value === "string" && value.length <= 40 && ICON_KEY.test(value) ? value : null;
+
 export function toProject({ ownerId: _ownerId, ...project }: StoredProject) {
   project.endpointCount = db.state.endpoints.filter((e) => e.projectId === project.id).length;
   return project;
 }
 
-function toSummary(project: StoredProject): Schemas["ProjectSummaryResponse"] {
-  const { id, name, description, publicId, endpointCount, updatedAt } = toProject(project);
-  return { id, name, description, publicId, endpointCount, updatedAt };
+function toSummary(
+  project: StoredProject,
+): Schemas["ProjectSummaryResponse"] & { color: string | null; icon: string | null } {
+  const { id, name, description, publicId, endpointCount, updatedAt, color, icon } =
+    toProject(project);
+  return {
+    id,
+    name,
+    description,
+    publicId,
+    endpointCount,
+    updatedAt,
+    color: color ?? null,
+    icon: icon ?? null,
+  };
 }
 
 /** The signed-in user's project, mirroring the server's owner check (404 for other owners). */
@@ -96,6 +134,8 @@ export const projectHandlers = [
       ownerId: user.id,
       name,
       description: body.description?.trim() || null,
+      color: colorOf(body.color),
+      icon: iconOf(body.icon),
       publicId: randomPublicId(),
       settings: {
         paginationStyle: "PAGE",
@@ -158,6 +198,12 @@ export const projectHandlers = [
     }
     project.name = name;
     project.description = body.description?.trim() || null;
+    if (body.color !== undefined) {
+      project.color = colorOf(body.color);
+    }
+    if (body.icon !== undefined) {
+      project.icon = iconOf(body.icon);
+    }
     project.updatedAt = nowIso();
     db.commit();
     return HttpResponse.json(toProject(project));

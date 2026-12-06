@@ -1,5 +1,7 @@
 import { fakerES_MX as faker } from "@faker-js/faker";
 
+import { pokedexResponses } from "./pokedex";
+
 import type {
   Endpoint,
   EndpointResponse,
@@ -11,6 +13,9 @@ import type {
 
 /** A fixed seed keeps the sample data identical on every reset, so designs stay stable. */
 const SEED = 2026;
+
+/** A date this many days from now (negative: in the past). */
+const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 
 export const DEV_ADMIN = { username: "admin", password: "admin123" } as const;
 
@@ -90,6 +95,8 @@ export function createSeed(): MockState {
       publicId: faker.string.alphanumeric({ length: 8, casing: "lower" }),
       settings: { ...DEFAULT_SETTINGS },
       auth: { ...NO_AUTH },
+      color: null,
+      icon: null,
       endpointCount: routes.length,
       createdAt: daysAgo(created),
       updatedAt: daysAgo(faker.number.int({ min: 0, max: created })),
@@ -138,6 +145,54 @@ export function createSeed(): MockState {
     ["POST", "/shipments", "Crear envío"],
   ]);
   addProject("Blog Editorial", "API de contenidos para el blog corporativo.", []);
+  addProject("Pokédex", "Especies, tipos, movimientos y evoluciones para una app de Pokédex.", [
+    ["GET", "/pokemon", "Listar pokémon"],
+    ["GET", "/pokemon/{id}", "Obtener un pokémon"],
+    ["GET", "/pokemon/{id}/evolutions", "Cadena evolutiva"],
+    ["GET", "/types", "Listar tipos"],
+    ["GET", "/moves", "Listar movimientos"],
+    ["POST", "/teams", "Crear equipo"],
+    ["PATCH", "/teams/{id}", "Actualizar equipo"],
+  ]);
+
+  // Folder icon and color picked for each sample project (the mock stores them; see types.ts).
+  const appearance: Record<string, Pick<StoredProject, "icon" | "color">> = {
+    Bookstore: { icon: "education", color: "AMBER" },
+    "Fitness Tracker": { icon: "fitness", color: "PURPLE" },
+    "Pagos LatAm": { icon: "payments", color: "BLUE" },
+    "Clínica Salud+": { icon: "health", color: "GREEN" },
+    "Logística Express": { icon: "logistics", color: "ORANGE" },
+    Pokédex: { icon: "games", color: "RED" },
+  };
+  for (const project of projects) {
+    Object.assign(project, appearance[project.name]);
+  }
+
+  // The Pokédex gets hand-written responses: rules, headers, latency and failures.
+  const pokedex = projects.find((project) => project.name === "Pokédex");
+  for (const endpoint of endpoints) {
+    if (endpoint.projectId !== pokedex?.id) continue;
+    endpoint.responses =
+      pokedexResponses(endpoint.method, endpoint.pathTemplate) ?? endpoint.responses;
+    endpoint.enabled = true;
+  }
+
+  // A few endpoint states, so the list shows them: one off, one expired, one expiring soon.
+  const route = (projectName: string, method: HttpMethod, path: string) => {
+    const project = projects.find((candidate) => candidate.name === projectName);
+    return endpoints.find(
+      (endpoint) =>
+        endpoint.projectId === project?.id &&
+        endpoint.method === method &&
+        endpoint.pathTemplate === path,
+    );
+  };
+  const moves = route("Pokédex", "GET", "/moves");
+  if (moves) moves.enabled = false;
+  const teams = route("Pokédex", "PATCH", "/teams/{id}");
+  if (teams) teams.expiresAt = inDays(5);
+  const evolutions = route("Pokédex", "GET", "/pokemon/{id}/evolutions");
+  if (evolutions) evolutions.expiresAt = inDays(-2);
 
   return { users, projects, endpoints, sessionUserId: null };
 }
@@ -153,8 +208,21 @@ function createEndpoint(
   const responses: EndpointResponse[] = [
     response("Éxito", true, method === "POST" ? 201 : method === "DELETE" ? 204 : 200, method),
   ];
-  if (pathTemplate.includes("{")) {
-    responses.push(response("No encontrado", false, 404, method, 10));
+  const param = /\{([A-Za-z][A-Za-z0-9_]*)\}/.exec(pathTemplate)?.[1];
+  if (param) {
+    // Conditional responses always carry a rule, as the server requires.
+    responses.push({
+      ...response("No encontrado", false, 404, method, 10),
+      rules: [
+        {
+          id: faker.string.uuid(),
+          source: "PATH_PARAM",
+          key: param,
+          operator: "EQUALS",
+          value: "999",
+        },
+      ],
+    });
   }
   if (pathTemplate === "/auth/login") {
     responses.push({

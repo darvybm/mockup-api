@@ -56,7 +56,7 @@
         "title": "Define tus recursos.",
         "titleHighlight": "Nosotros generamos el resto.",
         "description": "Define los campos o pega un JSON de ejemplo. MockupAPI genera los registros y un CRUD completo con paginación, filtros, orden y validación.",
-        "summary": "{{fields}} campos · {{count}} registros",
+        "summary": "{{fields}} campos, {{count}} registros",
         "endpoints": {
           "list": "Lista paginada",
           "detail": "Detalle",
@@ -65,9 +65,9 @@
           "remove": "Eliminar"
         },
         "responses": {
-          "list": "20 de 120 · página 1",
+          "list": "20 de 120, página 1",
           "detail": "{ \"id\": 42, \"title\": … }",
-          "create": "creado · id 121",
+          "create": "creado con id 121",
           "update": "actualizado",
           "remove": "sin contenido"
         }
@@ -176,7 +176,7 @@
       "generating": "Generando…",
       "ready": "Lista",
       "cta": "Entrar a la consola",
-      "ctaHint": "Open source · corre en tu máquina",
+      "ctaHint": "Open source y corre en tu máquina",
       "moreFields": "+{{count}} campos"
     },
     "footer": {
@@ -186,7 +186,7 @@
     },
     "preview": {
       "label": "Vista previa de la consola de MockupAPI",
-      "records": "registros · 5 campos · 7 endpoints",
+      "records": "registros, 5 campos y 7 endpoints",
       "regenerate": "Regenerar datos",
       "schema": "Esquema",
       "data": "Datos",
@@ -212,9 +212,9 @@
       "taglineStart": "Tu",
       "taglineHighlight": "API",
       "taglineEnd": ", lista mientras el backend se construye.",
-      "license": "MockupAPI · Licencia MIT",
-      "listening": "Inspector · escuchando",
-      "realApi": "api-real · en construcción",
+      "license": "MockupAPI, licencia MIT",
+      "listening": "Inspector escuchando",
+      "realApi": "api-real en construcción",
       "response": "respuesta",
       "if": "si"
     },
@@ -243,9 +243,21 @@
       "build": "Construir",
       "observe": "Observar",
       "project": "Proyecto",
-      "general": "General"
+      "general": "General",
+      "projects": "Tus proyectos"
     },
-    "copyMockUrl": "Copiar la URL del mock"
+    "copyMockUrl": "Copiar la URL del mock",
+    "pickProject": "Elige un proyecto",
+    "pickProjectHint": "Para ver sus secciones",
+    "pickProjectCount_one": "{{count}} proyecto",
+    "pickProjectCount_other": "{{count}} proyectos",
+    "streams": "Streams",
+    "webhooks": "Webhooks",
+    "scenarios": "Escenarios",
+    "collapse": "Plegar la barra lateral",
+    "expand": "Desplegar la barra lateral",
+    "seeAllProjects_one": "Ver todos ({{count}})",
+    "seeAllProjects_other": "Ver todos ({{count}})"
   },
   "theme": {
     "label": "Tema",
@@ -259,8 +271,139 @@
   },
   "projects": {
     "title": "Proyectos",
-    "welcome": "Hola, {{name}}.",
-    "placeholder": "Aquí estará la lista de tus proyectos."
+    "greeting": "Hola, {{name}}",
+    "endpoints_one": "{{count}} endpoint",
+    "endpoints_other": "{{count}} endpoints",
+    "updated": "Actualizado {{time}}",
+    "new": "Nuevo proyecto",
+    "newHint": "Un espacio para la API de una app o un servicio.",
+    "search": "Buscar proyectos",
+    "noDescription": "Sin descripción",
+    "noEndpoints": "Todavía sin endpoints",
+    "loadError": "No pudimos cargar tus proyectos.",
+    "empty": {
+      "title": "Crea tu primer proyecto",
+      "description": "Un proyecto agrupa los recursos y endpoints de una API, con su propia URL de mock."
+    },
+    "noResults": {
+      "title": "Sin resultados",
+      "description": "Ningún proyecto coincide con «{{query}}».",
+      "filtered": "Ningún proyecto coincide con este filtro."
+    },
+    "create": {
+      "title": "Crea tu API simulada",
+      "description": "Un proyecto agrupa los recursos y endpoints de una API, con su propia URL de mock.",
+      "name": "Nombre",
+      "namePlaceholder": "Ej. Tienda online",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Para qué es esta API",
+      "optional": "Opcional",
+      "submit": "Crear proyecto",
+      "created": "Proyecto creado",
+      "nameTaken": "Ya tienes un proyecto con ese nombre.",
+      "label": "Nuevo proyecto",
+      "start": "Empezar desde",
+      "starts": {
+        "blank": "En blanco",
+        "template": "Una plantilla",
+        "import": "Importar OpenAPI"
+      },
+      "settingsHint": "Paginación, errores y autenticación, después en Configuración.",
+      "previewName": "Mi proyecto",
+      "previewJustNow": "Recién creado",
+      "previewCaption": "Así se verá en tu lista",
+      "color": "Color",
+      "icon": "Icono",
+      "pickIcon": "Elegir icono",
+      "saving": "Creando…"
+    },
+    "subtitle": "Cada proyecto es una API simulada con su propia URL.",
+    "filters": {
+      "label": "Filtrar proyectos",
+      "all": "Todos",
+      "active": "Activos",
+      "idle": "Inactivos"
+    },
+    "sort": {
+      "label": "Ordenar proyectos",
+      "recent": "Más recientes",
+      "name": "Nombre",
+      "endpoints": "Más endpoints"
+    },
+    "views": {
+      "label": "Vista",
+      "grid": "Carpetas",
+      "list": "Lista"
+    },
+    "columns": {
+      "project": "Proyecto",
+      "mock": "URL del mock",
+      "endpoints": "Endpoints",
+      "updated": "Actualizado"
+    },
+    "colors": {
+      "ORANGE": "Naranja",
+      "GREEN": "Verde",
+      "BLUE": "Azul",
+      "PURPLE": "Morado",
+      "AMBER": "Ámbar",
+      "RED": "Rojo",
+      "LIME": "Lima",
+      "TEAL": "Verde azulado",
+      "SKY": "Celeste",
+      "INDIGO": "Índigo",
+      "PINK": "Rosa",
+      "SLATE": "Pizarra"
+    },
+    "stats": {
+      "projects_one": "proyecto",
+      "projects_other": "proyectos",
+      "endpoints_one": "endpoint",
+      "endpoints_other": "endpoints",
+      "active_one": "activo esta semana",
+      "active_other": "activos esta semana"
+    },
+    "icons": {
+      "folder": "Carpeta",
+      "store": "Tienda",
+      "cart": "Carrito",
+      "payments": "Pagos",
+      "health": "Salud",
+      "fitness": "Fitness",
+      "content": "Contenidos",
+      "logistics": "Logística",
+      "education": "Educación",
+      "people": "Personas",
+      "chat": "Chat",
+      "places": "Lugares",
+      "events": "Eventos",
+      "games": "Juegos",
+      "mobile": "Móvil",
+      "code": "Código"
+    },
+    "figures": {
+      "projects": "Proyectos",
+      "endpoints": "Endpoints",
+      "active": "Activos 7 días"
+    },
+    "card": {
+      "actions": "Acciones de {{name}}",
+      "open": "Abrir proyecto",
+      "copyUrl": "Copiar URL del mock",
+      "settings": "Configuración",
+      "copied": "URL copiada",
+      "active": "Activo",
+      "idle": "Inactivo",
+      "edit": "Editar"
+    },
+    "edit": {
+      "label": "Editar proyecto",
+      "title": "Ajusta tu proyecto",
+      "description": "Cambia el nombre, la descripción, el color o el icono. La URL del mock no cambia.",
+      "submit": "Guardar cambios",
+      "saving": "Guardando…",
+      "saved": "Proyecto actualizado"
+    }
   },
   "forbidden": {
     "title": "No tienes acceso a esta sección",
@@ -281,5 +424,303 @@
       "slow": "Red lenta"
     },
     "reset": "Restablecer datos"
+  },
+  "endpoints": {
+    "title": "Endpoints",
+    "new": "Nuevo endpoint",
+    "search": "Buscar por ruta o nombre",
+    "loadError": "No pudimos cargar los endpoints.",
+    "responses_one": "{{count}} respuesta",
+    "responses_other": "{{count}} respuestas",
+    "groupCount_one": "{{count}} endpoint",
+    "groupCount_other": "{{count}} endpoints",
+    "expires": "Caduca {{time}}",
+    "toggle": "Activar o desactivar {{route}}",
+    "actions": "Acciones de {{route}}",
+    "copyUrl": "Copiar URL",
+    "duplicate": "Duplicar",
+    "delete": "Eliminar",
+    "status": {
+      "all": "Todos",
+      "enabled": "Activos",
+      "disabled": "Desactivados",
+      "expired": "Caducados"
+    },
+    "filters": {
+      "status": "Filtrar por estado",
+      "methods": "Filtrar por método"
+    },
+    "sort": {
+      "label": "Ordenar endpoints",
+      "path": "Por ruta",
+      "recent": "Más recientes",
+      "name": "Nombre"
+    },
+    "import": {
+      "label": "Importar",
+      "from": "Importar desde",
+      "openapi": "OpenAPI / Swagger",
+      "postman": "Colección de Postman",
+      "curl": "Comando cURL"
+    },
+    "empty": {
+      "title": "Crea tu primer endpoint",
+      "description": "Un endpoint es una ruta de tu API simulada, con sus respuestas, reglas y latencia."
+    },
+    "noResults": {
+      "title": "Sin resultados",
+      "description": "Ningún endpoint coincide con la búsqueda o los filtros."
+    },
+    "confirmDelete": {
+      "title": "Eliminar endpoint",
+      "description": "{{route}} dejará de responder y se borrarán sus respuestas y reglas. No se puede deshacer.",
+      "submit": "Eliminar"
+    },
+    "toasts": {
+      "enabled": "Endpoint activado",
+      "disabled": "Endpoint desactivado",
+      "toggleFailed": "No se pudo cambiar el estado",
+      "copied": "URL copiada",
+      "duplicated": "Endpoint duplicado",
+      "duplicateFailed": "No se pudo duplicar",
+      "deleted": "Endpoint eliminado",
+      "deleteFailed": "No se pudo eliminar"
+    },
+    "create": {
+      "label": "Nuevo endpoint",
+      "title": "Crea un endpoint",
+      "description": "Elige el método y la ruta. Después podrás añadir respuestas, reglas y latencia.",
+      "method": "Método",
+      "path": "Ruta",
+      "name": "Nombre",
+      "namePlaceholder": "Ej. Obtener un pokémon",
+      "invalidPath": "Usa segmentos como /pokemon o parámetros como {id}, sin barra final.",
+      "routeTaken": "Ya existe un endpoint con ese método y esa ruta.",
+      "defaultResponse": "Respuesta por defecto",
+      "hint": "Se crea con una respuesta de éxito por defecto.",
+      "submit": "Crear endpoint",
+      "saving": "Creando…",
+      "created": "Endpoint creado"
+    },
+    "expiredBadge": "Caducado",
+    "snippet": {
+      "copyAs": "Copiar como",
+      "as": {
+        "curl": "Copiar como cURL",
+        "fetch": "Copiar como fetch"
+      },
+      "basic": "Petición básica",
+      "triggers": "Que active «{{name}}»",
+      "copied": {
+        "curl": "cURL copiado",
+        "fetch": "fetch copiado"
+      },
+      "copyFailed": "No pudimos copiar al portapapeles"
+    },
+    "test": "Probar {{route}}",
+    "testSoon": "Probar (en desarrollo)"
+  },
+  "editor": {
+    "newTitle": "Nuevo endpoint",
+    "loadError": "No pudimos cargar el endpoint.",
+    "switchEndpoint": "Ir a otro endpoint",
+    "previous": "Endpoint anterior",
+    "next": "Endpoint siguiente",
+    "enabled": "Activo",
+    "disabled": "Desactivado",
+    "params": "Parámetros detectados",
+    "noParams": "Sin parámetros",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Qué hace este endpoint (opcional)",
+    "auth": {
+      "label": "Autenticación",
+      "inherit": "Heredar del proyecto ({{type}})",
+      "none": "Sin autenticación",
+      "types": {
+        "NONE": "sin autenticación",
+        "API_KEY": "API key",
+        "BEARER": "Bearer JWT",
+        "BASIC": "Basic"
+      }
+    },
+    "expiry": {
+      "label": "Vencimiento",
+      "none": "Sin vencimiento",
+      "1h": "En 1 hora",
+      "1d": "En 1 día",
+      "7d": "En 7 días",
+      "30d": "En 30 días",
+      "custom": "Fecha concreta",
+      "clear": "Quitar"
+    },
+    "responses": "Respuestas",
+    "dragHint": "Arrastra para cambiar la prioridad",
+    "default": "Por defecto",
+    "untitled": "Sin nombre",
+    "newResponseName": "Nueva respuesta",
+    "addResponse": "Agregar respuesta",
+    "moveUp": "Más prioridad",
+    "moveDown": "Menos prioridad",
+    "unreachable": "Nunca se usará: la #{{index}} tiene las mismas condiciones",
+    "hasErrors": "Tiene campos por revisar",
+    "response": "Respuesta",
+    "removeResponse": "Eliminar respuesta",
+    "responseName": "Nombre",
+    "responseNamePlaceholder": "Ej. Pokémon no encontrado",
+    "status": "Código de estado",
+    "contentType": "Content-Type",
+    "rules": {
+      "title": "Reglas",
+      "priority": "Prioridad {{priority}} de {{total}}",
+      "answerWhen": "Enviar esta respuesta cuando se cumplan",
+      "ofTheRules": "las reglas",
+      "mode": {
+        "ALL": "todas",
+        "ANY": "cualquiera"
+      },
+      "if": "Si",
+      "and": "y",
+      "or": "o",
+      "source": "Origen",
+      "key": "Clave",
+      "operator": "Operador",
+      "value": "Valor",
+      "remove": "Quitar regla",
+      "add": "Agregar regla",
+      "sources": {
+        "HEADER": "Header",
+        "QUERY": "Query",
+        "PATH_PARAM": "Parámetro de ruta",
+        "BODY": "Body (JSON path)"
+      },
+      "operators": {
+        "EQUALS": "es igual a",
+        "NOT_EQUALS": "no es igual a",
+        "CONTAINS": "contiene",
+        "REGEX": "cumple la regex",
+        "EXISTS": "existe",
+        "NOT_EXISTS": "no existe"
+      },
+      "count_one": "{{count}} regla de {{max}}",
+      "count_other": "{{count}} reglas de {{max}}",
+      "subtitle": "Deciden cuándo se envía esta respuesta"
+    },
+    "summary": {
+      "default": "Siempre que ninguna otra respuesta coincida",
+      "noRules": "Sin reglas todavía",
+      "if": "Si",
+      "and": "y",
+      "or": "o",
+      "source": {
+        "HEADER": "el header",
+        "QUERY": "el query",
+        "PATH_PARAM": "el parámetro",
+        "BODY": "el campo"
+      },
+      "operator": {
+        "EQUALS": "es igual a",
+        "NOT_EQUALS": "no es igual a",
+        "CONTAINS": "contiene",
+        "REGEX": "cumple",
+        "EXISTS": "existe",
+        "NOT_EXISTS": "no existe"
+      }
+    },
+    "body": {
+      "title": "Cuerpo",
+      "validJson": "JSON válido",
+      "invalidJson": "JSON inválido",
+      "format": "Formatear",
+      "templated": "Plantilla",
+      "variables": "Variables",
+      "variablesHint": "Haz clic en una variable para insertarla donde está el cursor, o escribe {{open}} en el editor para ver las sugerencias. Al usarlas se activa el modo plantilla. El servidor todavía no las sustituye.",
+      "insert": "Insertar en el cursor",
+      "variablesHelpLabel": "Cómo usar las variables",
+      "vars": {
+        "path": "Parámetro de la ruta",
+        "query": "Parámetro de query",
+        "header": "Header de la petición",
+        "body": "Campo del body",
+        "fullName": "Nombre completo falso",
+        "email": "Correo falso",
+        "uuid": "Identificador único",
+        "now": "Fecha y hora actual"
+      },
+      "invalidHere": "El JSON deja de ser válido aquí."
+    },
+    "headers": {
+      "title": "Headers",
+      "empty": "Sin headers adicionales. El Content-Type se define arriba.",
+      "name": "Nombre del header",
+      "value": "Valor del header",
+      "remove": "Quitar header",
+      "add": "Agregar header",
+      "count_one": "{{count}} header de {{max}}",
+      "count_other": "{{count}} headers de {{max}}"
+    },
+    "behavior": {
+      "title": "Comportamiento",
+      "latency": "Latencia simulada",
+      "minDelay": "Latencia mínima",
+      "maxDelay": "Latencia máxima",
+      "min": "Mín. (ms)",
+      "max": "Máx. (ms)",
+      "failures": "Fallos simulados",
+      "failureRate": "Porcentaje de fallos",
+      "answerWith": "Responder con",
+      "failureStatus": "Código de fallo",
+      "whenFails": "cuando falle",
+      "mode": {
+        "fixed": "Fija",
+        "random": "Aleatoria"
+      },
+      "fixed": "Latencia (ms)",
+      "fixedValue": "Siempre {{ms}} ms",
+      "rangeValue": "Entre {{min}} y {{max}} ms"
+    },
+    "errors": {
+      "regex": "No es una expresión regular válida.",
+      "jsonPath": "Usa un JSON path como $.user.email.",
+      "delay": "La latencia mínima no puede superar la máxima.",
+      "json": "El cuerpo no es JSON válido para este Content-Type.",
+      "noRules": "Una respuesta condicional necesita al menos una regla."
+    },
+    "unsaved": "Cambios sin guardar",
+    "saved": "Todo guardado",
+    "discard": "Descartar",
+    "test": "Probar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "toasts": {
+      "saved": "Endpoint guardado",
+      "invalid": "Revisa los campos marcados"
+    },
+    "leave": {
+      "title": "¿Salir sin guardar?",
+      "description": "Tienes cambios en este endpoint que todavía no has guardado. Si sales, se perderán.",
+      "stay": "Seguir editando",
+      "leave": "Salir sin guardar"
+    },
+    "settings": "Ajustes",
+    "tabs": {
+      "body": "Cuerpo",
+      "headers": "Headers",
+      "behavior": "Comportamiento"
+    },
+    "sentWhenDefault": "La respuesta por defecto no lleva reglas: se envía cuando ninguna otra se cumple.",
+    "howChosen": "Las respuestas se evalúan en orden de prioridad: responde la primera cuyas reglas se cumplan. Si ninguna se cumple, responde la de por defecto. Arrastra las pestañas para cambiar el orden.",
+    "howChosenLabel": "Cómo se elige la respuesta",
+    "duplicateResponse": "Duplicar respuesta",
+    "copyOf": "Copia de {{name}}",
+    "templates": {
+      "blank": "Respuesta en blanco",
+      "label": "Desde plantilla",
+      "notFound": "No encontrado",
+      "unauthorized": "Sin autenticación",
+      "forbidden": "Sin permiso",
+      "validation": "Error de validación",
+      "rateLimited": "Límite de peticiones",
+      "serverError": "Error del servidor"
+    }
   }
 }

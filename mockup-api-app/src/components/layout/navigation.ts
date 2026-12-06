@@ -11,7 +11,10 @@ import {
   NavProjects,
   NavResources,
   NavSettings,
+  NavScenarios,
   NavSnapshots,
+  NavStreams,
+  NavWebhooks,
 } from "@/components/icons";
 
 type NavKey =
@@ -24,6 +27,9 @@ type NavKey =
   | "nav.console"
   | "nav.inspector"
   | "nav.snapshots"
+  | "nav.streams"
+  | "nav.webhooks"
+  | "nav.scenarios"
   | "nav.docs"
   | "nav.settings";
 
@@ -50,6 +56,9 @@ export const PROJECT_NAV: NavItem[] = [
   { labelKey: "nav.overview", icon: NavOverview, to: "", end: true },
   { labelKey: "nav.resources", icon: NavResources, to: "resources", upcoming: true },
   { labelKey: "nav.endpoints", icon: NavEndpoints, to: "endpoints" },
+  { labelKey: "nav.streams", icon: NavStreams, to: "streams", upcoming: true },
+  { labelKey: "nav.webhooks", icon: NavWebhooks, to: "webhooks", upcoming: true },
+  { labelKey: "nav.scenarios", icon: NavScenarios, to: "scenarios", upcoming: true },
   { labelKey: "nav.console", icon: NavConsole, to: "console", upcoming: true },
   { labelKey: "nav.inspector", icon: NavInspector, to: "inspector", upcoming: true },
   { labelKey: "nav.snapshots", icon: NavSnapshots, to: "snapshots", upcoming: true },
@@ -71,7 +80,16 @@ const byKey = (keys: NavKey[]) =>
 export const PROJECT_GROUPS: NavGroup[] = [
   {
     labelKey: "nav.groups.build",
-    items: byKey(["nav.overview", "nav.resources", "nav.endpoints"]),
+    // Resources are the data; endpoints, streams and webhooks deliver it (asked for, pushed, or
+    // sent to a URL); scenarios shape how all of them behave.
+    items: byKey([
+      "nav.overview",
+      "nav.resources",
+      "nav.endpoints",
+      "nav.streams",
+      "nav.webhooks",
+      "nav.scenarios",
+    ]),
   },
   {
     labelKey: "nav.groups.observe",

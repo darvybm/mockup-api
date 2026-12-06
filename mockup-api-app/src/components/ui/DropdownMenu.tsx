@@ -16,7 +16,7 @@ export function DropdownMenuContent({
       <MenuPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-48 rounded-lg border border-line bg-surface p-1 shadow-overlay data-[state=open]:animate-pop-in",
+          "z-50 min-w-52 rounded-xl border border-line bg-surface p-1.5 shadow-overlay data-[state=open]:animate-pop-in",
           className,
         )}
         {...props}
@@ -40,7 +40,7 @@ export function DropdownMenuItem({
   return (
     <MenuPrimitive.Item
       className={cn(
-        "flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm outline-none select-none",
+        "group/item flex h-9 cursor-pointer items-center gap-3 rounded-lg px-2.5 text-sm outline-none select-none",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
         tone === "danger"
           ? "text-danger data-highlighted:bg-danger/10"
@@ -49,7 +49,16 @@ export function DropdownMenuItem({
       )}
       {...props}
     >
-      {icon && <span className="flex size-4 shrink-0 items-center opacity-80">{icon}</span>}
+      {icon && (
+        <span
+          className={cn(
+            "flex size-4 shrink-0 items-center transition-colors",
+            tone === "danger" ? "" : "text-fg-subtle group-data-highlighted/item:text-brand",
+          )}
+        >
+          {icon}
+        </span>
+      )}
       {children}
     </MenuPrimitive.Item>
   );
@@ -61,12 +70,15 @@ export function DropdownMenuLabel({
 }: ComponentProps<typeof MenuPrimitive.Label>) {
   return (
     <MenuPrimitive.Label
-      className={cn("px-2.5 py-1.5 text-xs text-fg-subtle", className)}
+      className={cn(
+        "px-2.5 pt-1.5 pb-1 font-mono text-[10px] font-medium tracking-[0.14em] text-fg-subtle uppercase",
+        className,
+      )}
       {...props}
     />
   );
 }
 
 export function DropdownMenuSeparator() {
-  return <MenuPrimitive.Separator className="-mx-1 my-1 h-px bg-line" />;
+  return <MenuPrimitive.Separator className="-mx-1.5 my-1.5 h-px bg-line" />;
 }

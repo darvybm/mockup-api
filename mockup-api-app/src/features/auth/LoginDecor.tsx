@@ -82,14 +82,18 @@ export function LoginDecor() {
             GET
           </span>
           <span className="text-fg">/books?page=2</span>
-          <span className="text-success">200 · 34 ms</span>
+          <span className="text-success">200</span>
+          <span className="text-fg-subtle">34 ms</span>
         </div>
       </Floating>
 
       <Floating className="top-[46%] left-[11%]" delay={900} duration={7200} rotate={0}>
         <div className="w-64 overflow-hidden rounded-2xl bg-[#1C2026] font-mono text-xs shadow-[0_16px_40px_rgb(14_17_22/0.22)]">
           <div className="border-b border-white/10 px-4 py-2.5 text-[#8A93A0]">
-            {t("auth.login.response")} · 200
+            <span className="flex justify-between">
+              {t("auth.login.response")}
+              <span className="text-[#86D5AE]">200</span>
+            </span>
           </div>
           <div className="px-4 py-3 leading-relaxed text-[#EDEFF3]">
             {"{ "}

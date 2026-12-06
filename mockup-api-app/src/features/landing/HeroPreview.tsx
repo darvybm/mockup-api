@@ -223,7 +223,7 @@ function RequestToast({ event, leaving }: { event: RequestEvent; leaving: boolea
       </span>
       <span className="font-mono">{event.path}</span>
       <span className={failed ? "text-[#F2A08F]" : "text-[#86D5AE]"}>
-        {event.status} · {event.ms} ms
+        {event.status} <span className="opacity-70">{event.ms} ms</span>
       </span>
     </div>
   );

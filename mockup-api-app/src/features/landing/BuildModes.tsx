@@ -93,8 +93,10 @@ function ResourcesVisual() {
         )}
       >
         <span className="size-1.5 rounded-full bg-brand" />
-        <span className="font-semibold text-fg">books</span>·{" "}
-        {t("landing.modes.resources.summary", { fields: FIELDS.length, count: 120 })}
+        <span className="font-semibold text-fg">books</span>
+        <span className="border-l border-white/15 pl-2">
+          {t("landing.modes.resources.summary", { fields: FIELDS.length, count: 120 })}
+        </span>
       </span>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -165,7 +167,7 @@ function ResourcesVisual() {
         {inView && (
           <span key={active} className="animate-row-in">
             {current.method} {current.path} ←{" "}
-            <span className="font-semibold text-success">{current.status}</span> ·{" "}
+            <span className="font-semibold text-success">{current.status}</span>{" "}
             {t(`landing.modes.resources.responses.${current.key}`)}
           </span>
         )}
@@ -181,10 +183,10 @@ const ROUTES = [
 ];
 
 /** Each request that arrives is matched against the rules; the matching one lights up. */
-const FIRST_TRAFFIC = { request: "GET /orders · X-Role: admin", rule: 0 };
+const FIRST_TRAFFIC = { request: "GET /orders  X-Role: admin", rule: 0 };
 const TRAFFIC = [
   FIRST_TRAFFIC,
-  { request: 'POST /orders/7/items · {"qty": 12}', rule: 1 },
+  { request: 'POST /orders/7/items  {"qty": 12}', rule: 1 },
   { request: "GET /orders/7", rule: 2 },
 ];
 
@@ -211,7 +213,7 @@ function EndpointsVisual() {
     {
       condition: <span className="text-fg">{t("landing.modes.endpoints.sometimes")}</span>,
       status: 503,
-      extra: "· 120–800 ms",
+      extra: "120–800 ms",
     },
   ];
 

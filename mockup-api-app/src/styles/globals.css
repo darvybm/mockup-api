@@ -132,6 +132,53 @@
   }
 }
 
+/* Scrollable without a visible scrollbar (the sidebar): the fade at the edges hints at more. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Range inputs drawn over our own track (see BehaviorSection): the input is transparent and only
+ * its thumb takes pointer events, so two of them can share one track for a min/max range.
+ */
+@utility range-thumb {
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+  &::-webkit-slider-runnable-track {
+    height: 18px;
+    background: transparent;
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    pointer-events: auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: var(--color-surface);
+    border: 2px solid var(--color-brand);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+    cursor: grab;
+  }
+  &::-moz-range-thumb {
+    pointer-events: auto;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--color-surface);
+    border: 2px solid var(--color-brand);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+    cursor: grab;
+  }
+  &:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -183,6 +230,15 @@
   input:disabled,
   textarea:disabled {
     cursor: not-allowed;
+  }
+
+  /* Tailwind v4 leaves buttons with the default arrow; anything clickable shows the hand. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label:has(> input[type="radio"]:not(:disabled)),
+  label:has(> input[type="checkbox"]:not(:disabled)) {
+    cursor: pointer;
   }
 
   code,

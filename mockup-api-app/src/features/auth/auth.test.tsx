@@ -35,7 +35,7 @@ describe("protected routes", () => {
     renderApp("/app/projects");
 
     expect(await screen.findByRole("heading", { name: "Proyectos" })).toBeInTheDocument();
-    expect(screen.getByText(/Hola, Ana Torres\./)).toBeInTheDocument();
+    expect(screen.getByText(/Hola, Ana Torres/)).toBeInTheDocument();
   });
 });
 

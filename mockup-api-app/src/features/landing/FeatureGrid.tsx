@@ -73,7 +73,7 @@ function LatencyVisual() {
     <div className="absolute inset-x-4 top-3 bottom-3 flex flex-col">
       <div className="flex items-center justify-between font-mono text-[10px] text-fg-subtle">
         <span>ms</span>
-        <span className="rounded-full bg-danger/15 px-2 py-0.5 text-danger">p95 · 640 ms</span>
+        <span className="rounded-full bg-danger/15 px-2 py-0.5 text-danger">p95 640 ms</span>
       </div>
       <div className="mt-2 flex flex-1 items-end gap-1.5">
         {BAR_HEIGHTS.map((height, index) => (

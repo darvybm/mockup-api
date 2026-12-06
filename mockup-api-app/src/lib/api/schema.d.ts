@@ -453,6 +453,9 @@ export interface components {
         ProjectRequest: {
             name: string;
             description?: string;
+            /** @enum {string} */
+            color?: "ORANGE" | "AMBER" | "LIME" | "GREEN" | "TEAL" | "SKY" | "BLUE" | "INDIGO" | "PURPLE" | "PINK" | "RED" | "SLATE";
+            icon?: string;
         };
         AuthSettingsResponse: {
             /** @enum {string} */
@@ -468,6 +471,9 @@ export interface components {
             id: string;
             name: string;
             description: string | null;
+            /** @enum {string|null} */
+            color: "ORANGE" | "AMBER" | "LIME" | "GREEN" | "TEAL" | "SKY" | "BLUE" | "INDIGO" | "PURPLE" | "PINK" | "RED" | "SLATE" | null;
+            icon: string | null;
             publicId: string;
             settings: components["schemas"]["ProjectSettingsResponse"];
             auth: components["schemas"]["AuthSettingsResponse"];
@@ -576,6 +582,9 @@ export interface components {
             id: string;
             name: string;
             description: string | null;
+            /** @enum {string|null} */
+            color: "ORANGE" | "AMBER" | "LIME" | "GREEN" | "TEAL" | "SKY" | "BLUE" | "INDIGO" | "PURPLE" | "PINK" | "RED" | "SLATE" | null;
+            icon: string | null;
             publicId: string;
             /** Format: int32 */
             endpointCount: number;

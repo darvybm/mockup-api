@@ -44,7 +44,9 @@ export function MockToolbar() {
           </span>
           {t("mocks.badge")}
           {scenario !== "normal" && (
-            <span className="text-fg-subtle">· {t(`mocks.scenarios.${scenario}`)}</span>
+            <span className="border-l border-line pl-2 text-fg-subtle">
+              {t(`mocks.scenarios.${scenario}`)}
+            </span>
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="w-64">

@@ -18,6 +18,9 @@ export { default as NavSnapshots } from "~icons/solar/history-linear";
 export { default as NavDocs } from "~icons/solar/book-linear";
 export { default as NavSettings } from "~icons/solar/tuning-2-linear";
 export { default as NavAccount } from "~icons/solar/user-circle-linear";
+export { default as NavStreams } from "~icons/solar/soundwave-linear";
+export { default as NavWebhooks } from "~icons/solar/plug-circle-linear";
+export { default as NavScenarios } from "~icons/solar/branching-paths-down-linear";
 
 // Landing features (linear)
 export { default as FeatureInspector } from "~icons/solar/pulse-2-linear";
@@ -31,6 +34,30 @@ export { default as FeaturePortability } from "~icons/solar/transfer-horizontal-
 export { default as FeatureDocs } from "~icons/solar/book-linear";
 export { default as NavAdmin } from "~icons/solar/shield-user-linear";
 
+// Project icons, picked by the user for each project (linear)
+export { default as ProjectIconFolder } from "~icons/solar/folder-linear";
+export { default as ProjectIconStore } from "~icons/solar/shop-linear";
+export { default as ProjectIconCart } from "~icons/solar/cart-large-linear";
+export { default as ProjectIconPayments } from "~icons/solar/card-linear";
+export { default as ProjectIconHealth } from "~icons/solar/heart-pulse-linear";
+export { default as ProjectIconFitness } from "~icons/solar/dumbbell-large-linear";
+export { default as ProjectIconContent } from "~icons/solar/document-text-linear";
+export { default as ProjectIconLogistics } from "~icons/solar/delivery-linear";
+export { default as ProjectIconEducation } from "~icons/solar/book-linear";
+export { default as ProjectIconPeople } from "~icons/solar/users-group-rounded-linear";
+export { default as ProjectIconChat } from "~icons/solar/chat-round-linear";
+export { default as ProjectIconPlaces } from "~icons/solar/map-point-linear";
+export { default as ProjectIconEvents } from "~icons/solar/calendar-linear";
+export { default as ProjectIconGames } from "~icons/solar/gamepad-linear";
+export { default as ProjectIconMobile } from "~icons/solar/smartphone-linear";
+export { default as ProjectIconCode } from "~icons/solar/code-linear";
+
+// Endpoint editor tabs (linear)
+export { default as TabBody } from "~icons/solar/code-square-linear";
+export { default as TabRules } from "~icons/solar/checklist-minimalistic-linear";
+export { default as TabHeaders } from "~icons/solar/tag-horizontal-linear";
+export { default as TabBehavior } from "~icons/solar/stopwatch-linear";
+
 // Empty states and illustrations (duotone)
 export { default as IllustrationFolder } from "~icons/solar/folder-bold-duotone";
 export { default as IllustrationRoute } from "~icons/solar/routing-3-bold-duotone";
@@ -42,14 +69,21 @@ export { default as IllustrationRocket } from "~icons/solar/rocket-bold-duotone"
 
 // Actions and inline UI (linear)
 export { default as IconAdd } from "~icons/solar/add-circle-linear";
+export { default as IconPlus } from "~icons/tabler/plus";
 export { default as IconEdit } from "~icons/solar/pen-linear";
 export { default as IconDelete } from "~icons/solar/trash-bin-minimalistic-linear";
 export { default as IconCopy } from "~icons/solar/copy-linear";
+export { default as IconDuplicate } from "~icons/solar/documents-linear";
 export { default as IconCheck } from "~icons/tabler/check";
 export { default as IconClose } from "~icons/tabler/x";
 export { default as IconSearch } from "~icons/solar/magnifer-linear";
 export { default as IconMore } from "~icons/solar/menu-dots-linear";
 export { default as IconMenu } from "~icons/solar/hamburger-menu-linear";
+export { default as IconCollapse } from "~icons/solar/double-alt-arrow-left-linear";
+export { default as IconChevronUp } from "~icons/solar/alt-arrow-up-linear";
+export { default as IconGrip } from "~icons/tabler/grip-vertical";
+export { default as IconSave } from "~icons/solar/diskette-linear";
+export { default as IconUndo } from "~icons/solar/undo-left-linear";
 export { default as IconChevronDown } from "~icons/solar/alt-arrow-down-linear";
 export { default as IconChevronRight } from "~icons/solar/alt-arrow-right-linear";
 export { default as IconChevronLeft } from "~icons/solar/alt-arrow-left-linear";
@@ -61,11 +95,18 @@ export { default as IconEye } from "~icons/solar/eye-linear";
 export { default as IconEyeClosed } from "~icons/solar/eye-closed-linear";
 export { default as IconFilter } from "~icons/solar/filter-linear";
 export { default as IconSort } from "~icons/solar/sort-vertical-linear";
+export { default as IconViewGrid } from "~icons/solar/folder-linear";
+export { default as IconViewList } from "~icons/solar/list-linear";
+export { default as IconPulse } from "~icons/solar/pulse-linear";
 export { default as IconLogout } from "~icons/solar/logout-2-linear";
 export { default as IconSun } from "~icons/solar/sun-linear";
 export { default as IconMoon } from "~icons/solar/moon-linear";
 export { default as IconSystemTheme } from "~icons/solar/monitor-smartphone-linear";
 export { default as IconInfo } from "~icons/solar/info-circle-linear";
+export { default as IconHelp } from "~icons/solar/question-circle-linear";
+export { default as IconStartBlank } from "~icons/solar/document-add-linear";
+export { default as IconStartTemplate } from "~icons/solar/clipboard-list-linear";
+export { default as IconStartImport } from "~icons/solar/import-linear";
 export { default as IconSuccess } from "~icons/solar/check-circle-linear";
 export { default as IconWarning } from "~icons/solar/danger-triangle-linear";
 export { default as IconError } from "~icons/solar/danger-circle-linear";
@@ -82,6 +123,7 @@ export { default as IconGlobe } from "~icons/solar/globus-linear";
 export { default as IconServer } from "~icons/solar/server-linear";
 export { default as IconCommand } from "~icons/solar/command-linear";
 export { default as IconTerminal } from "~icons/tabler/terminal-2";
+export { default as IconCode } from "~icons/solar/code-linear";
 export { default as IconWebhook } from "~icons/tabler/webhook";
 export { default as IconJson } from "~icons/tabler/braces";
 export { default as IconGithub } from "~icons/tabler/brand-github";

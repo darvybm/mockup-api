@@ -13,7 +13,9 @@ export function LandingFooter() {
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <Logo className="h-6" />
-          <span className="text-fg-subtle">· {t("landing.footer.license")}</span>
+          <span className="border-l border-line pl-3 text-fg-subtle">
+            {t("landing.footer.license")}
+          </span>
         </div>
         <span className="text-xs text-fg-subtle">{t("landing.footer.icons")}</span>
       </div>

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/DropdownMenu";
 import { useLogout, type User } from "@/features/auth/api";
 import { LOGIN_PATH } from "@/features/auth/redirect";
+import { cn } from "@/lib/cn";
 
 import { ThemeSwitch } from "./ThemeSwitch";
 
@@ -25,7 +26,7 @@ function initials(name: string): string {
 }
 
 /** Signed-in user card at the bottom of the sidebar, with account, theme and sign-out. */
-export function UserMenu({ user }: { user: User }) {
+export function UserMenu({ user, compact = false }: { user: User; compact?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const logout = useLogout();
@@ -38,17 +39,31 @@ export function UserMenu({ user }: { user: User }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-subtle">
+      <DropdownMenuTrigger
+        aria-label={compact ? user.name : undefined}
+        className={cn(
+          "flex w-full items-center gap-2.5 rounded-lg py-2 text-left transition-colors hover:bg-subtle",
+          compact ? "justify-center px-0" : "px-2",
+        )}
+      >
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-fg text-xs font-semibold text-canvas">
           {initials(user.name)}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-medium">{user.name}</span>
-          <span className="truncate text-xs text-fg-subtle">@{user.username}</span>
-        </span>
-        <IconSelector className="size-4 shrink-0 text-fg-subtle" />
+        {!compact && (
+          <>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-sm font-medium">{user.name}</span>
+              <span className="truncate text-xs text-fg-subtle">@{user.username}</span>
+            </span>
+            <IconSelector className="size-4 shrink-0 text-fg-subtle" />
+          </>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" className="w-64">
+      <DropdownMenuContent
+        side={compact ? "right" : "top"}
+        align={compact ? "end" : "start"}
+        className="w-64"
+      >
         <DropdownMenuLabel className="flex items-center justify-between gap-3">
           <span>{t("theme.label")}</span>
           <ThemeSwitch />

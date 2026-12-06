@@ -6,8 +6,11 @@ import { cn } from "@/lib/cn";
 
 interface LogoProps {
   className?: string;
-  /** Paints the mark (isotype) in the brand accent; the wordmark keeps its colors. */
-  accent?: boolean;
+  /**
+   * Paints the mark (isotype) in the brand accent; the wordmark keeps its colors. "dark" does it
+   * only on dark backgrounds.
+   */
+  accent?: boolean | "dark";
 }
 
 /** Full logo, switching to the version for dark backgrounds with the color scheme. */
@@ -15,7 +18,7 @@ export function Logo({ className, accent = false }: LogoProps) {
   return (
     <>
       <img
-        src={accent ? logoAccentUrl : logoUrl}
+        src={accent === true ? logoAccentUrl : logoUrl}
         alt="MockupAPI"
         className={cn("w-auto dark:hidden", className)}
       />

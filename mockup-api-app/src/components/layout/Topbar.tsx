@@ -25,6 +25,8 @@ export function Topbar({ projectId, onOpenMenu }: TopbarProps) {
   const { t } = useTranslation();
   const matches = useMatches();
   const project = useProject(projectId);
+  // Host part of the mock URL, as clients will call it (without the scheme).
+  const mockHost = window.location.host;
 
   const pageHandle = matches.toReversed().find((match) => isPageHandle(match.handle))?.handle;
   const crumbs: Crumb[] = [];
@@ -75,14 +77,14 @@ export function Topbar({ projectId, onOpenMenu }: TopbarProps) {
       </nav>
 
       {project.data && (
-        <span className="hidden items-center gap-1 rounded-full border border-line bg-surface py-0.5 pr-0.5 pl-3 font-mono text-xs text-fg-muted sm:inline-flex">
-          <span className="size-1.5 animate-blink rounded-full bg-success" aria-hidden />
-          <span className="pl-1">/m/</span>
-          <span className="text-brand-text">{project.data.publicId}</span>
+        <span className="hidden h-10 items-center gap-1 rounded-xl border border-line bg-surface pr-1 pl-3.5 font-mono text-sm text-fg-muted sm:inline-flex">
+          <span>
+            {mockHost}/m/<span className="text-brand-text">{project.data.publicId}</span>
+          </span>
           <CopyButton
             value={`${window.location.origin}/m/${project.data.publicId}`}
             label={t("nav.copyMockUrl")}
-            className="size-6"
+            className="size-8"
           />
         </span>
       )}
@@ -90,14 +92,14 @@ export function Topbar({ projectId, onOpenMenu }: TopbarProps) {
       {/* Command palette entry point; the palette itself comes with the console screens. */}
       <button
         type="button"
-        className="hidden h-8 w-56 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-sm text-fg-subtle transition-colors hover:border-line-strong md:flex"
+        className="hidden h-10 w-80 items-center gap-2.5 rounded-xl border border-line bg-surface pr-2 pl-3.5 text-sm text-fg-subtle transition-colors hover:border-line-strong hover:text-fg-muted md:flex"
       >
-        <IconSearch className="size-4" aria-hidden />
+        <IconSearch className="size-[18px]" aria-hidden />
         <span className="flex-1 text-left">{t("common.search")}</span>
         <Kbd>Ctrl K</Kbd>
       </button>
 
-      <ThemeToggle />
+      <ThemeToggle className="size-10" />
     </header>
   );
 }
