@@ -60,7 +60,7 @@ export const PROJECT_NAV: NavItem[] = [
   { labelKey: "nav.webhooks", icon: NavWebhooks, to: "webhooks", upcoming: true },
   { labelKey: "nav.scenarios", icon: NavScenarios, to: "scenarios", upcoming: true },
   { labelKey: "nav.console", icon: NavConsole, to: "console" },
-  { labelKey: "nav.inspector", icon: NavInspector, to: "inspector", upcoming: true },
+  { labelKey: "nav.inspector", icon: NavInspector, to: "inspector" },
   { labelKey: "nav.snapshots", icon: NavSnapshots, to: "snapshots", upcoming: true },
   { labelKey: "nav.docs", icon: NavDocs, to: "docs", upcoming: true },
   { labelKey: "nav.settings", icon: NavSettings, to: "settings" },

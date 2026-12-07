@@ -5,7 +5,6 @@ import { useParams, useSearchParams } from "react-router";
 import {
   IconChevronDown,
   IconPlus,
-  IconSearch,
   IconSort,
   IconStartImport,
   IllustrationRoute,
@@ -23,17 +22,18 @@ import {
 } from "@/components/ui/DropdownMenu";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterPills } from "@/components/ui/FilterPills";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { InDevelopment } from "@/features/landing/InDevelopment";
 import { mockBaseUrl, useProject } from "@/features/projects/api";
-import { cn } from "@/lib/cn";
 
 import { HTTP_METHODS, useEndpoints, type EndpointSummary, type HttpMethod } from "./api";
+import { MethodFilter } from "./MethodFilter";
 import { EndpointRow } from "./EndpointRow";
 import { useProjectUsage } from "./usage";
 import { NewEndpointDialog } from "./NewEndpointDialog";
-import { METHOD_SOFT } from "./endpoint-styles";
 
 const STATUSES = ["all", "enabled", "disabled", "expired"] as const;
 const SORTS = ["path", "recent", "name"] as const;
@@ -242,97 +242,38 @@ export function EndpointsPage() {
           {/* Toolbar: status filters and search on top; method filters and sort below. */}
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <fieldset className="flex flex-wrap gap-2">
-                <legend className="sr-only">{t("endpoints.filters.status")}</legend>
-                {STATUSES.map((option) => {
-                  const selected = option === status;
-                  const count = all.filter((endpoint) => matchesStatus(endpoint, option)).length;
-                  return (
-                    <label
-                      key={option}
-                      className={cn(
-                        "flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
-                        "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
-                        selected
-                          ? "border-fg bg-fg text-canvas"
-                          : "border-line bg-surface text-fg hover:border-line-strong",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="endpoint-status"
-                        checked={selected}
-                        onChange={() => setParam("status", option, "all")}
-                        className="sr-only"
-                      />
-                      {option !== "all" && (
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "size-2 rounded-full",
-                            option === "enabled"
-                              ? "bg-success"
-                              : option === "expired"
-                                ? "bg-danger"
-                                : "bg-fg-subtle",
-                          )}
-                        />
-                      )}
-                      {t(`endpoints.status.${option}`)}
-                      <span
-                        className={cn(
-                          "tabular-nums",
-                          selected ? "text-canvas/60" : "text-fg-subtle",
-                        )}
-                      >
-                        {count}
-                      </span>
-                    </label>
-                  );
-                })}
-              </fieldset>
-              <div className="group/search relative min-w-0 lg:w-80">
-                <IconSearch
-                  aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-fg-subtle transition-colors group-focus-within/search:text-brand"
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder={t("endpoints.search")}
-                  aria-label={t("endpoints.search")}
-                  className="h-11 w-full rounded-xl border border-line bg-surface pr-3 pl-10 text-[15px] transition-colors outline-none placeholder:text-fg-subtle hover:border-line-strong focus:border-brand"
-                />
-              </div>
+              <FilterPills
+                legend={t("endpoints.filters.status")}
+                name="endpoint-status"
+                value={status}
+                onChange={(option) => setParam("status", option, "all")}
+                options={STATUSES.map((option) => ({
+                  value: option,
+                  label: t(`endpoints.status.${option}`),
+                  dot:
+                    option === "all"
+                      ? undefined
+                      : option === "enabled"
+                        ? "bg-success"
+                        : option === "expired"
+                          ? "bg-danger"
+                          : "bg-fg-subtle",
+                  count: all.filter((endpoint) => matchesStatus(endpoint, option)).length,
+                }))}
+              />
+              <SearchInput
+                value={query}
+                onChange={setQuery}
+                label={t("endpoints.search")}
+                className="lg:w-80"
+              />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <fieldset className="flex flex-wrap gap-1.5">
-                <legend className="sr-only">{t("endpoints.filters.methods")}</legend>
-                {HTTP_METHODS.map((method) => {
-                  const selected = methods.includes(method);
-                  return (
-                    <label
-                      key={method}
-                      className={cn(
-                        "flex h-9 items-center rounded-lg border px-3 font-mono text-xs font-semibold transition-colors",
-                        "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
-                        selected
-                          ? cn("border-transparent", METHOD_SOFT[method])
-                          : "border-line text-fg-muted hover:border-line-strong hover:text-fg",
-                      )}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selected}
-                        onChange={() => toggleMethod(method)}
-                        className="sr-only"
-                      />
-                      {method}
-                    </label>
-                  );
-                })}
-              </fieldset>
+              <MethodFilter
+                legend={t("endpoints.filters.methods")}
+                selected={methods}
+                onToggle={toggleMethod}
+              />
               <Select
                 aria-label={t("endpoints.sort.label")}
                 value={sort}

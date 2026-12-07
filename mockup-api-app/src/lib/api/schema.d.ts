@@ -210,6 +210,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listRequests"];
+        put?: never;
+        post?: never;
+        delete: operations["clearRequests"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/requests/{logId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/requests/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["streamRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{id}/public-id": {
         parameters: {
             query?: never;
@@ -312,6 +360,51 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        NameValue: {
+            name: string;
+            value: string;
+        };
+        RequestLogSummaryResponse: {
+            /** Format: uuid */
+            id: string;
+            method: string;
+            path: string;
+            query: string;
+            /** Format: int32 */
+            status: number;
+            /** Format: int64 */
+            durationMs: number;
+            /** Format: date-time */
+            handledAt: string;
+            /** Format: uuid */
+            endpointId: string | null;
+            endpointName: string | null;
+            responseName: string | null;
+        };
+        RequestLogResponse: {
+            /** Format: uuid */
+            id: string;
+            method: string;
+            path: string;
+            query: string;
+            /** Format: int32 */
+            status: number;
+            /** Format: int64 */
+            durationMs: number;
+            /** Format: date-time */
+            handledAt: string;
+            /** Format: uuid */
+            endpointId: string | null;
+            endpointName: string | null;
+            responseName: string | null;
+            queryParams: components["schemas"]["NameValue"][];
+            requestHeaders: components["schemas"]["NameValue"][];
+            requestBody: string | null;
+            requestBodyTruncated: boolean;
+            responseHeaders: components["schemas"]["NameValue"][];
+            responseBody: string | null;
+            responseBodyTruncated: boolean;
+        };
         /** @description RFC 9457 problem detail */
         ProblemDetail: {
             /**
@@ -640,6 +733,128 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listRequests: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                endpointId?: string;
+                unmatched?: boolean;
+                responseId?: string;
+                text?: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestLogSummaryResponse"][];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    clearRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                logId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestLogResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    streamRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     get: {
         parameters: {
             query?: never;

@@ -20,8 +20,8 @@ interface SelectProps<T extends string> {
   "aria-invalid"?: boolean;
   "aria-describedby"?: string | undefined;
   "aria-label"?: string;
-  /** "lg" matches the 44px controls of page toolbars. */
-  size?: "md" | "lg";
+  /** "lg" matches the 44px controls of page toolbars; "sm" the 36px ones of compact toolbars. */
+  size?: "sm" | "md" | "lg";
   /** "ghost" is a light text button (no box), for toolbars; "field" is the form control. */
   variant?: "field" | "ghost";
   /** Shown before the value, such as a sort icon. */
@@ -57,7 +57,11 @@ export function Select<T extends string>({
                 "transition-colors hover:border-line-strong focus-visible:border-brand focus-visible:outline-none",
                 "disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger",
               ),
-          size === "lg" ? "h-11 rounded-xl text-[15px]" : "h-10 rounded-md text-sm",
+          size === "lg"
+            ? "h-11 rounded-xl text-[15px]"
+            : size === "sm"
+              ? "h-9 rounded-lg text-sm"
+              : "h-10 rounded-md text-sm",
           className,
         )}
         {...triggerProps}

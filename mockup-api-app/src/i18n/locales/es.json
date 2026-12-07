@@ -933,5 +933,75 @@
     "endpoints": "Endpoints",
     "today": "Hoy",
     "yesterday": "Ayer"
+  },
+  "inspector": {
+    "state": {
+      "live": "En vivo",
+      "connecting": "Conectando…",
+      "offline": "Sin conexión",
+      "paused": "En pausa"
+    },
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "clear": "Limpiar",
+    "search": "Buscar en rutas, headers y cuerpos",
+    "method": "Método",
+    "allMethods": "Todos los métodos",
+    "status": "Estado",
+    "allStatuses": "Todos",
+    "tryConsole": "Enviar una desde la consola",
+    "noMatches": "Ninguna petición coincide con los filtros.",
+    "pick": "Elige una petición para ver el detalle.",
+    "openInConsole": "Abrir en la consola",
+    "endpoint": "Endpoint",
+    "noEndpoint": "Ninguno",
+    "answeredWith": "Respondió",
+    "engineAnswer": "Error del mock",
+    "sides": {
+      "request": "Petición",
+      "response": "Respuesta"
+    },
+    "query": "Query",
+    "headers": "Headers",
+    "body": "Body",
+    "noBody": "Sin cuerpo",
+    "truncated": "Cortado a 64 KB",
+    "detail": "Detalle de la petición",
+    "listening": "Escuchando en",
+    "ranges": {
+      "all": "Últimos 7 días",
+      "15m": "Últimos 15 min",
+      "1h": "Última hora",
+      "24h": "Últimas 24 h",
+      "custom": "Personalizado"
+    },
+    "filters": {
+      "button": "Filtros",
+      "time": "Tiempo",
+      "endpoint": "Endpoint",
+      "anyEndpoint": "Cualquier endpoint",
+      "unmatched": "Sin endpoint",
+      "response": "Respuesta",
+      "anyResponse": "Cualquier respuesta",
+      "from": "Desde",
+      "to": "Hasta",
+      "remove": "Quitar {{filter}}",
+      "clear": "Limpiar filtros"
+    },
+    "newRequests_one": "{{count}} petición nueva",
+    "newRequests_other": "{{count}} peticiones nuevas",
+    "listEnd": "{{count}} peticiones",
+    "timeline": {
+      "label_one": "Línea de tiempo, {{count}} petición. Arrastra para filtrar ese tramo.",
+      "label_other": "Línea de tiempo, {{count}} peticiones. Arrastra para filtrar ese tramo.",
+      "requests_one": "petición",
+      "requests_other": "peticiones",
+      "none": "Sin peticiones",
+      "series": {
+        "ok": "Correctas",
+        "client": "4xx",
+        "server": "5xx"
+      }
+    }
   }
 }

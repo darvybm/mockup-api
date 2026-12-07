@@ -4,7 +4,6 @@ import { useSearchParams } from "react-router";
 
 import {
   IconPlus,
-  IconSearch,
   IconViewGrid,
   IconViewList,
   IconSort,
@@ -18,6 +17,8 @@ import { Button } from "@/components/ui/Button";
 import { Dialog, DialogTrigger } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Kbd } from "@/components/ui/Kbd";
+import { FilterPills } from "@/components/ui/FilterPills";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useCurrentUser } from "@/features/auth/api";
@@ -210,68 +211,33 @@ export function ProjectsPage() {
         <div className="flex flex-col gap-6">
           {/* Toolbar: filters on the left; search, sort and view on the right. */}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <fieldset className="flex flex-wrap gap-2">
-              <legend className="sr-only">{t("projects.filters.label")}</legend>
-              {FILTERS.map((option) => {
-                const count = all.filter(matcher(option, now)).length;
-                const selected = option === filter;
-                return (
-                  <label
-                    key={option}
-                    className={cn(
-                      "flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
-                      "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
-                      selected
-                        ? "border-fg bg-fg text-canvas"
-                        : "border-line bg-surface text-fg hover:border-line-strong",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="project-filter"
-                      checked={selected}
-                      onChange={() => setParam("filter", option, "all")}
-                      className="sr-only"
-                    />
-                    {option !== "all" && (
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "size-2 rounded-full",
-                          option === "active" ? "bg-success" : "bg-fg-subtle",
-                        )}
-                      />
-                    )}
-                    {t(`projects.filters.${option}`)}
-                    <span
-                      className={cn("tabular-nums", selected ? "text-canvas/60" : "text-fg-subtle")}
-                    >
-                      {count}
-                    </span>
-                  </label>
-                );
-              })}
-            </fieldset>
+            <FilterPills
+              legend={t("projects.filters.label")}
+              name="project-filter"
+              value={filter}
+              onChange={(option) => setParam("filter", option, "all")}
+              options={FILTERS.map((option) => ({
+                value: option,
+                label: t(`projects.filters.${option}`),
+                dot:
+                  option === "all"
+                    ? undefined
+                    : option === "active"
+                      ? "bg-success"
+                      : "bg-fg-subtle",
+                count: all.filter(matcher(option, now)).length,
+              }))}
+            />
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="group/search relative min-w-0 flex-1 sm:w-64 sm:flex-none xl:w-80">
-                <IconSearch
-                  aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-fg-subtle transition-colors group-focus-within/search:text-brand"
-                />
-                <input
-                  ref={searchRef}
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder={t("projects.search")}
-                  aria-label={t("projects.search")}
-                  className="h-11 w-full rounded-xl border border-line bg-surface pr-10 pl-10 text-[15px] transition-colors outline-none placeholder:text-fg-subtle hover:border-line-strong focus:border-brand"
-                />
-                <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 transition-opacity group-focus-within/search:opacity-0">
-                  <Kbd>/</Kbd>
-                </span>
-              </div>
+              <SearchInput
+                ref={searchRef}
+                value={query}
+                onChange={setQuery}
+                label={t("projects.search")}
+                hint={<Kbd>/</Kbd>}
+                className="flex-1 sm:w-64 sm:flex-none xl:w-80"
+              />
               <div className="shrink-0">
                 <Select
                   aria-label={t("projects.sort.label")}

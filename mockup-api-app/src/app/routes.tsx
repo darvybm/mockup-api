@@ -72,7 +72,13 @@ export const routes: RouteObject[] = [
                   Component: (await import("@/features/console/ConsolePage")).ConsolePage,
                 }),
               },
-              placeholder("inspector", "nav.inspector"),
+              {
+                path: "inspector",
+                handle: page("nav.inspector"),
+                lazy: async () => ({
+                  Component: (await import("@/features/inspector/InspectorPage")).InspectorPage,
+                }),
+              },
               placeholder("snapshots", "nav.snapshots"),
               placeholder("docs", "nav.docs"),
               {

@@ -4,6 +4,7 @@ import { problem } from "../http";
 import { currentScenario, SLOW_DELAY_MS } from "../scenarios";
 import { authHandlers } from "./auth";
 import { endpointHandlers } from "./endpoints";
+import { inspectorHandlers } from "./inspector";
 import { mockApiHandlers } from "./mock-api";
 import { usageHandlers } from "./usage";
 import { projectHandlers } from "./projects";
@@ -31,6 +32,7 @@ export const handlers = [
   ...authHandlers,
   ...projectHandlers,
   ...endpointHandlers,
+  ...inspectorHandlers,
   ...usageHandlers,
   ...mockApiHandlers,
   ...userHandlers,
