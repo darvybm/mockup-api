@@ -58,14 +58,14 @@ export { default as TabRules } from "~icons/solar/checklist-minimalistic-linear"
 export { default as TabHeaders } from "~icons/solar/tag-horizontal-linear";
 export { default as TabBehavior } from "~icons/solar/stopwatch-linear";
 
-// Empty states and illustrations (duotone)
-export { default as IllustrationFolder } from "~icons/solar/folder-bold-duotone";
-export { default as IllustrationRoute } from "~icons/solar/routing-3-bold-duotone";
-export { default as IllustrationSearch } from "~icons/solar/magnifer-bold-duotone";
-export { default as IllustrationError } from "~icons/solar/danger-triangle-bold-duotone";
-export { default as IllustrationLock } from "~icons/solar/lock-keyhole-bold-duotone";
-export { default as IllustrationUsers } from "~icons/solar/users-group-rounded-bold-duotone";
-export { default as IllustrationRocket } from "~icons/solar/rocket-bold-duotone";
+// Empty states (line icons, quiet like the rest of the UI)
+export { default as IllustrationFolder } from "~icons/solar/folder-linear";
+export { default as IllustrationRoute } from "~icons/solar/routing-3-linear";
+export { default as IllustrationSearch } from "~icons/solar/magnifer-linear";
+export { default as IllustrationError } from "~icons/solar/danger-triangle-linear";
+export { default as IllustrationLock } from "~icons/solar/lock-keyhole-linear";
+export { default as IllustrationUsers } from "~icons/solar/users-group-rounded-linear";
+export { default as IllustrationRocket } from "~icons/solar/rocket-linear";
 
 // Actions and inline UI (linear)
 export { default as IconAdd } from "~icons/solar/add-circle-linear";

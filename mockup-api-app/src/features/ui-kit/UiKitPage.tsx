@@ -34,7 +34,7 @@ type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
 const ICON_GROUPS: Array<[string, string]> = [
   ["Navegación (Solar Bold Duotone)", "Nav"],
-  ["Estados vacíos (Solar Bold Duotone)", "Illustration"],
+  ["Estados vacíos (Solar Linear)", "Illustration"],
   ["Acciones (Solar Linear y Tabler)", "Icon"],
 ];
 

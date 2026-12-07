@@ -12,7 +12,10 @@ interface EmptyStateProps {
   className?: string;
 }
 
-/** Placeholder for lists with no items, failed loads and other "nothing to show" moments. */
+/**
+ * Placeholder for lists with no items, failed loads and other "nothing to show" moments: quiet,
+ * a line icon over the text, as the inspector's "listening" state.
+ */
 export function EmptyState({
   icon: Icon,
   title,
@@ -22,18 +25,14 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-center px-6 py-14 text-center", className)}>
-      <div
-        className={cn(
-          "mb-4 grid size-14 place-items-center rounded-2xl",
-          tone === "danger" ? "bg-danger/10 text-danger" : "bg-brand-soft text-brand-text",
-        )}
-      >
-        <Icon className="size-7" aria-hidden />
-      </div>
-      <h3 className="text-base font-semibold">{title}</h3>
-      {description && <p className="mt-1.5 max-w-sm text-sm text-fg-muted">{description}</p>}
-      {action && <div className="mt-5">{action}</div>}
+    <div className={cn("flex flex-col items-center gap-2 px-6 py-16 text-center", className)}>
+      <Icon
+        className={cn("mb-1 size-6", tone === "danger" ? "text-danger" : "text-fg-subtle")}
+        aria-hidden
+      />
+      <h3 className="text-[15px] font-medium text-fg">{title}</h3>
+      {description && <p className="max-w-sm text-sm text-fg-muted">{description}</p>}
+      {action && <div className="mt-3">{action}</div>}
     </div>
   );
 }

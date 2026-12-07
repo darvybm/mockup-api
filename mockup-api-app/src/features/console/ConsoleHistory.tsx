@@ -27,7 +27,7 @@ function byDay(entries: HistoryEntry[]) {
   return [...days];
 }
 
-/** The requests sent from the console, one line each by day; the loaded one is marked. */
+/** The requests sent from the console, two lines each, by day; the loaded one is marked. */
 export function ConsoleHistory({
   entries,
   current,
@@ -65,13 +65,13 @@ export function ConsoleHistory({
       {entries.length === 0 ? (
         <p className="px-2 text-sm text-fg-subtle">{t("console.noHistory")}</p>
       ) : (
-        <div className="-mr-1 flex min-h-0 flex-col gap-3 overflow-y-auto pr-1">
+        <div className="scrollbar-none flex min-h-0 flex-col gap-5 overflow-y-auto mask-[linear-gradient(#000,#000_calc(100%-32px),transparent)] pb-6">
           {byDay(entries).map(([day, items]) => (
             <section key={day}>
-              <h3 className="px-2 pb-1 text-[11px] font-medium tracking-wide text-fg-subtle uppercase">
+              <h3 className="px-2 pb-2 text-[11px] font-medium tracking-wide text-fg-subtle uppercase">
                 {dayLabel(day)}
               </h3>
-              <ul>
+              <ul className="divide-y divide-line border-y border-line">
                 {items.map((entry) => {
                   const active = entry.id === current;
                   const when = relativeTime(new Date(entry.at).toISOString(), i18n.language);
@@ -81,34 +81,39 @@ export function ConsoleHistory({
                         type="button"
                         onClick={() => onPick(entry)}
                         aria-current={active ? "true" : undefined}
-                        title={entry.durationMs === null ? when : `${entry.durationMs} ms, ${when}`}
                         className={cn(
-                          "relative flex h-10 w-full items-center gap-3 rounded-lg px-2.5 text-left font-mono text-[13px] transition-colors",
-                          active ? "bg-subtle" : "hover:bg-subtle/60",
+                          "flex w-full flex-col gap-1 rounded-lg px-2 text-left transition-colors",
+                          // Opaque and a pixel taller, so it covers the separators around it.
+                          active
+                            ? "relative z-10 -my-px bg-subtle py-[calc(0.625rem+1px)]"
+                            : "py-2.5 hover:bg-subtle/50",
                         )}
                       >
-                        {active && (
+                        <span className="flex w-full items-center gap-2">
                           <span
-                            aria-hidden
-                            className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-brand"
-                          />
-                        )}
-                        <span
-                          className={cn(
-                            "w-12 shrink-0 text-xs font-semibold",
-                            METHOD_TEXT[entry.request.method],
-                          )}
-                        >
-                          {entry.request.method}
+                            className={cn(
+                              "shrink-0 font-mono text-xs font-semibold",
+                              METHOD_TEXT[entry.request.method],
+                            )}
+                          >
+                            {entry.request.method}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-fg">
+                            {urlText(entry.request)}
+                          </span>
                         </span>
-                        <span className="min-w-0 flex-1 truncate">{urlText(entry.request)}</span>
-                        <span
-                          className={cn(
-                            "shrink-0 text-xs font-semibold tabular-nums",
-                            statusColor(entry.status),
-                          )}
-                        >
-                          {entry.status ?? t("console.noStatus")}
+                        <span className="flex w-full items-center gap-3 text-xs text-fg-subtle tabular-nums">
+                          <span>{when}</span>
+                          {entry.durationMs !== null && <span>{entry.durationMs} ms</span>}
+                          <span
+                            className={cn(
+                              "ml-auto inline-flex items-center gap-1.5 font-mono font-semibold",
+                              statusColor(entry.status),
+                            )}
+                          >
+                            <span aria-hidden className="size-1.5 rounded-full bg-current" />
+                            {entry.status ?? t("console.noStatus")}
+                          </span>
                         </span>
                       </button>
                     </li>
