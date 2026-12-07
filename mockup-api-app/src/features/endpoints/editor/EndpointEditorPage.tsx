@@ -38,6 +38,8 @@ import { EndpointSwitcher } from "./EndpointSwitcher";
 import { ResponseEditor } from "./ResponseEditor";
 import { duplicateResponse } from "./response-templates";
 import { TestDrawer } from "./TestDrawer";
+import { UsageStrip } from "./UsageStrip";
+import { useProjectUsage } from "../usage";
 import { ResponseTabs } from "./ResponseTabs";
 import { RouteBar } from "./RouteBar";
 
@@ -241,6 +243,8 @@ function EndpointForm({
   }, [isDirty]);
 
   const values = useWatch({ control: form.control, name: "responses" });
+  const usage = useProjectUsage(projectId);
+  const endpointUsage = endpointId ? usage.data?.byEndpoint.get(endpointId) : undefined;
   const current = Math.min(selected, values.length - 1);
   const conditionalCount = values.filter((response) => !response.defaultResponse).length;
   const priority = values
@@ -335,6 +339,13 @@ function EndpointForm({
             projectAuthType={projectAuthType}
             fieldError={(path) => errorOf(path)}
           />
+          {endpointId && (
+            <UsageStrip
+              usage={endpointUsage}
+              days={usage.data?.days ?? []}
+              loading={usage.isPending}
+            />
+          )}
         </div>
 
         <div className="flex flex-col gap-3">
@@ -346,6 +357,7 @@ function EndpointForm({
             selected={current}
             onSelect={setSelected}
             invalid={invalidResponses}
+            usage={endpointUsage}
           />
           <ResponseEditor
             key={responses.fields[current]?.id}

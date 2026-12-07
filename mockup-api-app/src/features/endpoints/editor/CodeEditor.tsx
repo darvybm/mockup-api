@@ -31,7 +31,12 @@ const theme = EditorView.theme({
     fontFamily: "var(--font-mono)",
     lineHeight: "1.5rem",
   },
-  ".cm-content": { padding: "12px 0", caretColor: "var(--color-brand)" },
+  ".cm-content": {
+    padding: "12px 0",
+    caretColor: "var(--color-brand)",
+    // Same text pointer as the other fields (see the cursor note in globals.css).
+    cursor: 'url("/cursors/text.svg") 8 12, text',
+  },
   ".cm-line": { padding: "0 16px" },
   ".cm-cursor": { borderLeftColor: "var(--color-brand)", borderLeftWidth: "2px" },
   ".cm-gutters": {

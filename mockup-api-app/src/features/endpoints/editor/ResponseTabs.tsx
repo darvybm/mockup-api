@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/DropdownMenu";
 import { cn } from "@/lib/cn";
 
+import { share, type EndpointUsage } from "../usage";
 import { statusTone } from "./constants";
 import { LIMITS, pathParams, unreachableResponses, type EndpointFormValues } from "./endpoint-form";
 import {
@@ -32,11 +33,14 @@ export function ResponseTabs({
   selected,
   onSelect,
   invalid,
+  usage,
 }: {
   responses: UseFieldArrayReturn<EndpointFormValues, "responses">;
   selected: number;
   onSelect: (index: number) => void;
   invalid: ReadonlySet<number>;
+  /** Usage of the endpoint, to show how often each response answered. */
+  usage?: EndpointUsage;
 }) {
   const { t } = useTranslation();
   const { control } = useFormContext<EndpointFormValues>();
@@ -45,6 +49,7 @@ export function ResponseTabs({
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const unreachable = unreachableResponses(values);
+  const counts = new Map(usage?.responses.map((entry) => [entry.responseId, entry.count]));
 
   const move = (from: number, to: number) => {
     if (to < 1 || to >= values.length || from === to) return;
@@ -148,6 +153,17 @@ export function ResponseTabs({
             >
               {conditional ? `#${index}` : t("editor.default")}
             </span>
+            {counts.has(response.uid) && (
+              <span
+                title={t("endpoints.usage.shareTitle")}
+                className={cn(
+                  "shrink-0 rounded-md px-1.5 text-[11px] font-medium tabular-nums",
+                  isSelected ? "bg-canvas/15 text-canvas/80" : "bg-subtle text-fg-muted",
+                )}
+              >
+                {share(counts.get(response.uid) ?? 0, usage?.requests ?? 0)} %
+              </span>
+            )}
             {warn && <IconWarning className="size-4 shrink-0 text-warning" aria-hidden />}
           </button>
         );

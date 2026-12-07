@@ -4,6 +4,7 @@ import { problem } from "../http";
 import { currentScenario, SLOW_DELAY_MS } from "../scenarios";
 import { authHandlers } from "./auth";
 import { endpointHandlers } from "./endpoints";
+import { usageHandlers } from "./usage";
 import { projectHandlers } from "./projects";
 import { userHandlers } from "./users";
 
@@ -29,5 +30,6 @@ export const handlers = [
   ...authHandlers,
   ...projectHandlers,
   ...endpointHandlers,
+  ...usageHandlers,
   ...userHandlers,
 ];

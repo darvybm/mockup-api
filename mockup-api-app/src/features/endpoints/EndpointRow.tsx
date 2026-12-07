@@ -36,6 +36,8 @@ import { METHOD_SOFT } from "./endpoint-styles";
 import { PathTemplate } from "./PathTemplate";
 import { buildRequest, type SnippetAuth } from "./request-snippet";
 import { useCopySnippet } from "./use-copy-snippet";
+import type { EndpointUsage } from "./usage";
+import { UsageTrend } from "./UsageTrend";
 
 /**
  * One endpoint in the list: method, path and name, how many responses it has, when it expires,
@@ -46,6 +48,8 @@ export function EndpointRow({
   projectId,
   publicId,
   auth,
+  usage,
+  usageDays,
   expired,
 }: {
   endpoint: EndpointSummary;
@@ -54,6 +58,9 @@ export function EndpointRow({
   /** The project's authentication, for the credentials in copied requests. */
   auth: SnippetAuth | undefined;
   expired: boolean;
+  /** Requests over the last days, when there is a report. */
+  usage?: EndpointUsage;
+  usageDays: string[];
 }) {
   const { t, i18n } = useTranslation();
   const setEnabled = useSetEndpointEnabled(projectId);
@@ -104,6 +111,12 @@ export function EndpointRow({
           {t("endpoints.responses", { count: endpoint.responseCount })}
         </span>
       </div>
+
+      {usage && (
+        <span className="hidden w-36 shrink-0 justify-end xl:flex">
+          <UsageTrend usage={usage} days={usageDays} />
+        </span>
+      )}
 
       <span className="hidden w-28 shrink-0 text-right text-xs text-fg-subtle lg:block">
         {relativeTime(endpoint.updatedAt, i18n.language)}

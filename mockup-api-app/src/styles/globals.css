@@ -227,7 +227,10 @@
     [type="reset"],
     [type="image"]
   ),
-  textarea {
+  textarea,
+  /* The code editor is an editable div, not a textarea. */
+  .cm-content,
+  .cm-scroller {
     cursor:
       url("/cursors/text.svg") 8 12,
       text;

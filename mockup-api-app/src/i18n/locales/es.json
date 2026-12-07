@@ -518,7 +518,22 @@
       "copyFailed": "No pudimos copiar al portapapeles"
     },
     "test": "Probar {{route}}",
-    "testTitle": "Probar"
+    "testTitle": "Probar",
+    "usage": {
+      "lastDays": "Últimos {{days}} días",
+      "requests_one": "{{formatted}} petición",
+      "requests_other": "{{formatted}} peticiones",
+      "requestsWord_one": "petición",
+      "requestsWord_other": "peticiones",
+      "trendLabel_one": "{{formatted}} petición en los últimos {{days}} días",
+      "trendLabel_other": "{{formatted}} peticiones en los últimos {{days}} días",
+      "errors": "con error",
+      "latency": "de media",
+      "shareTitle": "Parte de las peticiones que respondió en los últimos 7 días",
+      "noData": "Sin datos de uso todavía",
+      "noDataLabel": "Por qué no hay datos",
+      "noDataHelp": "El servidor todavía no registra el uso de los mocks. Las estadísticas aparecerán cuando lo haga; en modo mock se muestran datos de ejemplo."
+    }
   },
   "editor": {
     "newTitle": "Nuevo endpoint",

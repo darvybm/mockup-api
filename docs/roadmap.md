@@ -11,10 +11,10 @@ antes de construirla.
 | Duplicar una respuesta | Hecho | La copia queda justo después de la original y siempre es condicional. |
 | Respuestas desde plantilla | Hecho | 404, 401, 403, 422, 429 y 500, cada una con una regla inicial, cuerpo y headers típicos. |
 | Reordenar respuestas arrastrando | Hecho | Asa en las pestañas condicionales e indicador de dónde caerá. Los botones de mover siguen disponibles para teclado. |
-| Copiar como cURL o fetch | Pendiente | Desde el menú de cada endpoint y desde el editor. |
-| Editor de código real | Pendiente | CodeMirror en tema claro, validación JSON en línea y autocompletado de variables de plantilla. |
-| Probar en vivo | Pendiente | Panel que evalúa la configuración actual, aunque no esté guardada: qué respuesta gana, latencia, fallos, estado, headers y cuerpo. |
-| Estadísticas de uso como línea de tendencia | Pendiente | En las tarjetas del listado y en el detalle. Datos de ejemplo en modo mock; el servidor todavía no guarda el uso. |
+| Copiar como cURL o fetch | Hecho | Desde el menú de cada endpoint y desde el editor, también la petición que activa una respuesta. |
+| Editor de código real | Hecho | CodeMirror con los colores de la app, errores de JSON en el sitio y autocompletado de variables. |
+| Probar en vivo | Hecho | Drawer que evalúa la configuración actual, aunque no esté guardada: qué respuesta gana y por qué, latencia, fallos, estado, headers y cuerpo. |
+| Estadísticas de uso como línea de tendencia | Hecho | En las tarjetas del listado y en el detalle, con el reparto por respuesta. Datos de ejemplo en modo mock; el servidor todavía no guarda el uso. |
 
 ## Para más adelante
 
@@ -37,6 +37,15 @@ ejemplo de la Pokédex.
 ### Duplicar un proyecto
 
 Copiar un proyecto completo, con sus endpoints y respuestas, para partir de él.
+
+### Copiar como cURL en modo mock
+
+En modo mock la API falsa vive en el navegador, así que un cURL copiado no responde desde la
+terminal. Avisarlo en el menú y en el toast, y ofrecer "Probar aquí" con esa misma petición.
+
+### Abrir la prueba en la consola
+
+El drawer de "Probar" ya tiene el enlace "Abrir en la consola"; falta construir la consola.
 
 ## Necesita trabajo en el servidor
 

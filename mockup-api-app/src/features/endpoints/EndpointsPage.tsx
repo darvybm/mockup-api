@@ -31,6 +31,7 @@ import { cn } from "@/lib/cn";
 
 import { HTTP_METHODS, useEndpoints, type EndpointSummary, type HttpMethod } from "./api";
 import { EndpointRow } from "./EndpointRow";
+import { useProjectUsage } from "./usage";
 import { NewEndpointDialog } from "./NewEndpointDialog";
 import { METHOD_SOFT } from "./endpoint-styles";
 
@@ -67,6 +68,7 @@ export function EndpointsPage() {
   const { t } = useTranslation();
   const { projectId = "" } = useParams();
   const project = useProject(projectId);
+  const usage = useProjectUsage(projectId);
   const endpoints = useEndpoints(projectId);
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
@@ -373,6 +375,8 @@ export function EndpointsPage() {
                           projectId={projectId}
                           publicId={publicId}
                           auth={project.data?.auth}
+                          usage={usage.data?.byEndpoint.get(endpoint.id)}
+                          usageDays={usage.data?.days ?? []}
                           expired={isExpired(endpoint)}
                         />
                       </li>
