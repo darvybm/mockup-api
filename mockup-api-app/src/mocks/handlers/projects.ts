@@ -220,6 +220,7 @@ export const projectHandlers = [
     }
     db.state.projects = db.state.projects.filter((candidate) => candidate !== project);
     db.state.endpoints = db.state.endpoints.filter((endpoint) => endpoint.projectId !== project.id);
+    db.state.resources = db.state.resources.filter((resource) => resource.projectId !== project.id);
     db.commit();
     return noContent();
   }),

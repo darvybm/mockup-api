@@ -210,6 +210,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listResources"];
+        put?: never;
+        post: operations["createResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/resources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getResource"];
+        put: operations["updateResource"];
+        post?: never;
+        delete: operations["deleteResource"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/resources/{id}/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listRecords"];
+        put: operations["replaceRecords"];
+        post: operations["createRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/resources/{id}/records/{recordId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRecord"];
+        put: operations["updateRecord"];
+        post?: never;
+        delete: operations["deleteRecord"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/resources/{id}/records/bulk-delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deleteRecords"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/resources/{id}/records/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["regenerateRecords"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/resources/{id}/records/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{projectId}/requests": {
         parameters: {
             query?: never;
@@ -363,6 +475,132 @@ export interface components {
         NameValue: {
             name: string;
             value: string;
+        };
+        ResourceFieldDto: {
+            name: string;
+            /** @enum {string} */
+            type: "STRING" | "INTEGER" | "NUMBER" | "BOOLEAN" | "DATE" | "UUID" | "OBJECT" | "ARRAY";
+            /**
+             * How values are made: a fake data generator such as "commerce.price", "oneOf" (one of
+             * the args), "fixed" (always `value`), or null for a plain value of the type.
+             */
+            generator: string | null;
+            /**
+             * Generator arguments in order, such as [5, 60, 2] for commerce.price (min, max,
+             * decimals); null keeps an argument's default. For ARRAY, the item count [min, max].
+             */
+            args: (string | number | boolean | null)[];
+            required: boolean;
+            /** No two records share the value. */
+            unique: boolean;
+            /** Base path of the resource this field points to, such as "/trainers"; null otherwise. */
+            references: string | null;
+            /** The value of a "fixed" field. */
+            value?: unknown;
+            /** OBJECT: its fields. */
+            fields?: components["schemas"]["ResourceFieldDto"][];
+            /** ARRAY: what each item is; its name is ignored. */
+            items?: components["schemas"]["ResourceFieldDto"];
+        };
+        /** @enum {string} */
+        ResourceOperation: "LIST" | "GET" | "CREATE" | "REPLACE" | "UPDATE" | "DELETE";
+        /** One record of a resource: its fields and their values. */
+        ResourceRecord: {
+            [key: string]: unknown;
+        };
+        PageResponseResourceRecord: {
+            content: components["schemas"]["ResourceRecord"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        RegenerateRecordsRequest: {
+            /** Format: int32 */
+            count: number;
+        };
+        DeleteRecordsRequest: {
+            /** Values of the id field of the records to delete. */
+            ids: (string | number)[];
+        };
+        ResourceRequest: {
+            name: string;
+            /** Icon key, such as "people"; null for the default. */
+            icon: string | null;
+            basePath: string;
+            fields: components["schemas"]["ResourceFieldDto"][];
+            /** The routes it answers: list, get one, create, replace (PUT), update (PATCH), delete. */
+            operations: components["schemas"]["ResourceOperation"][];
+            /** Field that identifies each record: a top-level INTEGER, UUID or STRING one. Defaults to "id". */
+            idField?: string;
+            /**
+             * Format: int32
+             * @description Records a list returns when the request does not ask for a size. Defaults to 20.
+             */
+            defaultPageSize?: number;
+            /**
+             * Format: int32
+             * @description Most records a list returns, whatever the request asks. Defaults to 100.
+             */
+            maxPageSize?: number;
+            /**
+             * Format: int32
+             * @description Latency of its routes in ms; null takes the project's default.
+             */
+            delayMs?: number | null;
+            /** Initial records; when absent, the server generates them from the fields. */
+            records?: {
+                [key: string]: unknown;
+            }[];
+        };
+        ResourceSummaryResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Icon key, such as "people"; null for the default. */
+            icon: string | null;
+            basePath: string;
+            operations: components["schemas"]["ResourceOperation"][];
+            /** Format: int32 */
+            fieldCount: number;
+            /** Format: int32 */
+            recordCount: number;
+            /** Base paths of the resources it points to or that point to it. */
+            relatedPaths: string[];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ResourceDetailResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            name: string;
+            basePath: string;
+            idField: string;
+            /** Icon key, such as "people"; null for the default. */
+            icon: string | null;
+            fields: components["schemas"]["ResourceFieldDto"][];
+            operations: components["schemas"]["ResourceOperation"][];
+            /** Format: int32 */
+            defaultPageSize: number;
+            /** Format: int32 */
+            maxPageSize: number;
+            /**
+             * Format: int32
+             * @description Latency of its routes in ms; null takes the project's default.
+             */
+            delayMs: number | null;
+            /** Format: int32 */
+            recordCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         RequestLogSummaryResponse: {
             /** Format: uuid */
@@ -733,6 +971,341 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listResources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceSummaryResponse"][];
+                };
+            };
+        };
+    };
+    createResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResourceRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceDetailResponse"];
+                };
+            };
+        };
+    };
+    getResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceDetailResponse"];
+                };
+            };
+        };
+    };
+    updateResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResourceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceDetailResponse"];
+                };
+            };
+        };
+    };
+    deleteResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listRecords: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                q?: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseResourceRecord"];
+                };
+            };
+        };
+    };
+    createRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResourceRecord"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceRecord"];
+                };
+            };
+        };
+    };
+    replaceRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResourceRecord"][];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceDetailResponse"];
+                };
+            };
+        };
+    };
+    getRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceRecord"];
+                };
+            };
+        };
+    };
+    updateRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResourceRecord"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceRecord"];
+                };
+            };
+        };
+    };
+    deleteRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteRecordsRequest"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    regenerateRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegenerateRecordsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceDetailResponse"];
+                };
+            };
+        };
+    };
+    exportRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceRecord"][];
+                };
+            };
+        };
+    };
     listRequests: {
         parameters: {
             query?: {

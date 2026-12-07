@@ -54,7 +54,7 @@ export const GLOBAL_NAV: NavItem[] = [
 
 export const PROJECT_NAV: NavItem[] = [
   { labelKey: "nav.overview", icon: NavOverview, to: "", end: true },
-  { labelKey: "nav.resources", icon: NavResources, to: "resources", upcoming: true },
+  { labelKey: "nav.resources", icon: NavResources, to: "resources" },
   { labelKey: "nav.endpoints", icon: NavEndpoints, to: "endpoints" },
   { labelKey: "nav.streams", icon: NavStreams, to: "streams", upcoming: true },
   { labelKey: "nav.webhooks", icon: NavWebhooks, to: "webhooks", upcoming: true },

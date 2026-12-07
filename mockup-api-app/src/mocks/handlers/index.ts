@@ -8,6 +8,8 @@ import { inspectorHandlers } from "./inspector";
 import { mockApiHandlers } from "./mock-api";
 import { usageHandlers } from "./usage";
 import { projectHandlers } from "./projects";
+import { resourceRecordHandlers } from "./resource-records";
+import { resourceHandlers } from "./resources";
 import { userHandlers } from "./users";
 
 /**
@@ -32,6 +34,8 @@ export const handlers = [
   ...authHandlers,
   ...projectHandlers,
   ...endpointHandlers,
+  ...resourceRecordHandlers,
+  ...resourceHandlers,
   ...inspectorHandlers,
   ...usageHandlers,
   ...mockApiHandlers,

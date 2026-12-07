@@ -1,23 +1,4 @@
-import type { ComponentType, SVGProps } from "react";
-
-import {
-  ProjectIconCart,
-  ProjectIconChat,
-  ProjectIconCode,
-  ProjectIconContent,
-  ProjectIconEducation,
-  ProjectIconEvents,
-  ProjectIconFitness,
-  ProjectIconFolder,
-  ProjectIconGames,
-  ProjectIconHealth,
-  ProjectIconLogistics,
-  ProjectIconMobile,
-  ProjectIconPayments,
-  ProjectIconPeople,
-  ProjectIconPlaces,
-  ProjectIconStore,
-} from "@/components/icons";
+import { ICON_KEYS, ICONS, isIconKey, type IconKey } from "@/components/icons/catalog";
 
 /** Colors a project can take (the server's palette); the user picks one, or it is derived from the name. */
 export const PROJECT_COLORS = [
@@ -106,52 +87,14 @@ export const METHOD_TEXT: Record<string, string> = {
   DELETE: "text-method-delete",
 };
 
-type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
+/** Icons a project can carry on its folder tab: the whole catalog; "folder" is the default. */
+export const PROJECT_ICON_KEYS = ICON_KEYS;
 
-/** Icons a project can carry on its folder tab; "folder" is the default. */
-export const PROJECT_ICON_KEYS = [
-  "folder",
-  "store",
-  "cart",
-  "payments",
-  "health",
-  "fitness",
-  "content",
-  "logistics",
-  "education",
-  "people",
-  "chat",
-  "places",
-  "events",
-  "games",
-  "mobile",
-  "code",
-] as const;
+export type ProjectIconKey = IconKey;
 
-export type ProjectIconKey = (typeof PROJECT_ICON_KEYS)[number];
+export const PROJECT_ICONS = ICONS;
 
-export const PROJECT_ICONS: Record<ProjectIconKey, IconComponent> = {
-  folder: ProjectIconFolder,
-  store: ProjectIconStore,
-  cart: ProjectIconCart,
-  payments: ProjectIconPayments,
-  health: ProjectIconHealth,
-  fitness: ProjectIconFitness,
-  content: ProjectIconContent,
-  logistics: ProjectIconLogistics,
-  education: ProjectIconEducation,
-  people: ProjectIconPeople,
-  chat: ProjectIconChat,
-  places: ProjectIconPlaces,
-  events: ProjectIconEvents,
-  games: ProjectIconGames,
-  mobile: ProjectIconMobile,
-  code: ProjectIconCode,
-};
-
-export function isProjectIcon(value: unknown): value is ProjectIconKey {
-  return PROJECT_ICON_KEYS.some((key) => key === value);
-}
+export const isProjectIcon = isIconKey;
 
 /** The icon key of a project's folder tab: the one picked, or the plain folder. */
 export function iconKeyFor(project: { icon?: string | null | undefined }): ProjectIconKey {

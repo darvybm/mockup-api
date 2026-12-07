@@ -1,12 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Dialog as DialogPrimitive, Popover } from "radix-ui";
+import { Dialog as DialogPrimitive } from "radix-ui";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 import {
-  IconChevronDown,
   IconClose,
   IconInfo,
   IconPlus,
@@ -24,6 +23,7 @@ import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
 
 import { useCreateProject, useUpdateProject, type ProjectSummary } from "./api";
+import { ColorPicker, IconPicker } from "./AppearancePickers";
 import {
   PROJECT_DESCRIPTION_MAX_LENGTH,
   PROJECT_NAME_MAX_LENGTH,
@@ -34,8 +34,6 @@ import {
   colorFromName,
   iconKeyFor,
   isProjectColor,
-  PROJECT_COLORS,
-  PROJECT_ICON_KEYS,
   PROJECT_ICONS,
   tintFor,
   type ProjectColor,
@@ -142,81 +140,6 @@ function FolderPreview({
         </div>
       </div>
     </div>
-  );
-}
-
-/**
- * The project icon: a button with the current one that opens a small grid of icons. (A full
- * catalog with search will live here later.)
- */
-function IconPicker({
-  value,
-  color,
-  onChange,
-}: {
-  value: ProjectIconKey;
-  color: ProjectColor;
-  onChange: (icon: ProjectIconKey) => void;
-}) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const tint = tintFor({ name: "", color });
-  const Current = PROJECT_ICONS[value];
-
-  return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger
-        aria-label={t("projects.create.pickIcon")}
-        className="flex h-9 items-center gap-2 rounded-lg border border-line pr-2 pl-1 text-sm text-fg-muted transition-colors hover:border-line-strong data-[state=open]:border-brand"
-      >
-        <span className={cn("grid size-7 place-items-center rounded-md", tint.folder, tint.text)}>
-          <Current className="size-4" aria-hidden />
-        </span>
-        <IconChevronDown className="size-4" aria-hidden />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          align="end"
-          sideOffset={6}
-          className="z-50 rounded-xl border border-line bg-surface p-2 shadow-overlay data-[state=open]:animate-pop-in"
-        >
-          <fieldset className="grid grid-cols-8 gap-1">
-            <legend className="sr-only">{t("projects.create.icon")}</legend>
-            {PROJECT_ICON_KEYS.map((option) => {
-              const Icon = PROJECT_ICONS[option];
-              const selected = option === value;
-              return (
-                <label
-                  key={option}
-                  title={t(`projects.icons.${option}`)}
-                  className={cn(
-                    "grid size-9 place-items-center rounded-lg transition-colors",
-                    "has-focus-visible:outline-2 has-focus-visible:outline-brand",
-                    selected
-                      ? cn(tint.folder, tint.text)
-                      : "text-fg-muted hover:bg-subtle hover:text-fg",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="project-icon"
-                    value={option}
-                    checked={selected}
-                    onChange={() => {
-                      onChange(option);
-                      setOpen(false);
-                    }}
-                    className="sr-only"
-                  />
-                  <Icon className="size-5" aria-hidden />
-                  <span className="sr-only">{t(`projects.icons.${option}`)}</span>
-                </label>
-              );
-            })}
-          </fieldset>
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
   );
 }
 
@@ -425,40 +348,11 @@ export function ProjectFormDialog({
               )}
             </Field>
             <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-2 text-sm font-medium">{t("projects.create.color")}</legend>
-                <div className="grid grid-cols-6 gap-2">
-                  {PROJECT_COLORS.map((option) => {
-                    const selected = option === color;
-                    return (
-                      <label
-                        key={option}
-                        title={t(`projects.colors.${option}`)}
-                        className={cn(
-                          "h-8 rounded-lg transition-transform duration-200 hover:-translate-y-0.5",
-                          "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
-                          selected && "ring-2 ring-fg ring-offset-2 ring-offset-surface",
-                          tintFor({ name: "", color: option }).folder,
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name="project-color"
-                          value={option}
-                          checked={selected}
-                          onChange={() => setPickedColor(option)}
-                          className="sr-only"
-                        />
-                        <span className="sr-only">{t(`projects.colors.${option}`)}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
+              <ColorPicker value={color} onChange={setPickedColor} name="project-color" />
 
               <div className="flex flex-col gap-2">
                 <span className="mb-2 text-sm font-medium">{t("projects.create.icon")}</span>
-                <IconPicker value={icon} color={color} onChange={setIcon} />
+                <IconPicker value={icon} color={color} onChange={setIcon} name="project-icon" />
               </div>
             </div>
           </form>

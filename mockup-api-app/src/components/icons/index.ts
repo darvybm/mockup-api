@@ -35,28 +35,15 @@ export { default as FeatureDocs } from "~icons/solar/book-linear";
 export { default as NavAdmin } from "~icons/solar/shield-user-linear";
 
 // Project icons, picked by the user for each project (linear)
-export { default as ProjectIconFolder } from "~icons/solar/folder-linear";
-export { default as ProjectIconStore } from "~icons/solar/shop-linear";
-export { default as ProjectIconCart } from "~icons/solar/cart-large-linear";
-export { default as ProjectIconPayments } from "~icons/solar/card-linear";
-export { default as ProjectIconHealth } from "~icons/solar/heart-pulse-linear";
-export { default as ProjectIconFitness } from "~icons/solar/dumbbell-large-linear";
-export { default as ProjectIconContent } from "~icons/solar/document-text-linear";
-export { default as ProjectIconLogistics } from "~icons/solar/delivery-linear";
-export { default as ProjectIconEducation } from "~icons/solar/book-linear";
-export { default as ProjectIconPeople } from "~icons/solar/users-group-rounded-linear";
-export { default as ProjectIconChat } from "~icons/solar/chat-round-linear";
-export { default as ProjectIconPlaces } from "~icons/solar/map-point-linear";
-export { default as ProjectIconEvents } from "~icons/solar/calendar-linear";
-export { default as ProjectIconGames } from "~icons/solar/gamepad-linear";
-export { default as ProjectIconMobile } from "~icons/solar/smartphone-linear";
-export { default as ProjectIconCode } from "~icons/solar/code-linear";
 
 // Endpoint editor tabs (linear)
 export { default as TabBody } from "~icons/solar/code-square-linear";
 export { default as TabRules } from "~icons/solar/checklist-minimalistic-linear";
 export { default as TabHeaders } from "~icons/solar/tag-horizontal-linear";
 export { default as TabBehavior } from "~icons/solar/stopwatch-linear";
+export { default as TabFields } from "~icons/solar/list-linear";
+export { default as TabData } from "~icons/solar/database-linear";
+export { default as TabSettings } from "~icons/solar/tuning-2-linear";
 
 // Empty states (line icons, quiet like the rest of the UI)
 export { default as IllustrationFolder } from "~icons/solar/folder-linear";
@@ -66,6 +53,7 @@ export { default as IllustrationError } from "~icons/solar/danger-triangle-linea
 export { default as IllustrationLock } from "~icons/solar/lock-keyhole-linear";
 export { default as IllustrationUsers } from "~icons/solar/users-group-rounded-linear";
 export { default as IllustrationRocket } from "~icons/solar/rocket-linear";
+export { default as IllustrationDatabase } from "~icons/solar/database-linear";
 
 // Actions and inline UI (linear)
 export { default as IconAdd } from "~icons/solar/add-circle-linear";
@@ -74,6 +62,8 @@ export { default as IconEdit } from "~icons/solar/pen-linear";
 export { default as IconDelete } from "~icons/solar/trash-bin-minimalistic-linear";
 export { default as IconCopy } from "~icons/solar/copy-linear";
 export { default as IconDuplicate } from "~icons/solar/documents-linear";
+export { default as IconRules } from "~icons/solar/tuning-4-linear";
+export { default as IconTemplate } from "~icons/solar/code-2-linear";
 export { default as IconCheck } from "~icons/tabler/check";
 export { default as IconClose } from "~icons/tabler/x";
 export { default as IconSearch } from "~icons/solar/magnifer-linear";

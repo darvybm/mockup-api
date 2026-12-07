@@ -44,9 +44,21 @@ export const routes: RouteObject[] = [
             path: "projects/:projectId",
             children: [
               { index: true, handle: page("nav.overview"), Component: PagePlaceholder },
-              placeholder("resources", "nav.resources"),
-              placeholder("resources/new", "nav.newResource"),
-              placeholder("resources/:resourceId", "nav.resources"),
+              {
+                path: "resources",
+                handle: page("nav.resources"),
+                lazy: async () => ({
+                  Component: (await import("@/features/resources/ResourcesPage")).ResourcesPage,
+                }),
+              },
+              {
+                path: "resources/:resourceId",
+                handle: page("nav.resources"),
+                lazy: async () => ({
+                  Component: (await import("@/features/resources/ResourceDetailPage"))
+                    .ResourceDetailPage,
+                }),
+              },
               {
                 path: "endpoints",
                 handle: page("nav.endpoints"),

@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
@@ -14,7 +13,6 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useProject } from "@/features/projects/api";
-import { cn } from "@/lib/cn";
 
 import { AuthSection } from "./AuthSection";
 import { CorsSection } from "./CorsSection";
@@ -22,6 +20,7 @@ import { DangerSection } from "./DangerSection";
 import { GeneralSection } from "./GeneralSection";
 import { MockUrlSection } from "./MockUrlSection";
 import { ResponsesSection } from "./ResponsesSection";
+import { SettingsIndex } from "./SettingsIndex";
 
 const SECTIONS = [
   { id: "general", icon: NavProjects },
@@ -32,36 +31,6 @@ const SECTIONS = [
   { id: "danger", icon: IconWarning },
 ] as const;
 
-type SectionId = (typeof SECTIONS)[number]["id"];
-
-/** The section in view: the last one whose top has passed just under the top bar. */
-function useSectionInView(ready: boolean): SectionId {
-  const [current, setCurrent] = useState<SectionId>("general");
-  useEffect(() => {
-    if (!ready) return undefined;
-    const update = () => {
-      const line = 160;
-      let next: SectionId = "general";
-      for (const { id } of SECTIONS) {
-        const top = document.getElementById(id)?.getBoundingClientRect().top;
-        if (top !== undefined && top <= line) next = id;
-      }
-      // At the bottom of the page the last sections cannot reach the line; take the last one.
-      const atBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      setCurrent(atBottom ? "danger" : next);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [ready]);
-  return current;
-}
-
 /**
  * A project's settings: a side index of the sections and, next to it, one card per section, each
  * saved on its own because the server keeps them apart.
@@ -70,7 +39,6 @@ export function ProjectSettingsPage() {
   const { t } = useTranslation();
   const { projectId = "" } = useParams();
   const project = useProject(projectId);
-  const current = useSectionInView(project.isSuccess);
 
   return (
     <div className="flex flex-col gap-8">
@@ -114,37 +82,15 @@ export function ProjectSettingsPage() {
         </Alert>
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-[208px_minmax(0,1fr)]">
-          <nav aria-label={t("settings.index")} className="sticky top-20 hidden lg:block">
-            <ul className="flex flex-col gap-0.5 border-l border-line">
-              {SECTIONS.map(({ id, icon: Icon }) => {
-                const active = id === current;
-                return (
-                  <li key={id}>
-                    <a
-                      href={`#${id}`}
-                      aria-current={active ? "location" : undefined}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-                        history.replaceState(null, "", `#${id}`);
-                      }}
-                      className={cn(
-                        "-ml-px flex h-9 items-center gap-2.5 border-l-2 pl-4 text-sm transition-colors",
-                        active
-                          ? "border-brand font-medium text-fg"
-                          : "border-transparent text-fg-muted hover:border-line-strong hover:text-fg",
-                        id === "danger" && !active && "text-danger/80 hover:text-danger",
-                        id === "danger" && active && "border-danger text-danger",
-                      )}
-                    >
-                      <Icon className="size-[18px] shrink-0" aria-hidden />
-                      {t(`settings.sections.${id}`)}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+          <SettingsIndex
+            className="top-20"
+            entries={SECTIONS.map(({ id, icon }) => ({
+              id,
+              icon,
+              label: t(`settings.sections.${id}`),
+              tone: id === "danger" ? "danger" : "default",
+            }))}
+          />
 
           <div className="flex max-w-3xl flex-col gap-5">
             <GeneralSection project={project.data} />

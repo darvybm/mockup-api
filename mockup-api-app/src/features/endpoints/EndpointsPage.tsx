@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/DropdownMenu";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { HelpHint } from "@/components/ui/HelpHint";
 import { FilterPills } from "@/components/ui/FilterPills";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
@@ -188,9 +189,12 @@ export function EndpointsPage() {
               </span>
               {project.data?.name ?? "…"}
             </span>
-            <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
-              {t("endpoints.title")}
-            </h1>
+            <span className="flex items-center gap-2">
+              <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
+                {t("endpoints.title")}
+              </h1>
+              <HelpHint label={t("endpoints.helpLabel")}>{t("endpoints.help")}</HelpHint>
+            </span>
             {publicId && (
               <p className="flex items-center gap-1 font-mono text-sm text-fg-muted">
                 <span className="truncate">

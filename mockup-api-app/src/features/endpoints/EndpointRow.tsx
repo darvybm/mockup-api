@@ -72,7 +72,7 @@ export function EndpointRow({
   const off = !endpoint.enabled || expired;
 
   return (
-    <div className="group flex items-center gap-4 rounded-2xl bg-surface px-4 py-3.5 shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-overlay">
+    <div className="group flex items-center gap-4 rounded-2xl bg-surface px-4 py-3.5 shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover">
       <span
         className={cn(
           "w-16 shrink-0 rounded-md py-1 text-center font-mono text-[11px] font-semibold transition-opacity",

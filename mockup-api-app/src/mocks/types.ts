@@ -16,10 +16,16 @@ export interface StoredProject extends Project {
   ownerId: string;
 }
 
+/** A resource with its records, which the server keeps in its own table. */
+export type StoredResource = Schemas["ResourceDetailResponse"] & {
+  records: Record<string, unknown>[];
+};
+
 export interface MockState {
   users: StoredUser[];
   projects: StoredProject[];
   endpoints: Endpoint[];
+  resources: StoredResource[];
   /** Id of the signed-in user, standing in for the server session. */
   sessionUserId: string | null;
 }
