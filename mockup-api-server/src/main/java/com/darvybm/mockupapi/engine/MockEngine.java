@@ -58,7 +58,7 @@ public class MockEngine {
               withCors(respond.project(), request, answer(respond, request, instance));
         };
 
-    publish(resolution, request, response.status(), start);
+    publish(resolution, request, response, start);
     return response;
   }
 
@@ -103,7 +103,8 @@ public class MockEngine {
     }
   }
 
-  private void publish(Resolution resolution, IncomingRequest request, int status, long start) {
+  private void publish(
+      Resolution resolution, IncomingRequest request, EngineResponse response, long start) {
     UUID projectId = null;
     UUID endpointId = null;
     UUID responseId = null;
@@ -127,8 +128,10 @@ public class MockEngine {
             responseId,
             request.method(),
             request.path(),
-            status,
+            response.status(),
             durationMs,
-            clock.instant()));
+            clock.instant(),
+            request,
+            response));
   }
 }

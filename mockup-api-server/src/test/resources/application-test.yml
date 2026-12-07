@@ -9,3 +9,7 @@ mockupapi:
     bootstrap-enabled: false
   sample-data:
     enabled: false
+
+  inspector:
+    # Record requests in place, inside the test transaction
+    async: false
