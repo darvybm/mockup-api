@@ -8,3 +8,12 @@ export const METHOD_SOFT: Record<HttpMethod, string> = {
   PATCH: "bg-method-patch/12 text-method-patch",
   DELETE: "bg-method-delete/12 text-method-delete",
 };
+
+/** The method's color as plain text, for compact lists. */
+export const METHOD_TEXT: Record<HttpMethod, string> = {
+  GET: "text-method-get",
+  POST: "text-method-post",
+  PUT: "text-method-put",
+  PATCH: "text-method-patch",
+  DELETE: "text-method-delete",
+};

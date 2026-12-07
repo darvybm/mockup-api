@@ -2,7 +2,7 @@ import { Select as SelectPrimitive } from "radix-ui";
 
 import type { ReactNode } from "react";
 
-import { IconChevronDown, IconSelector } from "@/components/icons";
+import { IconCheck, IconChevronDown, IconSelector } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 export interface SelectOption<T extends string> {
@@ -54,7 +54,7 @@ export function Select<T extends string>({
             ? "inline-flex items-center gap-2 rounded-xl px-3 whitespace-nowrap text-fg-muted transition-colors hover:bg-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-brand data-[state=open]:bg-subtle data-[state=open]:text-fg"
             : cn(
                 "inline-flex w-full items-center justify-between gap-2 border border-line bg-surface px-3 text-fg",
-                "transition-colors hover:border-line-strong focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/20 focus-visible:outline-none",
+                "transition-colors hover:border-line-strong focus-visible:border-brand focus-visible:outline-none",
                 "disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger",
               ),
           size === "lg" ? "h-11 rounded-xl text-[15px]" : "h-10 rounded-md text-sm",
@@ -63,7 +63,7 @@ export function Select<T extends string>({
         {...triggerProps}
       >
         {leadingIcon}
-        <span className="min-w-0 truncate text-left">
+        <span className="min-w-0 flex-1 truncate text-left">
           <SelectPrimitive.Value />
         </span>
         <SelectPrimitive.Icon>
@@ -85,9 +85,12 @@ export function Select<T extends string>({
               <SelectPrimitive.Item
                 key={option.value}
                 value={option.value}
-                className="flex h-9 cursor-pointer items-center rounded-lg px-2.5 text-sm text-fg outline-none select-none data-highlighted:bg-subtle data-[state=checked]:bg-brand-soft/60 data-[state=checked]:font-medium data-[state=checked]:text-brand-soft-fg"
+                className="flex h-9 cursor-pointer items-center gap-3 rounded-lg px-2.5 text-sm text-fg outline-none select-none data-highlighted:bg-subtle data-[state=checked]:font-medium"
               >
                 <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                <SelectPrimitive.ItemIndicator className="ml-auto text-brand">
+                  <IconCheck className="size-4" aria-hidden />
+                </SelectPrimitive.ItemIndicator>
               </SelectPrimitive.Item>
             ))}
           </SelectPrimitive.Viewport>

@@ -30,7 +30,7 @@ export interface Outcome {
 }
 
 /** The error body the engine writes, in the project's format. */
-function errorBody(
+export function errorBody(
   format: ProjectRuntime["errorFormat"],
   status: number,
   message: string,

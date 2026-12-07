@@ -200,6 +200,45 @@ function variableCompletions(variables: Variable[]) {
   };
 }
 
+/** Read-only code with the same look as the editor: line numbers, folding and highlighting. */
+export function CodeViewer({
+  value,
+  language,
+  label,
+  maxHeight = "32rem",
+}: {
+  value: string;
+  language: "json" | "text";
+  label: string;
+  maxHeight?: string;
+}) {
+  const extensions: Extension[] = [
+    theme,
+    highlight,
+    EditorView.contentAttributes.of({ "aria-label": label }),
+  ];
+  if (language === "json") extensions.push(json());
+  return (
+    <CodeMirror
+      value={value}
+      editable={false}
+      readOnly
+      theme="none"
+      extensions={extensions}
+      maxHeight={maxHeight}
+      basicSetup={{
+        autocompletion: false,
+        highlightActiveLine: false,
+        highlightActiveLineGutter: false,
+        foldGutter: language === "json",
+        bracketMatching: true,
+        searchKeymap: true,
+      }}
+      className="min-w-0 flex-1 overflow-hidden rounded-xl border border-line [&_.cm-editor]:rounded-xl"
+    />
+  );
+}
+
 /**
  * A code editor for response bodies: line numbers, folding, bracket matching, JSON highlighting
  * and errors marked in place, and template variables with autocomplete after "{{".

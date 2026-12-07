@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
@@ -249,10 +250,7 @@ export function LoginPage() {
 }
 
 /** Banner text for a failed sign-in, or `undefined` when the errors are already shown per field. */
-function loginErrorMessage(
-  error: Error,
-  t: ReturnType<typeof useTranslation>["t"],
-): string | undefined {
+function loginErrorMessage(error: Error, t: TFunction): string | undefined {
   if (error instanceof ApiError) {
     if (error.is("invalid-credentials")) {
       return t("auth.login.invalidCredentials");

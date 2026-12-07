@@ -887,5 +887,51 @@
       "typeName": "Escribe «{{name}}» para confirmar",
       "deleted": "Proyecto eliminado"
     }
+  },
+  "console": {
+    "searchEndpoints": "Buscar endpoint",
+    "noEndpoints": "Sin endpoints",
+    "pickEndpoint": "Elegir un endpoint",
+    "history": "Historial",
+    "noHistory": "Todavía no has enviado peticiones.",
+    "clearHistory": "Limpiar",
+    "noStatus": "Error",
+    "method": "Método",
+    "path": "Ruta",
+    "sending": "Enviando…",
+    "failed": "No llegó al mock",
+    "tabs": {
+      "params": "Params",
+      "headers": "Headers",
+      "body": "Body",
+      "auth": "Auth",
+      "code": "Código"
+    },
+    "enableRow": "Enviar {{name}}",
+    "value": "Valor",
+    "valueOf": "Valor de {{name}}",
+    "noBody": "Las peticiones {{method}} no llevan cuerpo.",
+    "authType": "Autenticación",
+    "projectScheme": "Proyecto",
+    "authHelp": "La consola añade el header de estas credenciales a la petición. Si el endpoint o el proyecto piden autenticación, el mock responde 401 cuando faltan.",
+    "token": "Token",
+    "formats": {
+      "curl": "cURL",
+      "fetch": "fetch",
+      "axios": "axios"
+    },
+    "copyCode": "Copiar",
+    "copied": "Código copiado",
+    "response": "Respuesta",
+    "responseBody": "Cuerpo de la respuesta",
+    "views": {
+      "json": "JSON",
+      "raw": "Raw",
+      "headers": "Headers"
+    },
+    "empty": "Envía una petición para ver la respuesta",
+    "endpoints": "Endpoints",
+    "today": "Hoy",
+    "yesterday": "Ayer"
   }
 }

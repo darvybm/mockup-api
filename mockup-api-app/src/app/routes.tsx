@@ -65,7 +65,13 @@ export const routes: RouteObject[] = [
               placeholder("streams", "nav.streams"),
               placeholder("webhooks", "nav.webhooks"),
               placeholder("scenarios", "nav.scenarios"),
-              placeholder("console", "nav.console"),
+              {
+                path: "console",
+                handle: page("nav.console"),
+                lazy: async () => ({
+                  Component: (await import("@/features/console/ConsolePage")).ConsolePage,
+                }),
+              },
               placeholder("inspector", "nav.inspector"),
               placeholder("snapshots", "nav.snapshots"),
               placeholder("docs", "nav.docs"),

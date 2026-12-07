@@ -50,9 +50,11 @@ pueden heredar la autenticación, no pedir ninguna o usar una propia. Al diseña
 recurso tendrá la paginación, los nombres de campos y el envoltorio en "Del proyecto" por defecto,
 con la opción de cambiarlos.
 
-### Abrir la prueba en la consola
+### Consola: siguientes pasos
 
-El drawer de "Probar" ya tiene el enlace "Abrir en la consola"; falta construir la consola.
+La consola ya envía peticiones reales al mock (en modo mock las responde el navegador), con
+historial local por proyecto y apertura desde el drawer de "Probar". Pendiente: guardar peticiones
+con nombre, variables de entorno y rellenar las credenciales reales del proyecto.
 
 ## Necesita trabajo en el servidor
 

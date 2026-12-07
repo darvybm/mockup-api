@@ -2,12 +2,20 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { useNavigate, useParams } from "react-router";
 
-import { IconCheck, IconClose, IconPlay, IconPlus, NavConsole } from "@/components/icons";
+import { IconCheck, IconClose, IconPlay, NavConsole } from "@/components/icons";
 import { Kbd } from "@/components/ui/Kbd";
+import { PairsEditor } from "@/components/ui/PairsEditor";
 import { Select } from "@/components/ui/Select";
-import { InDevelopment } from "@/features/landing/InDevelopment";
+import {
+  NO_AUTH,
+  row,
+  withDefaultHeaders,
+  type ConsoleRequest,
+} from "@/features/console/console-request";
 import { cn } from "@/lib/cn";
+import { prettyBody } from "@/lib/pretty-json";
 
 import { METHOD_SOFT } from "../endpoint-styles";
 import { PathTemplate } from "../PathTemplate";
@@ -43,77 +51,6 @@ function presetRequest(
         : [["Content-Type", "application/json"], ...parts.headers],
     body: parts.body === undefined ? "" : JSON.stringify(parts.body, null, 2),
   };
-}
-
-const prettyBody = (body: string) => {
-  try {
-    return JSON.stringify(JSON.parse(body), null, 2);
-  } catch {
-    return body;
-  }
-};
-
-/** Editable name and value pairs, for the query and the headers of the request. */
-function PairsEditor({
-  pairs,
-  onChange,
-  namePlaceholder,
-  addLabel,
-  removeLabel,
-}: {
-  pairs: [string, string][];
-  onChange: (pairs: [string, string][]) => void;
-  namePlaceholder: string;
-  addLabel: string;
-  removeLabel: string;
-}) {
-  const update = (index: number, at: 0 | 1, value: string) =>
-    onChange(
-      pairs.map((pair, current): [string, string] =>
-        current === index ? (at === 0 ? [value, pair[1]] : [pair[0], value]) : pair,
-      ),
-    );
-  return (
-    <div className="flex flex-col gap-2">
-      {pairs.map(([name, value], index) => (
-        // oxlint-disable-next-line no-array-index-key -- rows have no identity besides their place
-        <div key={index} className="flex items-center gap-2">
-          <input
-            value={name}
-            onChange={(event) => update(index, 0, event.target.value)}
-            placeholder={namePlaceholder}
-            aria-label={namePlaceholder}
-            spellCheck={false}
-            className="h-9 w-2/5 rounded-lg border border-line bg-surface px-3 font-mono text-[13px] outline-none focus:border-brand"
-          />
-          <input
-            value={value}
-            onChange={(event) => update(index, 1, event.target.value)}
-            placeholder="valor"
-            aria-label={`${name || namePlaceholder}: valor`}
-            spellCheck={false}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 font-mono text-[13px] outline-none focus:border-brand"
-          />
-          <button
-            type="button"
-            onClick={() => onChange(pairs.filter((_pair, current) => current !== index))}
-            aria-label={removeLabel}
-            className="grid size-8 shrink-0 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-subtle hover:text-danger"
-          >
-            <IconClose className="size-4" aria-hidden />
-          </button>
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={() => onChange([...pairs, ["", ""]])}
-        className="inline-flex h-9 w-fit items-center gap-2 rounded-xl border border-dashed border-line-strong px-3 text-sm font-medium text-fg-muted transition-colors hover:border-brand hover:text-fg"
-      >
-        <IconPlus className="size-4" aria-hidden />
-        {addLabel}
-      </button>
-    </div>
-  );
 }
 
 /** The result of a test: what answered, why, and the response itself. */
@@ -286,6 +223,8 @@ export function TestDrawer({
   const { t } = useTranslation();
   const { getValues, setValue } = useFormContext<EndpointFormValues>();
   const [preset, setPreset] = useState("basic");
+  const navigate = useNavigate();
+  const { projectId = "" } = useParams();
   const [request, setRequest] = useState<TestRequest>(() =>
     presetRequest(getValues(), runtime, "basic"),
   );
@@ -301,6 +240,26 @@ export function TestDrawer({
   const applyPreset = (next: string) => {
     setPreset(next);
     setRequest(presetRequest(getValues(), runtime, next));
+  };
+
+  // The same request in the console, with the path parameters filled in.
+  const openInConsole = () => {
+    const current = getValues();
+    const path = current.pathTemplate.replace(/\{([^}]+)\}/g, (_match, name: string) =>
+      encodeURIComponent(request.params[name] ?? ""),
+    );
+    void navigate(`/app/projects/${projectId}/console`, {
+      state: {
+        request: {
+          method: current.method,
+          path,
+          query: request.query.map(([name, value]) => row(name, value)),
+          headers: withDefaultHeaders(current.method, request.headers),
+          body: request.body,
+          auth: NO_AUTH,
+        } satisfies ConsoleRequest,
+      },
+    });
   };
 
   const send = () => {
@@ -382,12 +341,11 @@ export function TestDrawer({
             </div>
             <button
               type="button"
-              disabled
-              className="inline-flex w-fit items-center gap-2 text-xs text-fg-subtle disabled:cursor-not-allowed"
+              onClick={openInConsole}
+              className="inline-flex w-fit items-center gap-2 text-xs text-fg-muted transition-colors hover:text-brand"
             >
               <NavConsole className="size-4" aria-hidden />
               {t("editor.test.openInConsole")}
-              <InDevelopment />
             </button>
           </div>
 
