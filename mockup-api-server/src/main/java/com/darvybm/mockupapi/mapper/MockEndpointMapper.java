@@ -7,6 +7,7 @@ import com.darvybm.mockupapi.dto.response.EndpointDetailResponse;
 import com.darvybm.mockupapi.dto.response.EndpointResponseDto;
 import com.darvybm.mockupapi.dto.response.EndpointSummaryResponse;
 import com.darvybm.mockupapi.dto.response.ResponseRuleDto;
+import com.darvybm.mockupapi.model.entity.AuthSettings;
 import com.darvybm.mockupapi.model.entity.EndpointResponse;
 import com.darvybm.mockupapi.model.entity.MockEndpoint;
 import com.darvybm.mockupapi.model.entity.ResponseRule;
@@ -44,6 +45,9 @@ public class MockEndpointMapper {
         endpoint.isEnabled(),
         endpoint.getExpiresAt(),
         endpoint.getAuthMode(),
+        endpoint.getAuthMode() == AuthMode.CUSTOM
+            ? AuthSettingsMapping.toResponse(endpoint.getAuth())
+            : null,
         endpoint.getResponses().stream().map(this::toDto).toList(),
         endpoint.getCreatedAt(),
         endpoint.getUpdatedAt());
@@ -65,6 +69,12 @@ public class MockEndpointMapper {
     endpoint.setEnabled(request.enabled());
     endpoint.setExpiresAt(request.expiresAt());
     endpoint.setAuthMode(request.authMode() == null ? AuthMode.INHERIT : request.authMode());
+    if (endpoint.getAuthMode() != AuthMode.CUSTOM) {
+      // Credentials of a custom scheme are not kept once the endpoint stops using it.
+      endpoint.setAuth(new AuthSettings());
+    } else if (request.auth() != null) {
+      AuthSettingsMapping.apply(request.auth(), endpoint.getAuth());
+    }
     endpoint.clearResponses();
     request.responses().forEach(response -> endpoint.addResponse(toEntity(response)));
   }
@@ -76,6 +86,7 @@ public class MockEndpointMapper {
     copy.setEnabled(source.isEnabled());
     copy.setExpiresAt(source.getExpiresAt());
     copy.setAuthMode(source.getAuthMode());
+    copy.setAuth(AuthSettingsMapping.copy(source.getAuth()));
     source.getResponses().forEach(response -> copy.addResponse(copy(response)));
     return copy;
   }

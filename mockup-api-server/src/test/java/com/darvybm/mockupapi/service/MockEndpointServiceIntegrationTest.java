@@ -3,6 +3,7 @@ package com.darvybm.mockupapi.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.darvybm.mockupapi.dto.request.AuthSettingsRequest;
 import com.darvybm.mockupapi.dto.request.EndpointRequest;
 import com.darvybm.mockupapi.dto.request.ProjectRequest;
 import com.darvybm.mockupapi.dto.request.ResponseRequest;
@@ -11,6 +12,8 @@ import com.darvybm.mockupapi.dto.response.EndpointDetailResponse;
 import com.darvybm.mockupapi.exception.ConflictException;
 import com.darvybm.mockupapi.exception.ResourceNotFoundException;
 import com.darvybm.mockupapi.model.entity.User;
+import com.darvybm.mockupapi.model.enums.AuthMode;
+import com.darvybm.mockupapi.model.enums.AuthType;
 import com.darvybm.mockupapi.model.enums.HttpMethod;
 import com.darvybm.mockupapi.model.enums.RuleOperator;
 import com.darvybm.mockupapi.model.enums.RuleSource;
@@ -155,6 +158,74 @@ class MockEndpointServiceIntegrationTest {
             ex ->
                 assertThat(ex.getConstraintViolations())
                     .anyMatch(v -> v.getPropertyPath().toString().equals("responses[0].body")));
+  }
+
+  @Test
+  void keepsCustomAuthenticationWithoutExposingSecrets() {
+    EndpointRequest request =
+        customAuth(new AuthSettingsRequest(AuthType.BASIC, null, null, null, "root", "s3cret"));
+    EndpointDetailResponse created = endpointService.create(projectId, request, ana);
+
+    assertThat(created.authMode()).isEqualTo(AuthMode.CUSTOM);
+    assertThat(created.auth()).isNotNull();
+    assertThat(created.auth().basicUsername()).isEqualTo("root");
+    assertThat(created.auth().basicPasswordConfigured()).isTrue();
+
+    // Leaving the password out keeps the stored one.
+    EndpointDetailResponse updated =
+        endpointService.update(
+            projectId,
+            created.id(),
+            customAuth(new AuthSettingsRequest(AuthType.BASIC, null, null, null, "admin", null)),
+            ana);
+    assertThat(updated.auth().basicUsername()).isEqualTo("admin");
+    assertThat(updated.auth().basicPasswordConfigured()).isTrue();
+
+    // Going back to the project authentication drops the endpoint credentials.
+    EndpointDetailResponse inherited =
+        endpointService.update(
+            projectId, created.id(), TestData.endpoint(HttpMethod.GET, "/admin"), ana);
+    assertThat(inherited.authMode()).isEqualTo(AuthMode.INHERIT);
+    assertThat(inherited.auth()).isNull();
+  }
+
+  @Test
+  void rejectsCustomAuthenticationWithoutScheme() {
+    EndpointRequest invalid =
+        customAuth(new AuthSettingsRequest(AuthType.NONE, null, null, null, null, null));
+
+    assertThatThrownBy(() -> endpointService.create(projectId, invalid, ana))
+        .isInstanceOfSatisfying(
+            ConstraintViolationException.class,
+            ex ->
+                assertThat(ex.getConstraintViolations())
+                    .anyMatch(v -> v.getPropertyPath().toString().equals("auth.type")));
+  }
+
+  @Test
+  void rejectsCustomAuthenticationWithMissingCredentials() {
+    EndpointRequest invalid =
+        customAuth(new AuthSettingsRequest(AuthType.BEARER, null, null, "too-short", null, null));
+
+    assertThatThrownBy(() -> endpointService.create(projectId, invalid, ana))
+        .isInstanceOfSatisfying(
+            ConstraintViolationException.class,
+            ex ->
+                assertThat(ex.getConstraintViolations())
+                    .anyMatch(v -> v.getPropertyPath().toString().equals("auth.jwtSecret")));
+  }
+
+  private static EndpointRequest customAuth(AuthSettingsRequest auth) {
+    return new EndpointRequest(
+        "Admin",
+        null,
+        HttpMethod.GET,
+        "/admin",
+        true,
+        null,
+        AuthMode.CUSTOM,
+        auth,
+        List.of(TestData.defaultResponse("{}")));
   }
 
   @Test

@@ -1,7 +1,11 @@
 package com.darvybm.mockupapi.model.enums;
 
-/** Whether an endpoint inherits the project authentication or is public. */
+/**
+ * Which authentication an endpoint asks for: the project one, none (public), or its own scheme and
+ * credentials.
+ */
 public enum AuthMode {
   INHERIT,
-  NONE
+  NONE,
+  CUSTOM
 }
