@@ -3,39 +3,22 @@ import { useTranslation } from "react-i18next";
 
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 
 import { pathParams, type EndpointFormValues } from "./endpoint-form";
-
-const EXPIRY_PRESETS = ["none", "1h", "1d", "7d", "30d", "custom"] as const;
-type ExpiryPreset = (typeof EXPIRY_PRESETS)[number];
-const PRESET_HOURS: Partial<Record<ExpiryPreset, number>> = {
-  "1h": 1,
-  "1d": 24,
-  "7d": 24 * 7,
-  "30d": 24 * 30,
-};
-
-const pad = (value: number) => String(value).padStart(2, "0");
-
-/** "2026-12-07T15:30" for a datetime-local input, in the user's time zone. */
-function toLocalInput(iso: string): string {
-  const date = new Date(iso);
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
+import { AuthModeSelect, ExpiryField, type ProjectAuthType } from "./endpoint-fields";
 
 /** Name, authentication, expiry, detected parameters and description of the endpoint. */
 export function EndpointMeta({
   projectAuthType,
   fieldError,
 }: {
-  projectAuthType: "NONE" | "API_KEY" | "BEARER" | "BASIC";
+  projectAuthType: ProjectAuthType;
   fieldError: (path: "name" | "description" | "expiresAt") => string | undefined;
 }) {
   const { t } = useTranslation();
   const { control, register } = useFormContext<EndpointFormValues>();
-  const [path, expiresAt] = useWatch({ control, name: ["pathTemplate", "expiresAt"] });
+  const path = useWatch({ control, name: "pathTemplate" });
   const params = pathParams(path);
 
   return (
@@ -58,20 +41,11 @@ export function EndpointMeta({
             control={control}
             name="authMode"
             render={({ field }) => (
-              <Select
+              <AuthModeSelect
                 id={fieldControl.id}
                 value={field.value}
-                onValueChange={field.onChange}
-                options={[
-                  {
-                    value: "INHERIT",
-                    label: t("editor.auth.inherit", {
-                      type: t(`editor.auth.types.${projectAuthType}`),
-                    }),
-                  },
-                  { value: "NONE", label: t("editor.auth.none") },
-                ]}
-                className="rounded-xl"
+                onChange={field.onChange}
+                projectAuthType={projectAuthType}
               />
             )}
           />
@@ -83,48 +57,9 @@ export function EndpointMeta({
           <Controller
             control={control}
             name="expiresAt"
-            render={({ field }) =>
-              field.value ? (
-                <div className="flex gap-2">
-                  <input
-                    id={fieldControl.id}
-                    type="datetime-local"
-                    value={toLocalInput(field.value)}
-                    onChange={(event) =>
-                      field.onChange(
-                        event.target.value ? new Date(event.target.value).toISOString() : "",
-                      )
-                    }
-                    className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm text-fg outline-none focus:border-brand"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => field.onChange("")}
-                    className="h-10 shrink-0 rounded-xl border border-line px-3 text-xs text-fg-muted transition-colors hover:bg-subtle hover:text-fg"
-                  >
-                    {t("editor.expiry.clear")}
-                  </button>
-                </div>
-              ) : (
-                <Select
-                  id={fieldControl.id}
-                  value={expiresAt ? "custom" : "none"}
-                  onValueChange={(preset) => {
-                    const hours = PRESET_HOURS[preset];
-                    if (hours) {
-                      field.onChange(new Date(Date.now() + hours * 3_600_000).toISOString());
-                    } else if (preset === "custom") {
-                      field.onChange(new Date(Date.now() + 24 * 3_600_000).toISOString());
-                    }
-                  }}
-                  options={EXPIRY_PRESETS.map((preset) => ({
-                    value: preset,
-                    label: t(`editor.expiry.${preset}`),
-                  }))}
-                  className="rounded-xl"
-                />
-              )
-            }
+            render={({ field }) => (
+              <ExpiryField id={fieldControl.id} value={field.value} onChange={field.onChange} />
+            )}
           />
         )}
       </Field>

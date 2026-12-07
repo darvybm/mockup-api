@@ -489,7 +489,7 @@
     "create": {
       "label": "Nuevo endpoint",
       "title": "Crea un endpoint",
-      "description": "Elige el método y la ruta. Después podrás añadir respuestas, reglas y latencia.",
+      "description": "Define la ruta y sus ajustes básicos. Después podrás añadir respuestas, reglas y latencia.",
       "method": "Método",
       "path": "Ruta",
       "name": "Nombre",
@@ -500,7 +500,14 @@
       "hint": "Se crea con una respuesta de éxito por defecto.",
       "submit": "Crear endpoint",
       "saving": "Creando…",
-      "created": "Endpoint creado"
+      "created": "Endpoint creado",
+      "routeColumn": "Ruta",
+      "settingsColumn": "Ajustes",
+      "descriptionLabel": "Descripción (opcional)",
+      "state": "Estado",
+      "stateHelpLabel": "Por qué empieza desactivado",
+      "stateHelp": "Un endpoint desactivado no responde en la URL del mock. Empieza así para que lo configures con calma; actívalo aquí, desde el editor o desde el listado cuando esté listo.",
+      "createdOff": "Endpoint creado, desactivado"
     },
     "expiredBadge": "Caducado",
     "snippet": {

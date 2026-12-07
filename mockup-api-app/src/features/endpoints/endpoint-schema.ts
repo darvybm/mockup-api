@@ -5,6 +5,7 @@ import { HTTP_METHODS } from "./api";
 /** Same limits as the server's EndpointRequest and its path template validator. */
 export const ENDPOINT_NAME_MAX_LENGTH = 100;
 export const PATH_MAX_LENGTH = 255;
+export const DESCRIPTION_MAX_LENGTH = 1000;
 const MAX_SEGMENTS = 20;
 const LITERAL = /^[A-Za-z0-9._~-]+$/;
 const PARAM = /^\{([A-Za-z][A-Za-z0-9_]*)\}$/;
@@ -46,6 +47,11 @@ export const newEndpointSchema = z.object({
     .trim()
     .min(1, "errors.required")
     .max(ENDPOINT_NAME_MAX_LENGTH, "errors.maxLength"),
+  description: z.string().max(DESCRIPTION_MAX_LENGTH, "errors.maxLength"),
+  authMode: z.enum(["INHERIT", "NONE"]),
+  /** ISO date-time, or "" for no expiry. */
+  expiresAt: z.string(),
+  enabled: z.boolean(),
 });
 
 export type NewEndpointValues = z.infer<typeof newEndpointSchema>;

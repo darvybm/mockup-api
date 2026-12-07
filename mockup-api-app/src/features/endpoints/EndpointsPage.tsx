@@ -389,7 +389,13 @@ export function EndpointsPage() {
         </>
       )}
       <Dialog open={creating} onOpenChange={(open) => setParam("new", open ? "1" : "", "")}>
-        {creating && publicId && <NewEndpointDialog projectId={projectId} publicId={publicId} />}
+        {creating && publicId && (
+          <NewEndpointDialog
+            projectId={projectId}
+            publicId={publicId}
+            projectAuthType={project.data?.auth.type ?? "NONE"}
+          />
+        )}
       </Dialog>
     </div>
   );
