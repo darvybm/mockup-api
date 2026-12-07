@@ -563,7 +563,12 @@
         "API_KEY": "API key",
         "BEARER": "Bearer JWT",
         "BASIC": "Basic"
-      }
+      },
+      "custom": "Propia",
+      "customOf": "Propia ({{type}})",
+      "customLabel": "Autenticación propia",
+      "customHelp": "Este endpoint pide sus propias credenciales en lugar de las del proyecto. Los secretos no se vuelven a mostrar: deja el campo vacío para conservar el guardado.",
+      "pickScheme": "Elige un tipo"
     },
     "expiry": {
       "label": "Vencimiento",
@@ -808,7 +813,7 @@
       "regenerated": "URL regenerada"
     },
     "auth": {
-      "help": "Lo que el mock pide a quien lo llama. Los endpoints que la heredan del proyecto la aplican; si falta, responden 401. Los secretos no se vuelven a mostrar: deja el campo vacío para conservar el guardado.",
+      "help": "Lo que el mock pide a quien lo llama. Cada endpoint puede heredarla, no pedir ninguna o usar una propia; si faltan las credenciales, responde 401. Los secretos no se vuelven a mostrar: deja el campo vacío para conservar el guardado.",
       "type": "Tipo de autenticación",
       "types": {
         "NONE": "Ninguna",

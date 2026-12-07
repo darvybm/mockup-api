@@ -30,6 +30,28 @@ describe("simulate", () => {
     expect(outcome).toMatchObject({ kind: "disabled", status: 404 });
   });
 
+  it("asks for the endpoint's own credentials instead of the project ones", () => {
+    const custom = endpoint({
+      authMode: "CUSTOM",
+      auth: { ...emptyEndpoint("OK").auth, type: "BASIC", basicUsername: "root" },
+    });
+    const withApiKey = { ...request, headers: [["X-API-Key", "k"]] as [string, string][] };
+    const apiKeyRuntime: ProjectRuntime = { ...runtime, auth: { type: "API_KEY" } };
+
+    expect(simulate(custom, withApiKey, apiKeyRuntime, "/m/abc/types", now)).toMatchObject({
+      kind: "auth",
+      status: 401,
+    });
+    const withBasic = {
+      ...request,
+      headers: [["Authorization", "Basic cm9vdDpz"]] as [string, string][],
+    };
+    expect(simulate(custom, withBasic, apiKeyRuntime, "/m/abc/types", now)).toMatchObject({
+      kind: "response",
+      status: 200,
+    });
+  });
+
   it("answers 410 once the endpoint has expired", () => {
     const expired = endpoint({ expiresAt: "2026-12-05T12:00:00Z" });
     expect(simulate(expired, request, runtime, "/m/abc/types", now)).toMatchObject({

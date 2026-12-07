@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
+import { useFormContext, useFormState, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { IconChevronDown, NavSettings } from "@/components/icons";
@@ -22,13 +22,14 @@ export function EndpointSettings({
 }) {
   const { t, i18n } = useTranslation();
   const { control } = useFormContext<EndpointFormValues>();
-  const [name, authMode, expiresAt, path] = useWatch({
+  const [name, authMode, auth, expiresAt, path] = useWatch({
     control,
-    name: ["name", "authMode", "expiresAt", "pathTemplate"],
+    name: ["name", "authMode", "auth", "expiresAt", "pathTemplate"],
   });
+  const { errors } = useFormState({ control, name: "auth" });
   const [open, setOpen] = useState(false);
   const hasError = Boolean(
-    fieldError("name") ?? fieldError("description") ?? fieldError("expiresAt"),
+    fieldError("name") ?? fieldError("description") ?? fieldError("expiresAt") ?? errors.auth,
   );
   const unfolded = open || hasError;
   const params = pathParams(path);
@@ -37,7 +38,9 @@ export function EndpointSettings({
     name || t("editor.untitled"),
     authMode === "NONE"
       ? t("editor.auth.none")
-      : t("editor.auth.inherit", { type: t(`editor.auth.types.${projectAuthType}`) }),
+      : authMode === "CUSTOM"
+        ? t("editor.auth.customOf", { type: t(`editor.auth.types.${auth.type}`) })
+        : t("editor.auth.inherit", { type: t(`editor.auth.types.${projectAuthType}`) }),
     expiresAt
       ? t("endpoints.expires", { time: relativeTime(expiresAt, i18n.language) })
       : t("editor.expiry.none"),

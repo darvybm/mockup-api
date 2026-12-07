@@ -12,7 +12,12 @@ import {
 } from "@/components/ui/DropdownMenu";
 import { mockBaseUrl } from "@/features/projects/api";
 
-import { buildRequest, type SnippetAuth, type SnippetFormat } from "../request-snippet";
+import {
+  buildRequest,
+  endpointAuth,
+  type SnippetAuth,
+  type SnippetFormat,
+} from "../request-snippet";
 import { useCopySnippet } from "../use-copy-snippet";
 import type { EndpointFormValues } from "./endpoint-form";
 
@@ -36,9 +41,9 @@ export function CopyRequestMenu({
 }) {
   const { t } = useTranslation();
   const { control } = useFormContext<EndpointFormValues>();
-  const [method, pathTemplate, authMode, responses] = useWatch({
+  const [method, pathTemplate, authMode, endpointOwnAuth, responses] = useWatch({
     control,
-    name: ["method", "pathTemplate", "authMode", "responses"],
+    name: ["method", "pathTemplate", "authMode", "auth", "responses"],
   });
   const copy = useCopySnippet();
   const response = responses[selected];
@@ -47,7 +52,7 @@ export function CopyRequestMenu({
     baseUrl: mockBaseUrl(publicId),
     method,
     pathTemplate,
-    auth: authMode === "NONE" ? undefined : auth,
+    auth: endpointAuth({ authMode, auth: endpointOwnAuth }, auth),
   };
 
   const items = (prefix: string, onPick: (format: SnippetFormat) => void) =>

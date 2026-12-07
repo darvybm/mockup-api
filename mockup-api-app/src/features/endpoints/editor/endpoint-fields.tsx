@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Select } from "@/components/ui/Select";
 
 export type ProjectAuthType = "NONE" | "API_KEY" | "BEARER" | "BASIC";
+export type AuthMode = "INHERIT" | "NONE" | "CUSTOM";
 
 const EXPIRY_PRESETS = ["none", "1h", "1d", "7d", "30d", "custom"] as const;
 type ExpiryPreset = (typeof EXPIRY_PRESETS)[number];
@@ -21,7 +22,7 @@ function toLocalInput(iso: string): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/** Whether the endpoint asks for the project's credentials or answers without them. */
+/** Whether the endpoint asks for the project's credentials, none, or its own. */
 export function AuthModeSelect({
   id,
   value,
@@ -29,8 +30,8 @@ export function AuthModeSelect({
   projectAuthType,
 }: {
   id?: string;
-  value: "INHERIT" | "NONE";
-  onChange: (value: "INHERIT" | "NONE") => void;
+  value: AuthMode;
+  onChange: (value: AuthMode) => void;
   projectAuthType: ProjectAuthType;
 }) {
   const { t } = useTranslation();
@@ -38,13 +39,14 @@ export function AuthModeSelect({
     <Select
       id={id}
       value={value}
-      onValueChange={(next) => onChange(next === "NONE" ? "NONE" : "INHERIT")}
+      onValueChange={onChange}
       options={[
         {
           value: "INHERIT",
           label: t("editor.auth.inherit", { type: t(`editor.auth.types.${projectAuthType}`) }),
         },
         { value: "NONE", label: t("editor.auth.none") },
+        { value: "CUSTOM", label: t("editor.auth.custom") },
       ]}
       className="rounded-xl"
     />

@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+import {
+  authDraftSchema,
+  checkCustomAuth,
+  savedAuthSchema,
+} from "@/features/auth-scheme/auth-scheme";
+
 import { HTTP_METHODS } from "./api";
 
 /** Same limits as the server's EndpointRequest and its path template validator. */
@@ -34,24 +40,29 @@ export function isValidPathTemplate(value: string): boolean {
 }
 
 // Validation messages are translation keys; the form translates them when it shows the error.
-export const newEndpointSchema = z.object({
-  method: z.enum(HTTP_METHODS),
-  pathTemplate: z
-    .string()
-    .trim()
-    .min(1, "errors.required")
-    .max(PATH_MAX_LENGTH, "errors.maxLength")
-    .refine(isValidPathTemplate, "endpoints.create.invalidPath"),
-  name: z
-    .string()
-    .trim()
-    .min(1, "errors.required")
-    .max(ENDPOINT_NAME_MAX_LENGTH, "errors.maxLength"),
-  description: z.string().max(DESCRIPTION_MAX_LENGTH, "errors.maxLength"),
-  authMode: z.enum(["INHERIT", "NONE"]),
-  /** ISO date-time, or "" for no expiry. */
-  expiresAt: z.string(),
-  enabled: z.boolean(),
-});
+export const newEndpointSchema = z
+  .object({
+    method: z.enum(HTTP_METHODS),
+    pathTemplate: z
+      .string()
+      .trim()
+      .min(1, "errors.required")
+      .max(PATH_MAX_LENGTH, "errors.maxLength")
+      .refine(isValidPathTemplate, "endpoints.create.invalidPath"),
+    name: z
+      .string()
+      .trim()
+      .min(1, "errors.required")
+      .max(ENDPOINT_NAME_MAX_LENGTH, "errors.maxLength"),
+    description: z.string().max(DESCRIPTION_MAX_LENGTH, "errors.maxLength"),
+    authMode: z.enum(["INHERIT", "NONE", "CUSTOM"]),
+    auth: authDraftSchema,
+    /** Always null when creating: nothing is stored yet. */
+    authSaved: savedAuthSchema,
+    /** ISO date-time, or "" for no expiry. */
+    expiresAt: z.string(),
+    enabled: z.boolean(),
+  })
+  .superRefine(checkCustomAuth);
 
 export type NewEndpointValues = z.infer<typeof newEndpointSchema>;

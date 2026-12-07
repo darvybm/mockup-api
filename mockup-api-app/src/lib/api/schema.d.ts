@@ -356,7 +356,8 @@ export interface components {
             /** Format: date-time */
             expiresAt?: string;
             /** @enum {string} */
-            authMode?: "INHERIT" | "NONE";
+            authMode?: "INHERIT" | "NONE" | "CUSTOM";
+            auth?: components["schemas"]["AuthSettingsRequest"] | null;
             responses: components["schemas"]["ResponseRequest"][];
         };
         ResponseRequest: {
@@ -406,7 +407,9 @@ export interface components {
             /** Format: date-time */
             expiresAt: string | null;
             /** @enum {string} */
-            authMode: "INHERIT" | "NONE";
+            authMode: "INHERIT" | "NONE" | "CUSTOM";
+            /** @description The endpoint's own authentication, without secrets; present only when it is custom. */
+            auth?: components["schemas"]["AuthSettingsResponse"] | null;
             responses: components["schemas"]["EndpointResponseDto"][];
             /** Format: date-time */
             createdAt: string;

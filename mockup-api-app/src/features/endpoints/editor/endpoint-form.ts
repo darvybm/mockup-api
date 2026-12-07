@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import {
+  authDraftOf,
+  authDraftSchema,
+  checkCustomAuth,
+  savedAuthSchema,
+  toAuthRequest,
+} from "@/features/auth-scheme/auth-scheme";
 import type { Schemas } from "@/lib/api/client";
 
 import { HTTP_METHODS } from "../api";
@@ -109,22 +116,30 @@ const responseSchema = z
     }
   });
 
-export const endpointFormSchema = z.object({
-  method: z.enum(HTTP_METHODS),
-  pathTemplate: z
-    .string()
-    .trim()
-    .min(1, "errors.required")
-    .max(LIMITS.path, "errors.maxLength")
-    .refine(isValidPathTemplate, "endpoints.create.invalidPath"),
-  name: z.string().trim().min(1, "errors.required").max(LIMITS.name, "errors.maxLength"),
-  description: z.string().max(LIMITS.description, "errors.maxLength"),
-  enabled: z.boolean(),
-  authMode: z.enum(["INHERIT", "NONE"]),
-  /** ISO date-time, or "" for no expiry. */
-  expiresAt: z.string(),
-  responses: z.array(responseSchema).min(1).max(LIMITS.responses),
-});
+export const AUTH_MODES = ["INHERIT", "NONE", "CUSTOM"] as const;
+
+export const endpointFormSchema = z
+  .object({
+    method: z.enum(HTTP_METHODS),
+    pathTemplate: z
+      .string()
+      .trim()
+      .min(1, "errors.required")
+      .max(LIMITS.path, "errors.maxLength")
+      .refine(isValidPathTemplate, "endpoints.create.invalidPath"),
+    name: z.string().trim().min(1, "errors.required").max(LIMITS.name, "errors.maxLength"),
+    description: z.string().max(LIMITS.description, "errors.maxLength"),
+    enabled: z.boolean(),
+    authMode: z.enum(AUTH_MODES),
+    /** The endpoint's own scheme and credentials, used when the mode is "CUSTOM". */
+    auth: authDraftSchema,
+    /** What the server keeps of it, so an empty secret means "keep the stored one". */
+    authSaved: savedAuthSchema,
+    /** ISO date-time, or "" for no expiry. */
+    expiresAt: z.string(),
+    responses: z.array(responseSchema).min(1).max(LIMITS.responses),
+  })
+  .superRefine(checkCustomAuth);
 
 export type EndpointFormValues = z.infer<typeof endpointFormSchema>;
 export type ResponseFormValues = EndpointFormValues["responses"][number];
@@ -164,6 +179,8 @@ export function emptyEndpoint(defaultResponseName: string): EndpointFormValues {
     description: "",
     enabled: true,
     authMode: "INHERIT",
+    auth: authDraftOf(null, "API_KEY"),
+    authSaved: null,
     expiresAt: "",
     responses: [{ ...newResponse(true), name: defaultResponseName }],
   };
@@ -207,6 +224,8 @@ export function fromDetail(detail: EndpointDetail): EndpointFormValues {
     description: detail.description ?? "",
     enabled: detail.enabled,
     authMode: detail.authMode,
+    auth: authDraftOf(detail.auth, detail.auth?.type ?? "API_KEY"),
+    authSaved: detail.auth ?? null,
     expiresAt: detail.expiresAt ?? "",
     responses,
   };
@@ -221,6 +240,7 @@ export function toRequest(values: EndpointFormValues): Schemas["EndpointRequest"
     pathTemplate: values.pathTemplate,
     enabled: values.enabled,
     authMode: values.authMode,
+    ...(values.authMode === "CUSTOM" && { auth: toAuthRequest(values.auth) }),
     ...(values.description.trim() && { description: values.description.trim() }),
     ...(values.expiresAt && { expiresAt: values.expiresAt }),
     responses: values.responses.map((response) => {

@@ -43,6 +43,13 @@ Copiar un proyecto completo, con sus endpoints y respuestas, para partir de él.
 En modo mock la API falsa vive en el navegador, así que un cURL copiado no responde desde la
 terminal. Avisarlo en el menú y en el toast, y ofrecer "Probar aquí" con esa misma petición.
 
+### Ajustes del proyecto que cada recurso puede cambiar
+
+El proyecto define los valores por defecto y cada parte puede sobrescribirlos. Los endpoints ya
+pueden heredar la autenticación, no pedir ninguna o usar una propia. Al diseñar Recursos, cada
+recurso tendrá la paginación, los nombres de campos y el envoltorio en "Del proyecto" por defecto,
+con la opción de cambiarlos.
+
 ### Abrir la prueba en la consola
 
 El drawer de "Probar" ya tiene el enlace "Abrir en la consola"; falta construir la consola.

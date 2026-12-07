@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 
 import { METHOD_SOFT } from "../endpoint-styles";
 import { PathTemplate } from "../PathTemplate";
-import { buildParts } from "../request-snippet";
+import { buildParts, endpointAuth } from "../request-snippet";
 import { reasonOf, statusTone } from "./constants";
 import { pathParams, type EndpointFormValues } from "./endpoint-form";
 import type { TestRequest } from "./evaluate";
@@ -30,7 +30,7 @@ function presetRequest(
   const parts = buildParts({
     method: values.method,
     pathTemplate: values.pathTemplate,
-    auth: values.authMode === "NONE" ? undefined : runtime.auth,
+    auth: endpointAuth(values, runtime.auth),
     rules: response?.rules,
     matchMode: response?.matchMode,
   });

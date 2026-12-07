@@ -87,7 +87,35 @@ function validateEndpoint(body: EndpointRequest) {
       .required(`responses[${index}].name`, response.name)
       .required(`responses[${index}].contentType`, response.contentType);
   });
+  if (body.authMode === "CUSTOM") {
+    validator.check(
+      "auth.type",
+      !!body.auth && body.auth.type !== "NONE",
+      "is required for custom authentication",
+    );
+  }
   return validator.response();
+}
+
+/**
+ * The endpoint's own authentication as the API returns it: secrets are write-only, so it only
+ * says whether each one is set, keeping the previous ones that the request leaves out.
+ */
+function customAuth(body: EndpointRequest, base?: Endpoint): Endpoint["auth"] {
+  const auth = body.auth;
+  if (body.authMode !== "CUSTOM" || !auth) return null;
+  const previous = base?.auth?.type === auth.type ? base.auth : null;
+  return {
+    type: auth.type,
+    apiKeyHeader: auth.type === "API_KEY" ? (auth.apiKeyHeader ?? null) : null,
+    apiKeyConfigured:
+      auth.type === "API_KEY" && (!!auth.apiKeyValue || !!previous?.apiKeyConfigured),
+    jwtSecretConfigured:
+      auth.type === "BEARER" && (!!auth.jwtSecret || !!previous?.jwtSecretConfigured),
+    basicUsername: auth.type === "BASIC" ? (auth.basicUsername ?? null) : null,
+    basicPasswordConfigured:
+      auth.type === "BASIC" && (!!auth.basicPassword || !!previous?.basicPasswordConfigured),
+  };
 }
 
 function buildEndpoint(project: StoredProject, body: EndpointRequest, base?: Endpoint): Endpoint {
@@ -102,6 +130,7 @@ function buildEndpoint(project: StoredProject, body: EndpointRequest, base?: End
     enabled: body.enabled ?? false,
     expiresAt: body.expiresAt ?? null,
     authMode: body.authMode ?? "INHERIT",
+    auth: customAuth(body, base),
     responses: (body.responses ?? []).map((response) => ({
       id: newId(),
       name: response.name,

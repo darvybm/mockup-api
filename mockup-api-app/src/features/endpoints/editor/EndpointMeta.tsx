@@ -5,6 +5,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { CustomAuthFields } from "./CustomAuthFields";
 import { pathParams, type EndpointFormValues } from "./endpoint-form";
 import { AuthModeSelect, ExpiryField, type ProjectAuthType } from "./endpoint-fields";
 
@@ -18,7 +19,7 @@ export function EndpointMeta({
 }) {
   const { t } = useTranslation();
   const { control, register } = useFormContext<EndpointFormValues>();
-  const path = useWatch({ control, name: "pathTemplate" });
+  const [path, authMode] = useWatch({ control, name: ["pathTemplate", "authMode"] });
   const params = pathParams(path);
 
   return (
@@ -82,6 +83,12 @@ export function EndpointMeta({
           )}
         </div>
       </div>
+
+      {authMode === "CUSTOM" && (
+        <div className="md:col-span-2 xl:col-span-4">
+          <CustomAuthFields />
+        </div>
+      )}
 
       <div className="md:col-span-2 xl:col-span-4">
         <Field label={t("editor.description")} error={fieldError("description")}>

@@ -1,4 +1,4 @@
-import type { SnippetAuth } from "../request-snippet";
+import { endpointAuth, type SnippetAuth } from "../request-snippet";
 import { reasonOf } from "./constants";
 import type { EndpointFormValues } from "./endpoint-form";
 import {
@@ -115,8 +115,9 @@ export function simulate(
   if (values.expiresAt && Date.parse(values.expiresAt) <= now) {
     return rejection("expired", 410, "This endpoint has expired", runtime, instance);
   }
-  if (values.authMode === "INHERIT") {
-    const missing = missingCredentials(runtime.auth, request);
+  const auth = endpointAuth(values, runtime.auth);
+  if (auth) {
+    const missing = missingCredentials(auth, request);
     if (missing) {
       const [message, challenge] = missing;
       return rejection(

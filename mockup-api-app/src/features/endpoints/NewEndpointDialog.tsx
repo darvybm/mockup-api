@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -13,10 +13,12 @@ import { Switch } from "@/components/ui/Switch";
 import { Textarea } from "@/components/ui/Textarea";
 import { toast } from "@/components/ui/toast";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
+import { authDraftOf, toAuthRequest } from "@/features/auth-scheme/auth-scheme";
 import { cn } from "@/lib/cn";
 
 import { HTTP_METHODS, useCreateEndpoint } from "./api";
 import { METHOD_SOFT } from "./endpoint-styles";
+import { CustomAuthFields } from "./editor/CustomAuthFields";
 import { AuthModeSelect, ExpiryField, type ProjectAuthType } from "./editor/endpoint-fields";
 import {
   DESCRIPTION_MAX_LENGTH,
@@ -67,14 +69,16 @@ export function NewEndpointDialog({
       name: "",
       description: "",
       authMode: "INHERIT",
+      auth: authDraftOf(null, "API_KEY"),
+      authSaved: null,
       expiresAt: "",
       // New endpoints start off: the user turns them on when they are ready.
       enabled: false,
     },
   });
-  const [method, pathTemplate] = useWatch({
+  const [method, pathTemplate, authMode] = useWatch({
     control: form.control,
-    name: ["method", "pathTemplate"],
+    name: ["method", "pathTemplate", "authMode"],
   });
 
   const onSubmit = form.handleSubmit((values) => {
@@ -86,6 +90,7 @@ export function NewEndpointDialog({
         pathTemplate: values.pathTemplate,
         enabled: values.enabled,
         authMode: values.authMode,
+        ...(values.authMode === "CUSTOM" && { auth: toAuthRequest(values.auth) }),
         expiresAt: values.expiresAt || undefined,
         responses: [
           {
@@ -329,6 +334,12 @@ export function NewEndpointDialog({
               </div>
             </div>
           </div>
+
+          {authMode === "CUSTOM" && (
+            <FormProvider {...form}>
+              <CustomAuthFields name="new-endpoint-auth" />
+            </FormProvider>
+          )}
         </form>
 
         <div className="flex flex-col gap-3 border-t border-line px-6 py-4 sm:flex-row sm:items-center sm:justify-between">

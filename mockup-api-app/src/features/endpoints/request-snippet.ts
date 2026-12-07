@@ -1,5 +1,5 @@
 import type { HttpMethod } from "./api";
-import type { RuleFormValues } from "./editor/endpoint-form";
+import type { EndpointFormValues, RuleFormValues } from "./editor/endpoint-form";
 
 export type SnippetFormat = "curl" | "fetch";
 
@@ -7,6 +7,24 @@ export type SnippetFormat = "curl" | "fetch";
 export interface SnippetAuth {
   type: "NONE" | "API_KEY" | "BEARER" | "BASIC";
   apiKeyHeader?: string | null;
+}
+
+/**
+ * The authentication a request to the endpoint needs: the project one, none, or the endpoint's
+ * own scheme.
+ */
+export function endpointAuth(
+  values: Pick<EndpointFormValues, "authMode" | "auth">,
+  projectAuth: SnippetAuth | undefined,
+): SnippetAuth | undefined {
+  switch (values.authMode) {
+    case "NONE":
+      return undefined;
+    case "CUSTOM":
+      return { type: values.auth.type, apiKeyHeader: values.auth.apiKeyHeader };
+    default:
+      return projectAuth;
+  }
 }
 
 export interface SnippetRequest {
