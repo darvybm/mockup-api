@@ -1,6 +1,7 @@
+import { useTranslation } from "react-i18next";
 import type { ReactNode, Ref } from "react";
 
-import { IconSearch } from "@/components/icons";
+import { IconClose, IconSearch } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 /**
@@ -27,6 +28,7 @@ export function SearchInput({
   size?: "sm" | "md";
   className?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div className={cn("group/search relative min-w-0", className)}>
       <IconSearch
@@ -44,15 +46,29 @@ export function SearchInput({
         placeholder={label}
         aria-label={label}
         className={cn(
-          "w-full border border-line bg-surface transition-colors outline-none placeholder:text-fg-subtle hover:border-line-strong focus:border-brand",
+          "w-full border border-line bg-surface transition-colors outline-none placeholder:text-fg-subtle hover:border-line-strong focus:border-brand [&::-webkit-search-cancel-button]:appearance-none",
           size === "sm" ? "h-9 rounded-lg pl-9 text-sm" : "h-11 rounded-xl pl-10 text-[15px]",
-          hint ? "pr-10" : "pr-3",
+          hint || value ? "pr-10" : "pr-3",
         )}
       />
-      {hint && (
-        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 transition-opacity group-focus-within/search:opacity-0">
-          {hint}
-        </span>
+      {value ? (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label={t("common.clearSearch")}
+          className={cn(
+            "absolute top-1/2 right-2 grid -translate-y-1/2 place-items-center rounded-md text-fg-subtle transition-colors hover:bg-subtle hover:text-fg",
+            size === "sm" ? "size-6" : "size-7",
+          )}
+        >
+          <IconClose className="size-4" aria-hidden />
+        </button>
+      ) : (
+        hint && (
+          <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 transition-opacity group-focus-within/search:opacity-0">
+            {hint}
+          </span>
+        )
       )}
     </div>
   );

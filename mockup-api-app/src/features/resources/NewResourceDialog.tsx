@@ -25,6 +25,7 @@ import {
   suggestPath,
   type ResourceOperation,
 } from "./resource-fields";
+import { METHOD_OF, ROUTE_GROUPS } from "./resource-routes";
 import { COMMON_RESOURCE_ICONS, type ResourceIconKey } from "./resource-visuals";
 
 const STARTS = ["blank", "json"] as const;
@@ -33,8 +34,8 @@ type Start = (typeof STARTS)[number];
 const START_ICON = { blank: IconStartBlank, json: IconCode } as const;
 
 const EXAMPLE = `[
-  { "id": 1, "name": "Ash Ketchum", "hometown": "Pueblo Paleta", "badges": 8 },
-  { "id": 2, "name": "Misty", "hometown": "Ciudad Celeste", "badges": 2 }
+  { "id": 1, "name": "Ash", "badges": 8 },
+  { "id": 2, "name": "Misty", "badges": 2 }
 ]`;
 
 /**
@@ -68,9 +69,13 @@ export function NewResourceDialog({ projectId }: { projectId: string }) {
   const nameError = submitted && !name.trim() ? t("errors.required") : undefined;
   const pathError = pathTaken
     ? t("resources.create.pathTaken")
-    : submitted && !BASE_PATH.test(basePath)
-      ? t("resources.create.invalidPath")
-      : undefined;
+    : !submitted
+      ? undefined
+      : !basePath
+        ? t("errors.required")
+        : !BASE_PATH.test(basePath)
+          ? t("resources.create.invalidPath")
+          : undefined;
   const jsonError =
     start !== "json"
       ? undefined
@@ -279,40 +284,58 @@ export function NewResourceDialog({ projectId }: { projectId: string }) {
                   {operations.length}/{OPERATIONS.length}
                 </span>
               </legend>
-              <ul className="flex flex-col divide-y divide-line">
-                {OPERATIONS.map(({ operation, method, item }) => {
-                  const on = operations.includes(operation);
+              <div className="flex flex-col gap-5">
+                {ROUTE_GROUPS.map((group) => {
+                  const title = t(`resources.crud.groups.${group.key}`);
                   return (
-                    <li key={operation}>
-                      <label className="flex cursor-pointer items-center gap-3 py-2.5">
-                        <span
-                          className={cn(
-                            "w-14 shrink-0 rounded-md py-0.5 text-center font-mono text-[10px] font-semibold transition-opacity",
-                            METHOD_SOFT[method],
-                            !on && "opacity-40",
-                          )}
-                        >
-                          {method}
-                        </span>
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className={cn("text-sm", on ? "text-fg" : "text-fg-subtle")}>
-                            {t(`resources.operations.${operation}`)}
-                          </span>
+                    <section key={group.key} className="flex flex-col gap-1">
+                      <div className="flex items-center gap-3 border-b border-line pb-2">
+                        <span className="flex min-w-0 flex-1 items-baseline gap-2 text-sm">
+                          <span className="font-medium text-fg">{title}</span>
                           <span className="truncate font-mono text-xs text-fg-subtle">
                             {basePath || "/…"}
-                            {item && "/{id}"}
+                            {group.key === "record" && "/{id}"}
                           </span>
                         </span>
-                        <Switch
-                          checked={on}
-                          onCheckedChange={() => toggle(operation)}
-                          aria-label={t(`resources.operations.${operation}`)}
-                        />
-                      </label>
-                    </li>
+                      </div>
+                      <ul className="flex flex-col">
+                        {group.operations.map((operation) => {
+                          const on = operations.includes(operation);
+                          const method = METHOD_OF[operation];
+                          return (
+                            <li key={operation}>
+                              <label className="flex cursor-pointer items-center gap-3 py-2 pl-1">
+                                <span
+                                  className={cn(
+                                    "w-14 shrink-0 rounded-md py-0.5 text-center font-mono text-[10px] font-semibold transition-opacity",
+                                    METHOD_SOFT[method],
+                                    !on && "opacity-40",
+                                  )}
+                                >
+                                  {method}
+                                </span>
+                                <span
+                                  className={cn(
+                                    "min-w-0 flex-1 text-sm",
+                                    on ? "text-fg" : "text-fg-subtle",
+                                  )}
+                                >
+                                  {t(`resources.operations.${operation}`)}
+                                </span>
+                                <Switch
+                                  checked={on}
+                                  onCheckedChange={() => toggle(operation)}
+                                  aria-label={t(`resources.operations.${operation}`)}
+                                />
+                              </label>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
                   );
                 })}
-              </ul>
+              </div>
               {submitted && operations.length === 0 && (
                 <p className="text-xs text-danger">{t("resources.create.noOperations")}</p>
               )}

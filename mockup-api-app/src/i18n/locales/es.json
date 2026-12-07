@@ -3,6 +3,7 @@
     "appName": "MockupAPI",
     "loading": "Cargando…",
     "retry": "Reintentar",
+    "clearSearch": "Borrar búsqueda",
     "backHome": "Volver al inicio",
     "close": "Cerrar",
     "copy": "Copiar",

@@ -105,9 +105,9 @@ export function ResourcesPage() {
     );
 
   const all = resources.data ?? [];
-  const visible = all.filter((resource) =>
-    normalize(`${resource.name} ${resource.basePath}`).includes(search),
-  );
+  const visible = all
+    .filter((resource) => normalize(`${resource.name} ${resource.basePath}`).includes(search))
+    .toSorted((a, b) => a.name.localeCompare(b.name, "es"));
 
   const newButton = (
     <button
