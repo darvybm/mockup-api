@@ -9,7 +9,7 @@ import {
   type FieldErrors,
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Link, useBlocker, useNavigate, useParams } from "react-router";
+import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { IconArrowLeft, IconPlay, IconSave } from "@/components/icons";
 import { Alert } from "@/components/ui/Alert";
@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent } from "@/components/ui/Dialog";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/toast";
-import { InDevelopment } from "@/features/landing/InDevelopment";
 import { useProject } from "@/features/projects/api";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
@@ -38,6 +37,7 @@ import { EndpointSettings } from "./EndpointSettings";
 import { EndpointSwitcher } from "./EndpointSwitcher";
 import { ResponseEditor } from "./ResponseEditor";
 import { duplicateResponse } from "./response-templates";
+import { TestDrawer } from "./TestDrawer";
 import { ResponseTabs } from "./ResponseTabs";
 import { RouteBar } from "./RouteBar";
 
@@ -88,6 +88,7 @@ export function EndpointEditorPage() {
       publicId={project.data.publicId}
       projectName={project.data.name}
       projectAuth={project.data.auth}
+      projectSettings={project.data.settings}
       initial={initial}
     />
   );
@@ -99,6 +100,7 @@ function EndpointForm({
   publicId,
   projectName,
   projectAuth,
+  projectSettings,
   initial,
 }: {
   projectId: string;
@@ -106,6 +108,7 @@ function EndpointForm({
   publicId: string;
   projectName: string;
   projectAuth: SnippetAuth;
+  projectSettings: { errorFormat: "PROBLEM_DETAILS" | "SIMPLE"; defaultDelayMs: number };
   initial: EndpointFormValues;
 }) {
   const { t } = useTranslation();
@@ -121,6 +124,19 @@ function EndpointForm({
   });
   const responses = useFieldArray({ control: form.control, name: "responses" });
   const [selected, setSelected] = useState(0);
+  // The live test drawer lives in the URL (?test=1), so the list can open it directly.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const testing = searchParams.get("test") === "1";
+  const setTesting = (open: boolean) =>
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (open) next.set("test", "1");
+        else next.delete("test");
+        return next;
+      },
+      { replace: true },
+    );
   const [generalError, setGeneralError] = useState<string>();
   const { errors, isDirty } = form.formState;
   const base = `/app/projects/${projectId}/endpoints`;
@@ -283,10 +299,14 @@ function EndpointForm({
                 {t("editor.discard")}
               </Button>
               <CopyRequestMenu publicId={publicId} auth={projectAuth} selected={current} />
-              <Button variant="secondary" disabled className="gap-2 rounded-xl">
+              <Button
+                variant="secondary"
+                disabled={!endpointId}
+                onClick={() => setTesting(true)}
+                className="gap-2 rounded-xl"
+              >
                 <IconPlay className="size-4" aria-hidden />
-                {t("editor.test")}
-                <InDevelopment />
+                {t("editor.test.open")}
               </Button>
               <button
                 type="submit"
@@ -358,6 +378,23 @@ function EndpointForm({
           />
         </div>
       </form>
+
+      {endpointId && (
+        <TestDrawer
+          open={testing}
+          onOpenChange={setTesting}
+          runtime={{
+            auth: projectAuth,
+            errorFormat: projectSettings.errorFormat,
+            defaultDelayMs: projectSettings.defaultDelayMs,
+          }}
+          basePath={`/m/${publicId}`}
+          onShowResponse={(index) => {
+            setSelected(index);
+            setTesting(false);
+          }}
+        />
+      )}
 
       <Dialog
         open={blocker.state === "blocked"}

@@ -127,16 +127,15 @@ export function EndpointRow({
         aria-label={t("endpoints.toggle", { route })}
       />
 
-      {/* Live test: enabled together with the test panel in the editor. */}
-      <button
-        type="button"
-        disabled
+      {/* Live test: opens the editor with the test drawer. */}
+      <Link
+        to={`${endpoint.id}?test=1`}
         aria-label={t("endpoints.test", { route })}
-        title={t("endpoints.testSoon")}
-        className="grid size-8 shrink-0 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-subtle hover:text-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-fg-subtle"
+        title={t("endpoints.testTitle")}
+        className="grid size-8 shrink-0 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-subtle hover:text-brand"
       >
         <IconPlay className="size-[18px]" aria-hidden />
-      </button>
+      </Link>
 
       <DropdownMenu>
         <DropdownMenuTrigger

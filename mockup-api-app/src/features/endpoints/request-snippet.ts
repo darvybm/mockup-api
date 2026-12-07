@@ -90,30 +90,41 @@ function authHeader(auth: SnippetAuth | undefined): [string, string] | undefined
   }
 }
 
-/**
- * A request to an endpoint. With rules, it carries the headers, query, path parameters and body
- * fields that make them hold (only the first one when any of them is enough).
- */
-export function buildRequest({
-  baseUrl,
-  method,
-  pathTemplate,
-  auth,
-  rules = [],
-  matchMode = "ALL",
-}: {
-  baseUrl: string;
+interface RequestInput {
   method: HttpMethod;
   pathTemplate: string;
   auth?: SnippetAuth;
   rules?: RuleFormValues[];
   matchMode?: "ALL" | "ANY";
-}): SnippetRequest {
+}
+
+/** The parts of a request, before they are put into a URL. */
+export interface RequestParts {
+  params: Record<string, string>;
+  query: [string, string][];
+  headers: [string, string][];
+  /** JSON body, or undefined to send none. */
+  body?: Record<string, unknown>;
+}
+
+/**
+ * The parts of a request to an endpoint. With rules, they carry the headers, query, path
+ * parameters and body fields that make them hold (only the first one when any is enough).
+ */
+export function buildParts({
+  method,
+  pathTemplate,
+  auth,
+  rules = [],
+  matchMode = "ALL",
+}: RequestInput): RequestParts {
   const applied = matchMode === "ANY" ? rules.slice(0, 1) : rules;
-  const params = new Map<string, string>();
-  const query = new URLSearchParams();
+  const params: Record<string, string> = {};
+  for (const [, name] of pathTemplate.matchAll(/\{([^}]+)\}/g)) {
+    if (name) params[name] = DEFAULT_PARAM;
+  }
+  const query = new Map<string, string>();
   const headers = new Map<string, [string, string]>();
-  const omitted = new Set<string>();
   let body: Record<string, unknown> | undefined = WITH_BODY.has(method) ? {} : undefined;
 
   const credentials = authHeader(auth);
@@ -123,18 +134,15 @@ export function buildRequest({
     const value = valueFor(rule);
     switch (rule.source) {
       case "PATH_PARAM":
-        if (value !== null) params.set(rule.key, value);
+        if (value !== null) params[rule.key] = value;
         break;
       case "QUERY":
-        if (value !== null) query.set(rule.key, value);
+        if (value === null) query.delete(rule.key);
+        else query.set(rule.key, value);
         break;
       case "HEADER":
-        if (value === null) {
-          headers.delete(rule.key.toLowerCase());
-          omitted.add(rule.key.toLowerCase());
-        } else {
-          headers.set(rule.key.toLowerCase(), [rule.key, value]);
-        }
+        if (value === null) headers.delete(rule.key.toLowerCase());
+        else headers.set(rule.key.toLowerCase(), [rule.key, value]);
         break;
       case "BODY":
         body ??= {};
@@ -143,15 +151,27 @@ export function buildRequest({
     }
   }
 
-  const path = pathTemplate.replace(
-    /\{([^}]+)\}/g,
-    (_match, name: string) => params.get(name) ?? DEFAULT_PARAM,
-  );
-  const search = query.toString();
-  const list = [...headers.values()].filter(([name]) => !omitted.has(name.toLowerCase()));
-  if (body !== undefined) list.unshift(["Content-Type", "application/json"]);
+  return { params, query: [...query.entries()], headers: [...headers.values()], body };
+}
 
-  return { method, url: `${baseUrl}${path}${search ? `?${search}` : ""}`, headers: list, body };
+/** A full request to an endpoint at the given base URL; see {@link buildParts}. */
+export function buildRequest({
+  baseUrl,
+  ...input
+}: RequestInput & { baseUrl: string }): SnippetRequest {
+  const parts = buildParts(input);
+  const path = input.pathTemplate.replace(/\{([^}]+)\}/g, (_match, name: string) =>
+    encodeURIComponent(parts.params[name] ?? DEFAULT_PARAM),
+  );
+  const search = new URLSearchParams(parts.query).toString();
+  const headers = [...parts.headers];
+  if (parts.body !== undefined) headers.unshift(["Content-Type", "application/json"]);
+  return {
+    method: input.method,
+    url: `${baseUrl}${path}${search ? `?${search}` : ""}`,
+    headers,
+    body: parts.body,
+  };
 }
 
 const shellQuote = (text: string) => `'${text.replaceAll("'", String.raw`'\''`)}'`;

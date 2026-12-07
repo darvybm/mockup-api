@@ -518,7 +518,7 @@
       "copyFailed": "No pudimos copiar al portapapeles"
     },
     "test": "Probar {{route}}",
-    "testSoon": "Probar (en desarrollo)"
+    "testTitle": "Probar"
   },
   "editor": {
     "newTitle": "Nuevo endpoint",
@@ -688,7 +688,45 @@
     "unsaved": "Cambios sin guardar",
     "saved": "Todo guardado",
     "discard": "Descartar",
-    "test": "Probar",
+    "test": {
+      "open": "Probar",
+      "title": "Probar",
+      "description": "Envía una petición de prueba y mira qué respondería el mock con lo que tienes en pantalla, aunque no esté guardado.",
+      "openInConsole": "Abrir en la consola",
+      "request": "Petición",
+      "preset": "Rellenar con",
+      "params": "Parámetros de ruta",
+      "tabs": {
+        "query": "Query",
+        "headers": "Headers",
+        "body": "Body"
+      },
+      "queryName": "Parámetro",
+      "headerName": "Header",
+      "addQuery": "Agregar parámetro",
+      "addHeader": "Agregar header",
+      "remove": "Quitar",
+      "send": "Enviar",
+      "result": "Resultado",
+      "empty": "Envía la petición para ver la respuesta.",
+      "waiting": "Esperando {{ms}} ms de latencia simulada",
+      "latency": "{{ms}} ms",
+      "answeredBy": "Responde",
+      "failed": "Fallo simulado ({{rate}} %)",
+      "rejected": {
+        "disabled": "El endpoint está desactivado: el mock no lo atiende.",
+        "expired": "El endpoint está caducado.",
+        "auth": "Falta la credencial que pide el proyecto."
+      },
+      "matched": "Se cumple",
+      "notMatched": "No se cumple",
+      "missing": "no viene",
+      "received": "recibido «{{value}}»",
+      "responseHeaders": "Headers de la respuesta",
+      "responseBody": "Cuerpo de la respuesta",
+      "emptyBody": "Sin cuerpo",
+      "enableAndRetry": "Activar y volver a probar"
+    },
     "save": "Guardar",
     "saving": "Guardando…",
     "toasts": {
