@@ -782,5 +782,105 @@
       "rateLimited": "Límite de peticiones",
       "serverError": "Error del servidor"
     }
+  },
+  "settings": {
+    "index": "Secciones de la configuración",
+    "loadError": "No pudimos cargar la configuración del proyecto.",
+    "helpFor": "Ayuda sobre {{section}}",
+    "unsaved": "Cambios sin guardar",
+    "sections": {
+      "general": "General",
+      "url": "URL del mock",
+      "auth": "Autenticación",
+      "responses": "Respuestas",
+      "cors": "CORS",
+      "danger": "Zona de peligro"
+    },
+    "general": {
+      "noDescription": "Sin descripción",
+      "created": "Creado el {{date}}"
+    },
+    "url": {
+      "help": "La dirección base a la que llaman tus clientes. Cada endpoint cuelga de ella con su ruta.",
+      "regenerate": "Regenerar",
+      "confirmTitle": "¿Regenerar la URL del mock?",
+      "confirmDescription": "El proyecto tendrá una URL nueva y la actual dejará de responder. Quien la use tendrá que actualizarla.",
+      "regenerated": "URL regenerada"
+    },
+    "auth": {
+      "help": "Lo que el mock pide a quien lo llama. Los endpoints que la heredan del proyecto la aplican; si falta, responden 401. Los secretos no se vuelven a mostrar: deja el campo vacío para conservar el guardado.",
+      "type": "Tipo de autenticación",
+      "types": {
+        "NONE": "Ninguna",
+        "API_KEY": "API key",
+        "BEARER": "Bearer (JWT)",
+        "BASIC": "Basic"
+      },
+      "sends": {
+        "NONE": "sin credenciales",
+        "API_KEY": "header propio",
+        "BEARER": "Authorization: Bearer",
+        "BASIC": "Authorization: Basic"
+      },
+      "header": "Header",
+      "apiKey": "Valor de la API key",
+      "jwtSecret": "Secreto para firmar los JWT (HS256)",
+      "username": "Usuario",
+      "password": "Contraseña",
+      "configured": "Configurado",
+      "keepSecret": "Guardado. Escribe para cambiarlo",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "generate": "Generar",
+      "secretTooShort": "Debe tener al menos {{min}} bytes",
+      "saved": "Autenticación guardada"
+    },
+    "responses": {
+      "errorFormat": "Formato de errores",
+      "errorFormatHelp": "Cómo responde el mock cuando él mismo genera un error: endpoint desactivado o caducado, credenciales que faltan o un fallo simulado. Tus respuestas configuradas no cambian.",
+      "formats": {
+        "PROBLEM_DETAILS": "Problem Details (RFC 9457)",
+        "SIMPLE": "Simple"
+      },
+      "defaultDelay": "Latencia por defecto",
+      "defaultDelayHelp": "Se aplica a las respuestas que no definen su propia latencia.",
+      "delayRange": "Entre 0 y {{max}} ms",
+      "lists": "Listas de recursos",
+      "listsHelp": "Cómo se forman las listas que generan los recursos: nombres de los campos, paginación y envoltorio.",
+      "naming": "Nombres de campos",
+      "pagination": "Paginación",
+      "paginations": {
+        "PAGE": "Por página (page, size)",
+        "OFFSET": "Por desplazamiento (offset, limit)",
+        "CURSOR": "Por cursor"
+      },
+      "envelope": "Envoltorio",
+      "envelopes": {
+        "NONE": "Array sin envolver",
+        "DATA_META": "Objeto con data y meta"
+      },
+      "saved": "Respuestas guardadas"
+    },
+    "cors": {
+      "help": "Permite que páginas de otros dominios llamen al mock desde el navegador. Sin orígenes en la lista se acepta cualquiera.",
+      "enabled": "Permitir llamadas desde el navegador",
+      "origins": "Orígenes permitidos",
+      "originsHelp": "Esquema, dominio y puerto, como https://app.example.com. Usa * para aceptar cualquiera.",
+      "add": "Agregar",
+      "remove": "Quitar {{origin}}",
+      "invalidOrigin": "Escribe un origen como https://app.example.com o *",
+      "anyOrigin": "Cualquier origen",
+      "saved": "CORS guardado"
+    },
+    "danger": {
+      "delete": "Eliminar proyecto",
+      "deleteSummary_one": "Se borra con su endpoint y su URL deja de responder.",
+      "deleteSummary_other": "Se borra con sus {{count}} endpoints y su URL deja de responder.",
+      "confirmTitle": "¿Eliminar «{{name}}»?",
+      "confirmDescription_one": "Se borrarán el proyecto y su endpoint. No se puede deshacer.",
+      "confirmDescription_other": "Se borrarán el proyecto y sus {{count}} endpoints. No se puede deshacer.",
+      "typeName": "Escribe «{{name}}» para confirmar",
+      "deleted": "Proyecto eliminado"
+    }
   }
 }

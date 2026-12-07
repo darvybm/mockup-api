@@ -60,6 +60,60 @@ export function useUpdateProject(id: string) {
   });
 }
 
+export type ProjectSettingsRequest = Schemas["ProjectSettingsRequest"];
+export type AuthSettingsRequest = Schemas["AuthSettingsRequest"];
+
+/** Keeps the saved project in the cache and refreshes the list, after any change to it. */
+function useProjectSaved() {
+  const queryClient = useQueryClient();
+  return (project: Project) => {
+    queryClient.setQueryData(projectKeys.detail(project.id), project);
+    void queryClient.invalidateQueries({ queryKey: projectKeys.list() });
+  };
+}
+
+/** Saves how a project's mock answers: error format, default delay, CORS and list shape. */
+export function useUpdateProjectSettings(id: string) {
+  const saved = useProjectSaved();
+  return useMutation({
+    mutationFn: (body: ProjectSettingsRequest) =>
+      request(api.PUT("/api/projects/{id}/settings", { params: { path: { id } }, body })),
+    onSuccess: saved,
+  });
+}
+
+/** Saves the authentication a project's mock asks for. Secrets left empty keep their value. */
+export function useUpdateProjectAuth(id: string) {
+  const saved = useProjectSaved();
+  return useMutation({
+    mutationFn: (body: AuthSettingsRequest) =>
+      request(api.PUT("/api/projects/{id}/auth", { params: { path: { id } }, body })),
+    onSuccess: saved,
+  });
+}
+
+/** Gives a project a new public id, so its old mock URL stops answering. */
+export function useRegeneratePublicId(id: string) {
+  const saved = useProjectSaved();
+  return useMutation({
+    mutationFn: () =>
+      request(api.POST("/api/projects/{id}/public-id", { params: { path: { id } } })),
+    onSuccess: saved,
+  });
+}
+
+/** Deletes a project with its endpoints. */
+export function useDeleteProject(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => request(api.DELETE("/api/projects/{id}", { params: { path: { id } } })),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: projectKeys.detail(id) });
+      void queryClient.invalidateQueries({ queryKey: projectKeys.list() });
+    },
+  });
+}
+
 /** How many routes a project card previews. */
 export const ENDPOINT_PREVIEW_SIZE = 3;
 

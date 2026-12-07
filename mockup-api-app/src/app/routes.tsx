@@ -69,7 +69,14 @@ export const routes: RouteObject[] = [
               placeholder("inspector", "nav.inspector"),
               placeholder("snapshots", "nav.snapshots"),
               placeholder("docs", "nav.docs"),
-              placeholder("settings", "nav.settings"),
+              {
+                path: "settings",
+                handle: page("nav.settings"),
+                lazy: async () => ({
+                  Component: (await import("@/features/settings/ProjectSettingsPage"))
+                    .ProjectSettingsPage,
+                }),
+              },
             ],
           },
           placeholder("account", "nav.account"),
