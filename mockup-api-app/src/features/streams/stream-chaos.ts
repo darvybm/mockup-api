@@ -2,20 +2,36 @@ import type { Schemas } from "@/lib/api/client";
 
 export type StreamChaos = Schemas["StreamChaos"];
 export type ChaosKind = Schemas["StreamChaosKind"];
+export type RejectStatus = StreamChaos["rejectStatus"];
 
-/** Problems with the data itself, then with the connection. */
+/** Problems with the data itself. */
 export const DATA_KINDS = [
   "DUPLICATES",
   "OUT_OF_ORDER",
   "MISSING_FIELDS",
   "WRONG_TYPES",
   "BROKEN_JSON",
+  "SPLIT_MESSAGES",
+  "SCHEMA_DRIFT",
 ] as const satisfies readonly ChaosKind[];
-export const CHAOS_KINDS: readonly ChaosKind[] = [...DATA_KINDS, "DISCONNECTS"];
-
-export const MAX_DELAY_SECONDS = 300;
-export const MAX_DISCONNECT_EVERY_MINUTES = 1440;
-export const MAX_DISCONNECT_SECONDS = 600;
+/** Problems once connected. */
+export const CONNECTION_KINDS = [
+  "DISCONNECTS",
+  "MASS_DISCONNECT",
+  "SLOW_CONSUMER",
+  "TOKEN_EXPIRY",
+] as const satisfies readonly ChaosKind[];
+/** Problems when connecting. */
+export const CONNECT_KINDS = [
+  "REJECT_CONNECTIONS",
+  "SLOW_HANDSHAKE",
+] as const satisfies readonly ChaosKind[];
+export const CHAOS_KINDS: readonly ChaosKind[] = [
+  ...DATA_KINDS,
+  ...CONNECTION_KINDS,
+  ...CONNECT_KINDS,
+];
+export const REJECT_STATUSES = [401, 429, 503] as const satisfies readonly RejectStatus[];
 
 /** No chaos, with settings ready for when a kind is turned on. */
 export const NO_CHAOS: StreamChaos = {
@@ -26,71 +42,143 @@ export const NO_CHAOS: StreamChaos = {
   missingPercent: 1,
   wrongTypePercent: 1,
   brokenJsonPercent: 1,
+  splitPercent: 5,
+  driftEveryMinutes: 60,
   disconnectEveryMinutes: 30,
   disconnectSeconds: 15,
+  massEveryMinutes: 120,
+  stallEveryMinutes: 10,
+  stallSeconds: 20,
+  tokenMinutes: 15,
+  rejectPercent: 10,
+  rejectStatus: 503,
+  handshakeSeconds: 3,
 };
 
-/** The percentage a data kind applies to. */
-export const PERCENT_OF = {
+/** A number a kind is set with. */
+export type ChaosSetting = Exclude<keyof StreamChaos, "active" | "rejectStatus">;
+export type SettingLabel =
+  "share" | "connections" | "maxDelay" | "every" | "lasts" | "holds" | "after";
+
+export interface SettingSpec {
+  key: ChaosSetting;
+  label: SettingLabel;
+  unit: "%" | "s" | "min";
+  min: number;
+  max: number;
+}
+
+const percent = (key: ChaosSetting): SettingSpec => ({
+  key,
+  label: "share",
+  unit: "%",
+  min: 1,
+  max: 100,
+});
+const minutes = (key: ChaosSetting, label: SettingLabel = "every"): SettingSpec => ({
+  key,
+  label,
+  unit: "min",
+  min: 1,
+  max: 1440,
+});
+const seconds = (key: ChaosSetting, label: SettingLabel, max: number): SettingSpec => ({
+  key,
+  label,
+  unit: "s",
+  min: 1,
+  max,
+});
+
+/** The numbers each kind is set with, in the order they are read. */
+export const SETTINGS_OF: Record<ChaosKind, readonly SettingSpec[]> = {
+  DUPLICATES: [percent("duplicatePercent")],
+  OUT_OF_ORDER: [percent("outOfOrderPercent"), seconds("maxDelaySeconds", "maxDelay", 300)],
+  MISSING_FIELDS: [percent("missingPercent")],
+  WRONG_TYPES: [percent("wrongTypePercent")],
+  BROKEN_JSON: [percent("brokenJsonPercent")],
+  SPLIT_MESSAGES: [percent("splitPercent")],
+  SCHEMA_DRIFT: [minutes("driftEveryMinutes")],
+  DISCONNECTS: [minutes("disconnectEveryMinutes"), seconds("disconnectSeconds", "lasts", 600)],
+  MASS_DISCONNECT: [minutes("massEveryMinutes")],
+  SLOW_CONSUMER: [minutes("stallEveryMinutes"), seconds("stallSeconds", "holds", 300)],
+  TOKEN_EXPIRY: [minutes("tokenMinutes", "after")],
+  REJECT_CONNECTIONS: [{ ...percent("rejectPercent"), label: "connections" }],
+  SLOW_HANDSHAKE: [seconds("handshakeSeconds", "after", 60)],
+};
+
+/** Kinds that alter a share of the events, with that share. */
+const SHARE_OF = {
   DUPLICATES: "duplicatePercent",
   OUT_OF_ORDER: "outOfOrderPercent",
   MISSING_FIELDS: "missingPercent",
   WRONG_TYPES: "wrongTypePercent",
   BROKEN_JSON: "brokenJsonPercent",
-} as const satisfies Record<(typeof DATA_KINDS)[number], keyof StreamChaos>;
+  SPLIT_MESSAGES: "splitPercent",
+} as const satisfies Partial<Record<ChaosKind, ChaosSetting>>;
 
-export type ChaosProblem =
-  | (typeof PERCENT_OF)[keyof typeof PERCENT_OF]
-  | "maxDelaySeconds"
-  | "disconnectEveryMinutes"
-  | "disconnectSeconds";
-
-const within = (value: number, min: number, max: number) =>
-  Number.isInteger(value) && value >= min && value <= max;
+const within = (value: number, spec: SettingSpec) =>
+  Number.isInteger(value) && value >= spec.min && value <= spec.max;
 
 /** What is wrong with the kinds turned on, setting by setting. */
 export function chaosProblems(chaos: StreamChaos) {
-  const problems = new Set<ChaosProblem>();
-  for (const kind of DATA_KINDS) {
-    const key = PERCENT_OF[kind];
-    if (chaos.active.includes(kind) && !within(chaos[key], 1, 100)) problems.add(key);
+  const problems = new Set<ChaosSetting | "rejectStatus">();
+  for (const kind of chaos.active) {
+    for (const spec of SETTINGS_OF[kind]) {
+      if (!within(chaos[spec.key], spec)) problems.add(spec.key);
+    }
   }
   if (
-    chaos.active.includes("OUT_OF_ORDER") &&
-    !within(chaos.maxDelaySeconds, 1, MAX_DELAY_SECONDS)
+    chaos.active.includes("REJECT_CONNECTIONS") &&
+    !REJECT_STATUSES.some((status) => status === chaos.rejectStatus)
   ) {
-    problems.add("maxDelaySeconds");
-  }
-  if (chaos.active.includes("DISCONNECTS")) {
-    if (!within(chaos.disconnectEveryMinutes, 1, MAX_DISCONNECT_EVERY_MINUTES)) {
-      problems.add("disconnectEveryMinutes");
-    }
-    if (!within(chaos.disconnectSeconds, 1, MAX_DISCONNECT_SECONDS)) {
-      problems.add("disconnectSeconds");
-    }
+    problems.add("rejectStatus");
   }
   return problems;
 }
 
 /** The share of events that arrive altered, at most 100: each kind on its own share. */
 export function alteredPercent(chaos: StreamChaos) {
-  const intact = DATA_KINDS.filter((kind) => chaos.active.includes(kind)).reduce(
-    (share, kind) => share * (1 - Math.min(Math.max(chaos[PERCENT_OF[kind]], 0), 100) / 100),
-    1,
-  );
+  const intact = Object.entries(SHARE_OF)
+    .filter(([kind]) => chaos.active.some((active) => active === kind))
+    .reduce((share, [, key]) => share * (1 - Math.min(Math.max(chaos[key], 0), 100) / 100), 1);
   return Math.round((1 - intact) * 1000) / 10;
 }
 
-/** One line of the example: an event as it arrives, or the connection dropping. */
+/** Things that happen to the connection, told as a line between events. */
+export type NoteKind =
+  | "SLOW_HANDSHAKE"
+  | "REJECT_CONNECTIONS"
+  | "SLOW_CONSUMER"
+  | "DISCONNECTS"
+  | "TOKEN_EXPIRY"
+  | "MASS_DISCONNECT";
+
+/** One line of the example: an event as it arrives, or something that happens to the connection. */
 export type ExampleLine =
-  | { kind: "event"; seq: number; body: string; chaos: ChaosKind | null; detail?: string }
-  | { kind: "drop"; seconds: number };
+  | {
+      kind: "event";
+      seq: number;
+      /** The event as sent; split events come in more than one part. */
+      parts: string[];
+      chaos: ChaosKind | null;
+      detail?: string;
+    }
+  | {
+      kind: "note";
+      note: NoteKind;
+      tone: "danger" | "warning" | "neutral";
+      values: Record<string, number>;
+    };
 
 const json = (body: Record<string, unknown>) => JSON.stringify(body);
 
 /** A field whose value can be shown as the wrong type: the first number, or the first value. */
 const pickField = (sample: Record<string, unknown>) =>
   Object.keys(sample).find((key) => typeof sample[key] === "number") ?? Object.keys(sample)[0];
+
+/** The field a schema change adds in the example. */
+export const DRIFT_FIELD = "extra";
 
 /**
  * A short run of events with one example of each kind turned on, in the order they would reach
@@ -99,54 +187,75 @@ const pickField = (sample: Record<string, unknown>) =>
 export function exampleRun(sample: Record<string, unknown>, chaos: StreamChaos): ExampleLine[] {
   const on = (kind: ChaosKind) => chaos.active.includes(kind);
   const field = pickField(sample);
-  const event = (seq: number, fault: ChaosKind | null = null, detail?: string): ExampleLine => ({
-    kind: "event",
-    seq,
-    body: json(sample),
-    chaos: fault,
-    ...(detail !== undefined && { detail }),
-  });
-  const lines: ExampleLine[] = [event(41)];
-  if (on("DUPLICATES")) lines.push(event(41, "DUPLICATES"));
-  if (on("OUT_OF_ORDER")) lines.push(event(43), event(42, "OUT_OF_ORDER"));
-  else lines.push(event(42), event(43));
-  if (on("MISSING_FIELDS") && field) {
-    const { [field]: _missing, ...rest } = sample;
+  const text = json(sample);
+  let seq = 40;
+  const lines: ExampleLine[] = [];
+  const event = (fault: ChaosKind | null = null, body = text, detail?: string, again = false) => {
+    if (!again) seq += 1;
     lines.push({
       kind: "event",
-      seq: 44,
-      body: json(rest),
-      chaos: "MISSING_FIELDS",
-      detail: field,
+      seq,
+      parts: [body],
+      chaos: fault,
+      ...(detail !== undefined && { detail }),
     });
+  };
+  const note = (kind: NoteKind, tone: "danger" | "warning" | "neutral", values = {}) =>
+    lines.push({ kind: "note", note: kind, tone, values });
+
+  if (on("REJECT_CONNECTIONS")) {
+    note("REJECT_CONNECTIONS", "danger", {
+      percent: chaos.rejectPercent,
+      status: chaos.rejectStatus,
+    });
+  }
+  if (on("SLOW_HANDSHAKE")) note("SLOW_HANDSHAKE", "neutral", { seconds: chaos.handshakeSeconds });
+
+  event();
+  if (on("DUPLICATES")) event("DUPLICATES", text, undefined, true);
+  if (on("OUT_OF_ORDER")) {
+    seq += 2;
+    lines.push({ kind: "event", seq, parts: [text], chaos: null });
+    lines.push({ kind: "event", seq: seq - 1, parts: [text], chaos: "OUT_OF_ORDER" });
   } else {
-    lines.push(event(44));
+    event();
+    event();
+  }
+  if (on("MISSING_FIELDS") && field) {
+    const { [field]: _missing, ...rest } = sample;
+    event("MISSING_FIELDS", json(rest), field);
   }
   if (on("WRONG_TYPES") && field) {
     const value = sample[field];
-    const wrong = typeof value === "number" ? String(value) : 0;
+    event(
+      "WRONG_TYPES",
+      json({ ...sample, [field]: typeof value === "number" ? String(value) : 0 }),
+      field,
+    );
+  }
+  if (on("SCHEMA_DRIFT"))
+    event("SCHEMA_DRIFT", json({ ...sample, [DRIFT_FIELD]: "v2" }), DRIFT_FIELD);
+  if (on("SPLIT_MESSAGES")) {
+    seq += 1;
+    const cut = Math.max(6, Math.floor(text.length / 2));
     lines.push({
       kind: "event",
-      seq: 45,
-      body: json({ ...sample, [field]: wrong }),
-      chaos: "WRONG_TYPES",
-      detail: field,
+      seq,
+      parts: [text.slice(0, cut), text.slice(cut)],
+      chaos: "SPLIT_MESSAGES",
     });
-  } else {
-    lines.push(event(45));
   }
-  if (on("DISCONNECTS")) lines.push({ kind: "drop", seconds: chaos.disconnectSeconds });
+  if (on("SLOW_CONSUMER")) {
+    note("SLOW_CONSUMER", "warning", { seconds: chaos.stallSeconds });
+    event("SLOW_CONSUMER");
+    event("SLOW_CONSUMER", text, undefined);
+  }
+  if (on("DISCONNECTS")) note("DISCONNECTS", "danger", { seconds: chaos.disconnectSeconds });
   if (on("BROKEN_JSON")) {
-    const text = json(sample);
-    lines.push({
-      kind: "event",
-      seq: 46,
-      body: text.slice(0, Math.max(8, Math.floor(text.length * 0.6))),
-      chaos: "BROKEN_JSON",
-    });
-  } else {
-    lines.push(event(46));
+    event("BROKEN_JSON", text.slice(0, Math.max(8, Math.floor(text.length * 0.6))));
   }
-  lines.push(event(47));
+  event();
+  if (on("TOKEN_EXPIRY")) note("TOKEN_EXPIRY", "danger", { minutes: chaos.tokenMinutes });
+  if (on("MASS_DISCONNECT")) note("MASS_DISCONNECT", "danger", {});
   return lines;
 }

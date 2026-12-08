@@ -673,7 +673,7 @@ export interface components {
             chaos: components["schemas"]["StreamChaos"];
         };
         /** A way the stream misbehaves on purpose, to test what receives it. */
-        StreamChaosKind: "DUPLICATES" | "OUT_OF_ORDER" | "MISSING_FIELDS" | "WRONG_TYPES" | "BROKEN_JSON" | "DISCONNECTS";
+        StreamChaosKind: "DUPLICATES" | "OUT_OF_ORDER" | "MISSING_FIELDS" | "WRONG_TYPES" | "BROKEN_JSON" | "SPLIT_MESSAGES" | "SCHEMA_DRIFT" | "DISCONNECTS" | "MASS_DISCONNECT" | "SLOW_CONSUMER" | "TOKEN_EXPIRY" | "REJECT_CONNECTIONS" | "SLOW_HANDSHAKE";
         /** Every kind's settings are kept; only those in `active` apply. */
         StreamChaos: {
             active: components["schemas"]["StreamChaosKind"][];
@@ -693,6 +693,23 @@ export interface components {
             disconnectEveryMinutes: number;
             /** Format: int32 */
             disconnectSeconds: number;
+            /** SSE: the event arrives in two writes; WebSocket: in two frames. Format: int32 */
+            splitPercent: number;
+            /** A field appears or changes type this often. Format: int32 */
+            driftEveryMinutes: number;
+            /** Every client is dropped at once this often. Format: int32 */
+            massEveryMinutes: number;
+            /** Sending stops this often, for this long, and what piled up goes at once. Format: int32 */
+            stallEveryMinutes: number;
+            /** Format: int32 */
+            stallSeconds: number;
+            /** A connection is closed as unauthorized after this long. Format: int32 */
+            tokenMinutes: number;
+            /** This share of new connections is refused with rejectStatus. Format: int32 */
+            rejectPercent: number;
+            rejectStatus: 401 | 429 | 503;
+            /** New connections wait this long before the first byte. Format: int32 */
+            handshakeSeconds: number;
         };
         /**
          * How the rate moves: steady, at random between two rates, in bursts, or following the

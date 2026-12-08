@@ -7,7 +7,7 @@ const STORAGE_KEY = "mockupapi:mock-db";
  * Version of the sample data. Bump it whenever seed.ts changes (new sample projects, new fields):
  * browsers holding an older saved state then start over from the new sample data on their own.
  */
-const SEED_VERSION = 20;
+const SEED_VERSION = 21;
 
 interface SavedState {
   version: number;

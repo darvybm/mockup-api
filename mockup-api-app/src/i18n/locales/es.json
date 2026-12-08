@@ -1567,12 +1567,7 @@
       "data": "Datos",
       "connection": "Conexión",
       "about": "Qué hace {{name}}",
-      "share": "De los eventos",
-      "maxDelay": "Retraso hasta",
-      "every": "Cada",
-      "lasts": "Dura",
       "example": "Así podría llegar",
-      "dropped": "conexión cortada {{seconds}} s",
       "altered": "De los eventos llegan alterados",
       "fixBeforeSave": "Corrige el caos antes de guardar.",
       "kinds": {
@@ -1601,21 +1596,66 @@
           "help": "El evento llega cortado y no se puede leer como JSON.",
           "badge": "JSON roto"
         },
+        "SPLIT_MESSAGES": {
+          "label": "Mensajes partidos",
+          "help": "El evento llega en dos trozos: en SSE en dos escrituras y en WebSocket en dos frames. Tu cliente tiene que juntarlos antes de leerlo.",
+          "badge": "Partido en 2"
+        },
+        "SCHEMA_DRIFT": {
+          "label": "Cambio de esquema",
+          "help": "Cada cierto tiempo aparece un campo nuevo o un campo cambia de tipo, sin avisar. Sirve para probar que tu sistema tolera eventos que no esperaba.",
+          "badge": "Campo nuevo: {{field}}"
+        },
         "DISCONNECTS": {
           "label": "Cortes de conexión",
           "help": "La conexión se cae cada cierto tiempo y vuelve después de unos segundos. Los clientes tienen que reconectarse.",
           "badge": "Corte"
+        },
+        "MASS_DISCONNECT": {
+          "label": "Desconexión masiva",
+          "help": "Todos los clientes se desconectan a la vez. Sirve para probar que no se reconectan todos en el mismo instante.",
+          "badge": "Corte masivo"
+        },
+        "SLOW_CONSUMER": {
+          "label": "Pausas y avalanchas",
+          "help": "Cada cierto tiempo el envío se detiene y, al volver, llega de golpe todo lo acumulado. Así se comporta un servidor con un cliente que lee más lento de lo que recibe.",
+          "badge": "En bloque"
+        },
+        "TOKEN_EXPIRY": {
+          "label": "Token que expira",
+          "help": "Pasado ese tiempo, la conexión se cierra como no autorizada. Tu cliente tiene que renovar el token y volver a conectarse.",
+          "badge": "Expirado"
+        },
+        "REJECT_CONNECTIONS": {
+          "label": "Conexiones rechazadas",
+          "help": "Una parte de las conexiones nuevas se rechaza con 401 (no autorizado), 429 (demasiadas peticiones) o 503 (no disponible). Sirve para probar los reintentos al conectar.",
+          "badge": "Rechazada"
+        },
+        "SLOW_HANDSHAKE": {
+          "label": "Conexión lenta",
+          "help": "Las conexiones nuevas tardan unos segundos en recibir el primer byte. Sirve para probar los tiempos de espera al conectar.",
+          "badge": "Lenta"
         }
       },
-      "errors": {
-        "duplicatePercent": "Entre 1 y 100.",
-        "outOfOrderPercent": "Entre 1 y 100.",
-        "missingPercent": "Entre 1 y 100.",
-        "wrongTypePercent": "Entre 1 y 100.",
-        "brokenJsonPercent": "Entre 1 y 100.",
-        "maxDelaySeconds": "Entre 1 y 300 s.",
-        "disconnectEveryMinutes": "Entre 1 y 1440 min.",
-        "disconnectSeconds": "Entre 1 y 600 s."
+      "connect": "Al conectar",
+      "settings": {
+        "share": "De los eventos",
+        "connections": "De las conexiones",
+        "maxDelay": "Retraso hasta",
+        "every": "Cada",
+        "lasts": "Dura",
+        "holds": "Retiene",
+        "after": "Tras",
+        "status": "Responde"
+      },
+      "range": "Entre {{min}} y {{max}} {{unit}}.",
+      "notes": {
+        "REJECT_CONNECTIONS": "{{percent}} % de las conexiones reciben {{status}}",
+        "SLOW_HANDSHAKE": "acepta la conexión tras {{seconds}} s",
+        "SLOW_CONSUMER": "envío detenido {{seconds}} s",
+        "DISCONNECTS": "conexión cortada {{seconds}} s",
+        "TOKEN_EXPIRY": "token expirado a los {{minutes}} min, cierre 401",
+        "MASS_DISCONNECT": "todos los clientes desconectados"
       }
     },
     "connection": {

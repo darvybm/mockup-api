@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/Badge";
 import { HelpHint } from "@/components/ui/HelpHint";
 import { NumberInput } from "@/components/ui/NumberInput";
+import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { cn } from "@/lib/cn";
 
@@ -11,39 +12,31 @@ import type { StreamDetail, StreamSchema } from "./api";
 import {
   alteredPercent,
   chaosProblems,
+  CONNECT_KINDS,
+  CONNECTION_KINDS,
   DATA_KINDS,
   exampleRun,
-  MAX_DELAY_SECONDS,
-  MAX_DISCONNECT_EVERY_MINUTES,
-  MAX_DISCONNECT_SECONDS,
-  PERCENT_OF,
+  REJECT_STATUSES,
+  SETTINGS_OF,
   type ChaosKind,
-  type ChaosProblem,
+  type RejectStatus,
   type StreamChaos,
 } from "./stream-chaos";
 import { NUMBER } from "./stream-format";
 
-/** One setting of a kind: a small number with its unit, and its error underneath. */
+/** A setting's label over its control, dimmed while its kind is off, and its error under it. */
 function Setting({
   id,
   label,
-  value,
-  onChange,
-  min,
-  max,
-  unit,
   error,
   disabled,
+  children,
 }: {
   id: string;
   label: string;
-  value: number;
-  onChange: (value: number) => void;
-  min: number;
-  max: number;
-  unit: string;
   error: string | undefined;
   disabled: boolean;
+  children: ReactNode;
 }) {
   return (
     <div className={cn("flex flex-col gap-1", disabled && "opacity-50")}>
@@ -52,18 +45,10 @@ function Setting({
       </label>
       <div className="w-28">
         <fieldset disabled={disabled} className="contents">
-          <NumberInput
-            id={id}
-            value={value}
-            onChange={onChange}
-            min={min}
-            max={max}
-            unit={unit}
-            invalid={error !== undefined}
-          />
+          {children}
         </fieldset>
       </div>
-      {error && <span className="text-xs text-danger">{error}</span>}
+      {error && <span className="max-w-28 text-xs text-danger">{error}</span>}
     </div>
   );
 }
@@ -101,10 +86,22 @@ function KindRow({
   );
 }
 
+const NOTE_TONES = {
+  danger: "text-danger",
+  warning: "text-warning",
+  neutral: "text-fg-subtle",
+} as const;
+const NOTE_LINES = {
+  danger: "bg-danger/30",
+  warning: "bg-warning/40",
+  neutral: "bg-line-strong",
+} as const;
+
 /**
- * Faults sent on purpose, to test what receives the stream: duplicated, late, incomplete or
- * broken events, and a connection that drops now and then. On the side, a run of events with one
- * example of each fault turned on, and the share of events that would arrive altered.
+ * Faults sent on purpose, to test what receives the stream: broken or changing data, a
+ * connection that drops, stalls or expires, and connections refused or slow to open. On the
+ * side, a run of events with one example of each fault turned on, and the share of events that
+ * would arrive altered.
  */
 export function ChaosTab({
   stream,
@@ -120,8 +117,6 @@ export function ChaosTab({
   const { t } = useTranslation();
   const { chaos } = schema;
   const problems = chaosProblems(chaos);
-  const errorOf = (problem: ChaosProblem) =>
-    showErrors && problems.has(problem) ? t(`streams.chaos.errors.${problem}`) : undefined;
   const set = (patch: Partial<StreamChaos>) =>
     onChange({ ...schema, chaos: { ...chaos, ...patch } });
   const on = (kind: ChaosKind) => chaos.active.includes(kind);
@@ -132,95 +127,80 @@ export function ChaosTab({
   const altered = alteredPercent(chaos);
   const run = exampleRun(stream.sample, chaos);
 
-  const percent = (kind: (typeof DATA_KINDS)[number]) => {
-    const key = PERCENT_OF[kind];
-    return (
-      <Setting
-        id={`chaos-${key}`}
-        label={t("streams.chaos.share")}
-        value={chaos[key]}
-        onChange={(value) => set({ [key]: value })}
-        min={1}
-        max={100}
-        unit="%"
-        error={errorOf(key)}
-        disabled={!on(kind)}
-      />
-    );
-  };
-
-  /** The settings of a kind, in the order they are read. */
-  const settingsOf = (kind: ChaosKind) =>
-    kind === "DISCONNECTS" ? (
-      <>
+  /** A kind's settings, read from its list, and the status a refusal answers with. */
+  const settingsOf = (kind: ChaosKind) => (
+    <>
+      {SETTINGS_OF[kind].map((spec) => (
         <Setting
-          id="chaos-disconnectEveryMinutes"
-          label={t("streams.chaos.every")}
-          value={chaos.disconnectEveryMinutes}
-          onChange={(disconnectEveryMinutes) => set({ disconnectEveryMinutes })}
-          min={1}
-          max={MAX_DISCONNECT_EVERY_MINUTES}
-          unit="min"
-          error={errorOf("disconnectEveryMinutes")}
-          disabled={!on("DISCONNECTS")}
-        />
-        <Setting
-          id="chaos-disconnectSeconds"
-          label={t("streams.chaos.lasts")}
-          value={chaos.disconnectSeconds}
-          onChange={(disconnectSeconds) => set({ disconnectSeconds })}
-          min={1}
-          max={MAX_DISCONNECT_SECONDS}
-          unit="s"
-          error={errorOf("disconnectSeconds")}
-          disabled={!on("DISCONNECTS")}
-        />
-      </>
-    ) : (
-      <>
-        {percent(kind)}
-        {kind === "OUT_OF_ORDER" && (
-          <Setting
-            id="chaos-maxDelaySeconds"
-            label={t("streams.chaos.maxDelay")}
-            value={chaos.maxDelaySeconds}
-            onChange={(maxDelaySeconds) => set({ maxDelaySeconds })}
-            min={1}
-            max={MAX_DELAY_SECONDS}
-            unit="s"
-            error={errorOf("maxDelaySeconds")}
-            disabled={!on(kind)}
+          key={spec.key}
+          id={`chaos-${spec.key}`}
+          label={t(`streams.chaos.settings.${spec.label}`)}
+          error={
+            showErrors && problems.has(spec.key)
+              ? t("streams.chaos.range", { min: spec.min, max: spec.max, unit: spec.unit })
+              : undefined
+          }
+          disabled={!on(kind)}
+        >
+          <NumberInput
+            id={`chaos-${spec.key}`}
+            value={chaos[spec.key]}
+            onChange={(value) => set({ [spec.key]: value })}
+            min={spec.min}
+            max={spec.max}
+            unit={spec.unit}
+            invalid={showErrors && problems.has(spec.key)}
           />
-        )}
-      </>
-    );
+        </Setting>
+      ))}
+      {kind === "REJECT_CONNECTIONS" && (
+        <Setting
+          id="chaos-rejectStatus"
+          label={t("streams.chaos.settings.status")}
+          error={undefined}
+          disabled={!on(kind)}
+        >
+          <Select
+            id="chaos-rejectStatus"
+            value={String(chaos.rejectStatus)}
+            onValueChange={(value) => set({ rejectStatus: Number(value) as RejectStatus })}
+            options={REJECT_STATUSES.map((status) => ({
+              value: String(status),
+              label: String(status),
+            }))}
+            className="w-full"
+          />
+        </Setting>
+      )}
+    </>
+  );
+
+  const sections = [
+    { key: "data", title: t("streams.chaos.data"), kinds: DATA_KINDS },
+    { key: "connection", title: t("streams.chaos.connection"), kinds: CONNECTION_KINDS },
+    { key: "connect", title: t("streams.chaos.connect"), kinds: CONNECT_KINDS },
+  ] as const;
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="flex flex-col gap-6">
-        <section className="flex flex-col gap-2">
-          <h2 className="mb-1 text-sm font-medium">{t("streams.chaos.data")}</h2>
-          <ul className="flex flex-col gap-2">
-            {DATA_KINDS.map((kind) => (
-              <KindRow key={kind} kind={kind} on={on(kind)} onToggle={(next) => toggle(kind, next)}>
-                {settingsOf(kind)}
-              </KindRow>
-            ))}
-          </ul>
-        </section>
-
-        <section className="flex flex-col gap-2">
-          <h2 className="mb-1 text-sm font-medium">{t("streams.chaos.connection")}</h2>
-          <ul className="flex flex-col gap-2">
-            <KindRow
-              kind="DISCONNECTS"
-              on={on("DISCONNECTS")}
-              onToggle={(next) => toggle("DISCONNECTS", next)}
-            >
-              {settingsOf("DISCONNECTS")}
-            </KindRow>
-          </ul>
-        </section>
+        {sections.map((section) => (
+          <section key={section.key} className="flex flex-col gap-2">
+            <h2 className="mb-1 text-sm font-medium">{section.title}</h2>
+            <ul className="flex flex-col gap-2">
+              {section.kinds.map((kind) => (
+                <KindRow
+                  key={kind}
+                  kind={kind}
+                  on={on(kind)}
+                  onToggle={(next) => toggle(kind, next)}
+                >
+                  {settingsOf(kind)}
+                </KindRow>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
 
       <aside className="flex flex-col gap-4 rounded-2xl bg-surface p-5 shadow-card lg:sticky lg:top-36">
@@ -229,16 +209,18 @@ export function ChaosTab({
         </span>
         <ol className="flex flex-col gap-1.5 font-mono text-[11px]">
           {run.map((line, index) =>
-            line.kind === "drop" ? (
+            line.kind === "note" ? (
               <li
                 // The run is built in order and never reordered.
                 // oxlint-disable-next-line react/no-array-index-key
                 key={index}
-                className="my-1 flex items-center gap-2 text-danger"
+                className={cn("my-1 flex items-center gap-2", NOTE_TONES[line.tone])}
               >
-                <span className="h-px flex-1 bg-danger/30" />
-                {t("streams.chaos.dropped", { seconds: line.seconds })}
-                <span className="h-px flex-1 bg-danger/30" />
+                <span className={cn("h-px flex-1", NOTE_LINES[line.tone])} />
+                <span className="text-center">
+                  {t(`streams.chaos.notes.${line.note}`, line.values)}
+                </span>
+                <span className={cn("h-px flex-1", NOTE_LINES[line.tone])} />
               </li>
             ) : (
               <li
@@ -257,14 +239,19 @@ export function ChaosTab({
                     </Badge>
                   )}
                 </span>
-                <span
-                  className={cn(
-                    // A faulty event is shown whole, so the fault can be seen.
-                    line.chaos ? "break-all text-fg" : "truncate text-fg-muted",
-                  )}
-                >
-                  {line.body}
-                </span>
+                {line.parts.map((part, partIndex) => (
+                  <span
+                    // oxlint-disable-next-line react/no-array-index-key
+                    key={partIndex}
+                    className={cn(
+                      // A faulty event is shown whole, so the fault can be seen.
+                      line.chaos ? "break-all text-fg" : "truncate text-fg-muted",
+                      line.parts.length > 1 && "border-l-2 border-dashed border-warning/50 pl-2",
+                    )}
+                  >
+                    {part}
+                  </span>
+                ))}
               </li>
             ),
           )}
