@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { LiveBars } from "@/components/ui/LiveBars";
 
 import { cn } from "@/lib/cn";
 import { useInView } from "@/lib/use-in-view";
@@ -249,7 +250,7 @@ function EndpointsVisual() {
             key={step}
             className="inline-flex animate-toast-in items-center gap-2 rounded-full bg-[#0E1116] px-3 py-1.5 text-[11px] text-fg"
           >
-            <span className="size-1.5 animate-blink rounded-full bg-success" />
+            <LiveBars className="h-2.5" />
             {traffic.request}
           </span>
         )}

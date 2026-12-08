@@ -142,7 +142,13 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
       toast.error(t("streams.schema.fixBeforeSave"));
       return;
     }
-    if (rhythmProblems(schema.eventsPerMinute, schema.rhythm).size > 0) {
+    if (
+      rhythmProblems(
+        schema.eventsPerMinute,
+        schema.rhythm,
+        schema.source === "FIELDS" ? schema.entityCount : 1,
+      ).size > 0
+    ) {
       toast.error(t("streams.rhythm.fixBeforeSave"));
       return;
     }
@@ -350,7 +356,7 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
       ) : tab === "chaos" ? (
         <ChaosTab stream={stream} schema={schema} onChange={setSchema} showErrors={showErrors} />
       ) : tab === "rhythm" ? (
-        <RhythmTab stream={stream} schema={schema} onChange={setSchema} showErrors={showErrors} />
+        <RhythmTab schema={schema} onChange={setSchema} showErrors={showErrors} />
       ) : tab === "schema" ? (
         <SchemaTab
           projectId={projectId}

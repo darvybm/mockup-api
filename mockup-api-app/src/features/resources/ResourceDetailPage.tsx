@@ -14,6 +14,7 @@ import {
   TabData,
   TabFields,
   TabSettings,
+  NavStreams,
 } from "@/components/icons";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -23,6 +24,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -30,6 +32,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/toast";
 import { EMPTY_REQUEST, type ConsoleRequest } from "@/features/console/console-request";
 import { mockBaseUrl, useProject } from "@/features/projects/api";
+import { NewStreamDialog } from "@/features/streams/NewStreamDialog";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
 
@@ -77,6 +80,7 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
   const [showErrors, setShowErrors] = useState(false);
   const [templateBlocking, setTemplateBlocking] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [streaming, setStreaming] = useState(false);
   const dirty =
     JSON.stringify(fields) !== JSON.stringify(resource.fields) || !sameMeta(meta, metaOf(resource));
   const saving = update.isPending;
@@ -210,6 +214,11 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
               <IconMore className="size-5" aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem onSelect={() => setStreaming(true)}>
+                <NavStreams className="size-4" aria-hidden />
+                {t("resources.detail.createStream")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 onSelect={() => setConfirming(true)}
                 className="text-danger focus:text-danger"
@@ -340,6 +349,19 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
           description={t("placeholder.description")}
         />
       )}
+
+      <Dialog open={streaming} onOpenChange={setStreaming}>
+        {streaming && (
+          <NewStreamDialog
+            projectId={projectId}
+            from={{ id: resource.id, name: resource.name, icon: resourceIconKeyFor(resource) }}
+            onCreated={(stream) => {
+              setStreaming(false);
+              void navigate(`/app/projects/${projectId}/streams/${stream.id}`);
+            }}
+          />
+        )}
+      </Dialog>
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent

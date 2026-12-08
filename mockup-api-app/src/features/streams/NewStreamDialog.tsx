@@ -20,7 +20,7 @@ import { BASE_PATH, suggestPath } from "@/features/resources/resource-fields";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import type { Schemas } from "@/lib/api/client";
 
-import { useCreateStream } from "./api";
+import { useCreateStream, type StreamSummary } from "./api";
 import { SourceCards } from "./SourceCards";
 import { NUMBER } from "./stream-format";
 import { useLiveSeries, useWidth } from "./stream-live";
@@ -102,23 +102,28 @@ function StreamPreview({
  */
 export function NewStreamDialog({
   projectId,
+  from,
   onCreated,
 }: {
   projectId: string;
-  onCreated: () => void;
+  /** A resource to start from, such as when the dialog opens from the resource's page. */
+  from?: { id: string; name: string; icon: IconKey | null };
+  onCreated: (stream: StreamSummary) => void;
 }) {
   const { t } = useTranslation();
   const create = useCreateStream(projectId);
   const resources = useResources(projectId);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(() =>
+    from ? t("streams.create.fromResourceName", { name: from.name }) : "",
+  );
   const [path, setPath] = useState("");
   const [pathEdited, setPathEdited] = useState(false);
   const [pathTaken, setPathTaken] = useState(false);
-  const [icon, setIcon] = useState<IconKey>("chart");
-  const [iconEdited, setIconEdited] = useState(false);
-  const [source, setSource] = useState<Source>("FIELDS");
+  const [icon, setIcon] = useState<IconKey>(from?.icon ?? "chart");
+  const [iconEdited, setIconEdited] = useState(from?.icon != null);
+  const [source, setSource] = useState<Source>(from ? "RESOURCE" : "FIELDS");
   const [template, setTemplate] = useState<StreamTemplate>("BLANK");
-  const [resourceId, setResourceId] = useState<string | null>(null);
+  const [resourceId, setResourceId] = useState<string | null>(from?.id ?? null);
   const [mode, setMode] = useState<Mode>("CHANGES");
   const [channel, setChannel] = useState<Channel>("SSE");
   const [rate, setRate] = useState(1);
@@ -207,7 +212,7 @@ export function NewStreamDialog({
       {
         onSuccess: (stream) => {
           toast.success(t("streams.create.created"), stream.path);
-          onCreated();
+          onCreated(stream);
         },
         onError: (error) => {
           if (error instanceof ApiError && error.status === 409) setPathTaken(true);

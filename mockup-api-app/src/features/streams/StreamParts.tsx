@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { IconPause, IconPlay } from "@/components/icons";
+import { LiveBars } from "@/components/ui/LiveBars";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 
@@ -13,37 +14,6 @@ export function ChannelChip({ stream }: { stream: StreamSummary }) {
   return (
     <span className="rounded-md bg-subtle px-1.5 py-0.5 font-mono text-[10px] font-semibold text-fg">
       {t(`streams.channel.${stream.channel}`)}
-    </span>
-  );
-}
-
-/** Heights of the bars when they hold still: paused, or for those who prefer less motion. */
-const STILL_HEIGHTS = ["h-[45%]", "h-full", "h-[65%]"];
-const REDUCED_HEIGHTS = ["motion-reduce:h-[45%]", "motion-reduce:h-full", "motion-reduce:h-[65%]"];
-const BAR_DELAYS = ["0s", "-0.6s", "-1.2s"];
-
-/**
- * Three small bars that rise and fall slowly while something is live, and hold still, gray,
- * when it is not.
- */
-export function LiveBars({ live = true, className }: { live?: boolean; className?: string }) {
-  return (
-    <span aria-hidden className={cn("inline-flex h-3 items-end gap-[2px]", className)}>
-      {BAR_DELAYS.map((delay, index) => (
-        <span
-          key={delay}
-          style={live ? { animationDelay: delay } : undefined}
-          className={cn(
-            "w-[3px] origin-bottom rounded-full",
-            live
-              ? cn(
-                  "h-full animate-live-bar bg-success motion-reduce:animate-none",
-                  REDUCED_HEIGHTS[index],
-                )
-              : cn("bg-fg-subtle", STILL_HEIGHTS[index]),
-          )}
-        />
-      ))}
     </span>
   );
 }
@@ -94,7 +64,7 @@ export function StatusLabel({ stream }: { stream: StreamSummary }) {
   return (
     <span className="inline-flex items-center gap-2">
       <LiveBars />
-      {rateOf(stream.eventsPerMinute, t)}
+      {rateOf(stream.totalPerMinute, t)}
     </span>
   );
 }

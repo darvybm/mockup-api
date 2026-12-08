@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { LiveBars } from "@/components/ui/LiveBars";
 import { IconArrowRight, IconCheck } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { useInView } from "@/lib/use-in-view";
@@ -244,9 +245,7 @@ function GeneratedPreview({
                 {done ? (
                   <IconCheck className="size-3" aria-hidden />
                 ) : (
-                  phase === index && (
-                    <span className="size-1.5 animate-blink rounded-full bg-brand" />
-                  )
+                  phase === index && <LiveBars tone="brand" className="h-2.5" />
                 )}
               </span>
               {label}

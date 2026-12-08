@@ -611,6 +611,12 @@ export interface components {
             eventsPerMinute: number;
             /**
              * Format: int32
+             * @description The base rate of the whole stream: eventsPerMinute times its entities when
+             *     the rhythm is per entity.
+             */
+            totalPerMinute: number;
+            /**
+             * Format: int32
              * @description Sources it simulates at once, such as 20 sensors; 1 for a single series.
              */
             entityCount: number;
@@ -694,8 +700,12 @@ export interface components {
          */
         StreamRhythmMode: "CONSTANT" | "RANDOM" | "BURSTS" | "DAILY";
         /** Every mode's settings are kept, so switching modes and back loses nothing. */
+        /** Whether the rates are for the whole stream or for each of its entities. */
+        StreamRateScope: "TOTAL" | "PER_ENTITY";
         StreamRhythm: {
             mode: components["schemas"]["StreamRhythmMode"];
+            /** Every rate below, and the stream's base rate, read this way. */
+            scope: components["schemas"]["StreamRateScope"];
             /** RANDOM: the slowest and fastest rates. Format: int32 */
             minPerMinute: number;
             /** Format: int32 */

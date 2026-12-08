@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LiveBars } from "@/components/ui/LiveBars";
 
 import {
   FeatureAuth,
@@ -43,7 +44,7 @@ function InspectorVisual() {
   return (
     <div className="absolute inset-0 flex flex-col px-4 pt-3 font-mono text-[11px]">
       <span className="flex items-center gap-1.5 self-end rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-medium text-success">
-        <span className="size-1.5 animate-blink rounded-full bg-success" />
+        <LiveBars className="h-2.5" />
         {t("landing.features.inspector.listening")}
       </span>
       <div className="mt-1 min-h-0 flex-1 overflow-hidden mask-[linear-gradient(transparent,#000_20%,#000_80%,transparent)]">

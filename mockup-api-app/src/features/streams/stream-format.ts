@@ -18,7 +18,7 @@ export function rateOf(eventsPerMinute: number, t: TFunction) {
 
 /** How long ago each chart value arrived, for the tooltip: "Ahora", "Hace 4 s", "Hace 2 min". */
 export function agoLabels(length: number, stream: StreamSummary, t: TFunction) {
-  const tick = tickOf(stream.eventsPerMinute);
+  const tick = tickOf(stream.totalPerMinute);
   return Array.from({ length }, (_, index) => {
     const seconds = Math.round(((length - 1 - index) * tick) / 1000);
     if (seconds === 0) return t("streams.ago.now");

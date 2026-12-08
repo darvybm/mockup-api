@@ -14,8 +14,10 @@ import {
 } from "@/features/streams/stream-templates";
 import {
   defaultRhythm,
+  RATE_SCOPES,
   RHYTHM_MODES,
   rhythmProblems,
+  totalPerMinute,
   type StreamRhythm,
 } from "@/features/streams/stream-rhythm";
 import {
@@ -69,12 +71,17 @@ function context(projectId: string | readonly string[] | undefined) {
 
 /** What the list returns: the stored stream without its project and fields. */
 function summaryOf({ projectId: _projectId, fields: _fields, ...stream }: StoredStream) {
-  return stream;
+  return { ...stream, totalPerMinute: totalOf(stream) };
 }
 
 /** What a stream's page gets: everything but its project. */
 function detailOf({ projectId: _projectId, ...stream }: StoredStream) {
-  return stream;
+  return { ...stream, totalPerMinute: totalOf(stream) };
+}
+
+/** The whole stream's base rate: its rate times its entities when the rhythm is per entity. */
+function totalOf(stream: Pick<StoredStream, "eventsPerMinute" | "rhythm" | "entityCount">) {
+  return totalPerMinute(stream.eventsPerMinute, stream.rhythm, stream.entityCount);
 }
 
 /** One event made from a stream's fields; entities count up to the stream's. */
@@ -106,6 +113,7 @@ const isRhythm = (value: unknown): value is StreamRhythm =>
   typeof value === "object" &&
   value !== null &&
   RHYTHM_MODES.some((mode) => mode === (value as { mode?: unknown }).mode) &&
+  RATE_SCOPES.some((scope) => scope === (value as { scope?: unknown }).scope) &&
   [
     "minPerMinute",
     "maxPerMinute",
@@ -400,7 +408,7 @@ export const streamHandlers = [
         "rhythm",
         isRhythm(body.rhythm) &&
           typeof body.eventsPerMinute === "number" &&
-          rhythmProblems(body.eventsPerMinute, body.rhythm).size === 0,
+          rhythmProblems(body.eventsPerMinute, body.rhythm, body.entityCount ?? 1).size === 0,
         "must be a valid rhythm",
       )
       .check(

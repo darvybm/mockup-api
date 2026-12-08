@@ -38,10 +38,7 @@ export function MockToolbar() {
     <div className="fixed bottom-4 left-4 z-40 lg:left-[17rem]">
       <DropdownMenu>
         <DropdownMenuTrigger className="flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-3 pl-2 text-xs font-medium shadow-overlay transition-colors hover:border-line-strong">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-brand" />
-          </span>
+          <span aria-hidden className="size-2 rounded-full bg-brand" />
           {t("mocks.badge")}
           {scenario !== "normal" && (
             <span className="border-l border-line pl-2 text-fg-subtle">

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { LiveBars } from "@/components/ui/LiveBars";
 
 import { cn } from "@/lib/cn";
 
@@ -110,10 +111,7 @@ export function LoginDecor() {
 
       <Floating className="top-[71%] left-[16%]" delay={400} duration={5600} rotate={0}>
         <div className="flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm shadow-[0_12px_32px_rgb(14_17_22/0.10)]">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-70" />
-            <span className="relative inline-flex size-2 rounded-full bg-success" />
-          </span>
+          <LiveBars />
           {t("auth.login.listening")}
         </div>
       </Floating>

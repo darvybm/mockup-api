@@ -27,7 +27,7 @@ export function StreamTile({
 }) {
   const { t } = useTranslation();
   const running = stream.status === "RUNNING";
-  const values = useLiveSeries(stream.recent, running, stream.eventsPerMinute);
+  const values = useLiveSeries(stream.recent, running, stream.totalPerMinute);
   const [chartRef, chartWidth] = useWidth<HTMLDivElement>();
   const Icon = isIconKey(stream.icon) ? ICONS[stream.icon] : NavStreams;
   const field = stream.chartField ?? t("streams.events");

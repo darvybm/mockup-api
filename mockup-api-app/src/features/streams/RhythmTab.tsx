@@ -2,18 +2,21 @@ import { useTranslation } from "react-i18next";
 
 import { Field } from "@/components/ui/Field";
 import { NumberInput } from "@/components/ui/NumberInput";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { Sparkline } from "@/components/ui/Sparkline";
 import { cn } from "@/lib/cn";
 
-import type { StreamDetail, StreamSchema } from "./api";
+import type { StreamSchema } from "./api";
 import { RateField } from "./RateField";
-import { NUMBER } from "./stream-format";
+import { NUMBER, rateOf } from "./stream-format";
 import { useWidth } from "./stream-live";
 import {
   DAY_STEP_MINUTES,
   MAX_BURST_SECONDS,
   MAX_PEAK_FACTOR,
+  RATE_SCOPES,
+  rateFactor,
   RHYTHM_MODES,
   rateSeries,
   rateStats,
@@ -64,26 +67,28 @@ const minutesSeconds = (seconds: number) =>
 
 /** How a stream's rate moves: steady, at random, in bursts or by the hour; with its preview. */
 export function RhythmTab({
-  stream,
   schema,
   onChange,
   showErrors,
 }: {
-  stream: StreamDetail;
   schema: StreamSchema;
   onChange: (schema: StreamSchema) => void;
   showErrors: boolean;
 }) {
   const { t } = useTranslation();
   const { rhythm, eventsPerMinute } = schema;
-  const problems = rhythmProblems(eventsPerMinute, rhythm);
+  // Several entities of its own: the rates can be for the whole stream or for each entity.
+  const entities = schema.source === "FIELDS" ? schema.entityCount : 1;
+  const problems = rhythmProblems(eventsPerMinute, rhythm, entities);
+  const factor = rateFactor(rhythm, entities);
   const errorOf = (problem: RhythmProblem): string | undefined =>
     showErrors && problems.has(problem) ? t(`streams.rhythm.errors.${problem}`) : undefined;
   const set = (patch: Partial<StreamRhythm>) =>
     onChange({ ...schema, rhythm: { ...rhythm, ...patch } });
   const setRate = (value: number) => onChange({ ...schema, eventsPerMinute: value });
 
-  const series = rateSeries(eventsPerMinute, rhythm);
+  // The preview always shows the whole stream.
+  const series = rateSeries(eventsPerMinute, rhythm).map((value) => value * factor);
   const stats = rateStats(series);
   const daily = rhythm.mode === "DAILY";
   const labels = series.map((_, index) =>
@@ -92,12 +97,14 @@ export function RhythmTab({
       : t("streams.rhythm.in", { time: minutesSeconds(index * WINDOW_STEP_SECONDS) }),
   );
   const [chartRef, chartWidth] = useWidth<HTMLDivElement>();
-  // With several entities, how often each one sends at the base rate.
+  // With several entities: how often each one sends, or what the whole stream sends.
   const perEntity =
-    stream.source === "FIELDS" && stream.entityCount > 1 && eventsPerMinute > 0
-      ? t("streams.rhythm.perEntity", {
-          seconds: NUMBER.format(Math.round((60 / eventsPerMinute) * stream.entityCount * 10) / 10),
-        })
+    entities > 1 && eventsPerMinute > 0
+      ? rhythm.scope === "PER_ENTITY"
+        ? t("streams.rhythm.inTotal", { rate: rateOf(eventsPerMinute * entities, t) })
+        : t("streams.rhythm.perEntity", {
+            seconds: NUMBER.format(Math.round((60 / eventsPerMinute) * entities * 10) / 10),
+          })
       : undefined;
 
   const baseRate = (label: string) => (
@@ -152,6 +159,26 @@ export function RhythmTab({
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <section className="flex flex-col gap-5 rounded-2xl bg-surface p-5 shadow-card">
+          {entities > 1 && (
+            <div className="flex flex-col gap-2 border-b border-line pb-5">
+              <span aria-hidden className="text-sm font-medium">
+                {t("streams.rhythm.scope")}
+              </span>
+              <div className="flex">
+                <SegmentedControl
+                  legend={t("streams.rhythm.scope")}
+                  name="rhythm-scope"
+                  value={rhythm.scope}
+                  onChange={(scope) => set({ scope })}
+                  options={RATE_SCOPES.map((option) => ({
+                    value: option,
+                    label: t(`streams.rhythm.scopes.${option}`, { count: entities }),
+                  }))}
+                />
+              </div>
+              {errorOf("total") && <span className="text-xs text-danger">{errorOf("total")}</span>}
+            </div>
+          )}
           {rhythm.mode === "CONSTANT" && baseRate(t("streams.rhythm.rate"))}
 
           {rhythm.mode === "RANDOM" && (

@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/toast";
 import { CodeViewer } from "@/features/endpoints/editor/CodeEditor";
 import { useProject } from "@/features/projects/api";
+import { LiveBars } from "@/components/ui/LiveBars";
 import { cn } from "@/lib/cn";
 
 import { useDisconnectClient, useStreamClients, type StreamClient, type StreamDetail } from "./api";
@@ -23,7 +24,7 @@ import { describeAgent, lasted } from "./client-agent";
 import { NUMBER, rateOf, streamUrl } from "./stream-format";
 import { ratesAround, useLiveSeries, useNow } from "./stream-live";
 import { SHELL_TOOL, SNIPPET_FORMATS, streamSnippet, type SnippetFormat } from "./stream-snippets";
-import { ChannelChip, LiveBars, MiniBars } from "./StreamParts";
+import { ChannelChip, MiniBars } from "./StreamParts";
 
 /** What a client can ask of the stream, by channel: query parameters or messages it sends. */
 const CONTROLS = {

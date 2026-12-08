@@ -15,6 +15,11 @@ describe("axisOf", () => {
     });
   });
 
+  it("keeps whole steps for whole values", () => {
+    expect(axisOf([2, 6, 10], "zero").ticks).toEqual([0, 5, 10, 15]);
+    expect(axisOf([6, 6, 6], "zero").ticks).toEqual([0, 2, 4, 6, 8]);
+  });
+
   it("gives a flat series some room", () => {
     const axis = axisOf([8, 8, 8], "range");
     expect(axis.high).toBeGreaterThan(axis.low);

@@ -4,6 +4,7 @@ import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 
+import { LiveBars } from "@/components/ui/LiveBars";
 import { IconCheck, IconClose, IconPlay, NavConsole } from "@/components/icons";
 import { Kbd } from "@/components/ui/Kbd";
 import { PairsEditor } from "@/components/ui/PairsEditor";
@@ -468,7 +469,7 @@ export function TestDrawer({
             >
               {waiting !== undefined ? (
                 <p className="flex items-center gap-2.5 text-sm text-fg-muted">
-                  <span className="size-2 animate-blink rounded-full bg-brand" />
+                  <LiveBars tone="brand" />
                   {t("editor.test.waiting", { ms: waiting })}
                 </p>
               ) : outcome ? (

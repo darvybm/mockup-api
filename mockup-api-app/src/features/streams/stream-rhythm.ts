@@ -2,6 +2,8 @@ import type { Schemas } from "@/lib/api/client";
 
 export type StreamRhythm = Schemas["StreamRhythm"];
 export type RhythmMode = Schemas["StreamRhythmMode"];
+export type RateScope = Schemas["StreamRateScope"];
+export const RATE_SCOPES = ["TOTAL", "PER_ENTITY"] as const satisfies readonly RateScope[];
 
 export const RHYTHM_MODES = [
   "CONSTANT",
@@ -19,6 +21,7 @@ export const MAX_PEAK_FACTOR = 20;
 export function defaultRhythm(eventsPerMinute: number): StreamRhythm {
   return {
     mode: "CONSTANT",
+    scope: "TOTAL",
     minPerMinute: Math.max(1, Math.round(eventsPerMinute / 2)),
     maxPerMinute: Math.min(MAX_PER_MINUTE, eventsPerMinute * 2),
     burstEverySeconds: 60,
@@ -37,13 +40,48 @@ export type RhythmProblem =
   | "burstEverySeconds"
   | "burstSeconds"
   | "burstPerMinute"
-  | "peakFactor";
+  | "peakFactor"
+  | "total";
 
 const isRate = (value: number) => Number.isInteger(value) && value >= 1 && value <= MAX_PER_MINUTE;
 
-/** What is wrong with a rhythm, field by field; only the mode in use is checked. */
-export function rhythmProblems(eventsPerMinute: number, rhythm: StreamRhythm) {
+/** How many times each rate counts: once, or once per entity. */
+export const rateFactor = (rhythm: Pick<StreamRhythm, "scope">, entityCount: number) =>
+  rhythm.scope === "PER_ENTITY" ? Math.max(entityCount, 1) : 1;
+
+/** The whole stream's base rate, whichever way its rates are read. */
+export const totalPerMinute = (
+  eventsPerMinute: number,
+  rhythm: Pick<StreamRhythm, "scope">,
+  entityCount: number,
+) => eventsPerMinute * rateFactor(rhythm, entityCount);
+
+/** The fastest the stream sends in its mode, before counting entities. */
+function fastest(eventsPerMinute: number, rhythm: StreamRhythm) {
+  switch (rhythm.mode) {
+    case "RANDOM":
+      return rhythm.maxPerMinute;
+    case "BURSTS":
+      return Math.max(eventsPerMinute, rhythm.burstPerMinute);
+    case "DAILY":
+      return eventsPerMinute * rhythm.peakFactor;
+    default:
+      return eventsPerMinute;
+  }
+}
+
+/**
+ * What is wrong with a rhythm, field by field; only the mode in use is checked. Per entity, the
+ * whole stream at its fastest must also stay within the limit.
+ */
+export function rhythmProblems(eventsPerMinute: number, rhythm: StreamRhythm, entityCount = 1) {
   const problems = new Set<RhythmProblem>();
+  if (
+    rhythm.scope === "PER_ENTITY" &&
+    fastest(eventsPerMinute, rhythm) * rateFactor(rhythm, entityCount) > MAX_PER_MINUTE
+  ) {
+    problems.add("total");
+  }
   if (rhythm.mode !== "RANDOM" && !isRate(eventsPerMinute)) problems.add("rate");
   if (rhythm.mode === "RANDOM") {
     if (!isRate(rhythm.minPerMinute)) problems.add("minPerMinute");

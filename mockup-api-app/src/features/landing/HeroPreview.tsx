@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { LiveBars } from "@/components/ui/LiveBars";
 import { Logo } from "@/components/brand/Logo";
 import {
   IconSelector,
@@ -272,12 +273,7 @@ export function HeroPreview() {
                 >
                   <item.icon className="size-[15px]" />
                   <span className="flex-1">{t(item.labelKey)}</span>
-                  {"live" in item && (
-                    <span className="relative flex size-1.5">
-                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-70" />
-                      <span className="relative inline-flex size-1.5 rounded-full bg-success" />
-                    </span>
-                  )}
+                  {"live" in item && <LiveBars className="h-2.5" />}
                 </span>
               ))}
             </div>

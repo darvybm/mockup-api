@@ -1,99 +1,175 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { IconPause, IconPlay } from "@/components/icons";
+import { IconClose, IconCopy, IconPause, IconPlay } from "@/components/icons";
+import { Select } from "@/components/ui/Select";
+import { toast } from "@/components/ui/toast";
+import { LiveBars } from "@/components/ui/LiveBars";
 import { cn } from "@/lib/cn";
 
 import type { StreamSummary } from "./api";
+import { NUMBER } from "./stream-format";
 import { prefersLessMotion } from "./stream-live";
-import { LiveBars } from "./StreamParts";
 
-const FEED_LENGTH = 24;
-/** The feed never shows more than one event in this time, however fast the streams send. */
-const FASTEST_TICK_MS = 650;
+/** Lines kept in the list, and events kept waiting to be shown. */
+const LIST_LENGTH = 60;
+const WAITING_LENGTH = 300;
+/** Events are made in small batches, and shown one a second at most so they can be read. */
+const MAKE_EVERY_MS = 500;
+const SHOW_EVERY_MS = 1000;
+const MAX_BATCH = 25;
+/** Fields shown on a line, besides the entity. */
+const LINE_FIELDS = 3;
+const ALL = "__all__";
 
 interface FeedEvent {
-  key: number;
-  time: string;
-  path: string;
+  seq: number;
+  at: Date;
+  entity: string | null;
   body: Record<string, unknown>;
 }
 
-/** A stream picked at random, the busier ones more often. */
-function pickByRate(streams: StreamSummary[]) {
-  const total = streams.reduce((sum, stream) => sum + Math.sqrt(stream.eventsPerMinute), 0);
-  let roll = Math.random() * total;
-  return streams.find((stream) => (roll -= Math.sqrt(stream.eventsPerMinute)) <= 0) ?? streams[0];
+/** The field that names the entity, such as "sensorId": a text ending in a number like "hum-07". */
+function entityFieldOf(stream: StreamSummary): string | null {
+  if (stream.entityCount < 2) return null;
+  const found = Object.entries(stream.sample).find(
+    ([, value]) => typeof value === "string" && /-\d+$/.test(value),
+  );
+  return found ? found[0] : null;
 }
 
-/** One event built from a stream's sample: its chart field moves and its entity changes. */
-function eventOf(stream: StreamSummary, key: number): FeedEvent {
+/** The names of the stream's entities: "hum-01" to "hum-20". */
+function entitiesOf(stream: StreamSummary, field: string | null): string[] {
+  const sample = field ? stream.sample[field] : null;
+  if (typeof sample !== "string") return [];
+  const prefix = sample.replace(/\d+$/, "");
+  return Array.from(
+    { length: stream.entityCount },
+    (_, index) => `${prefix}${String(index + 1).padStart(2, "0")}`,
+  );
+}
+
+/** One event built from the stream's sample: its chart field moves and its entity changes. */
+function eventOf(
+  stream: StreamSummary,
+  seq: number,
+  entityField: string | null,
+  entities: string[],
+): FeedEvent {
+  const entity = entities.length > 0 ? entities[Math.floor(Math.random() * entities.length)] : null;
   const body = Object.fromEntries(
     Object.entries(stream.sample).map(([name, value]) => {
       if (name === stream.chartField && typeof value === "number") {
         const spread = Math.max(Math.abs(value) * 0.05, 1);
         return [name, Math.round((value + (Math.random() - 0.5) * 2 * spread) * 100) / 100];
       }
-      // Ids such as "hum-07" point to one of the stream's entities.
-      if (typeof value === "string" && /-\d+$/.test(value) && stream.entityCount > 1) {
-        const entity = String(1 + Math.floor(Math.random() * stream.entityCount)).padStart(2, "0");
-        return [name, value.replace(/\d+$/, entity)];
-      }
+      if (name === entityField && entity) return [name, entity];
       return [name, value];
     }),
   );
-  return {
-    key,
-    time: new Date().toLocaleTimeString("es", { hour12: false }),
-    path: stream.path,
-    body,
-  };
+  return { seq, at: new Date(), entity: entity ?? null, body };
+}
+
+const clock = (at: Date, withMs = false) =>
+  at.toLocaleTimeString("es", { hour12: false }) +
+  (withMs ? `.${String(at.getMilliseconds()).padStart(3, "0")}` : "");
+
+/** A value as it reads on a line: short, without quotes. */
+function brief(value: unknown): string {
+  if (typeof value === "number") return NUMBER.format(value);
+  if (typeof value === "string") return value.length > 18 ? `${value.slice(0, 17)}…` : value;
+  if (value === null || typeof value === "boolean") return String(value);
+  return Array.isArray(value) ? "[…]" : "{…}";
 }
 
 /**
- * The latest events of the given running streams, newest on top, as a dark terminal column. It
- * can be frozen to read an event, and clicking one shows its whole body. It holds still when
- * nothing runs or the user prefers less motion.
+ * The events a stream sends, newest on top, as a dark terminal column. One new line a second at
+ * most, so they can be read: the rest wait, counted, until asked for. It stops while the pointer
+ * is over the list or when frozen, can follow one entity, and shows the event picked in full at
+ * the bottom.
  */
-export function EventFeed({
-  streams,
-  className,
-}: {
-  streams: StreamSummary[];
-  className?: string;
-}) {
+export function EventFeed({ stream, className }: { stream: StreamSummary; className?: string }) {
   const { t } = useTranslation();
-  const running = useMemo(() => streams.filter((stream) => stream.status === "RUNNING"), [streams]);
-  const single = streams.length === 1;
-  const [events, setEvents] = useState<FeedEvent[]>([]);
+  const running = stream.status === "RUNNING";
+  const entityField = entityFieldOf(stream);
+  const entities = entitiesOf(stream, entityField);
+  const [entity, setEntity] = useState(ALL);
+  const [list, setList] = useState<FeedEvent[]>([]);
+  const [waiting, setWaiting] = useState(0);
   const [frozen, setFrozen] = useState(false);
-  const [open, setOpen] = useState<number | null>(null);
-  // Keys keep counting across restarts of the timer, so no two events share one.
-  const lastKey = useRef(0);
-  const live = running.length > 0 && !frozen;
+  const [hovering, setHovering] = useState(false);
+  const [picked, setPicked] = useState<FeedEvent | null>(null);
+  // Events not shown yet, newest first; the count goes on past the ones kept.
+  const queue = useRef<FeedEvent[]>([]);
+  const lastSeq = useRef(0);
+  const owed = useRef(0);
+  const stopped = frozen || hovering;
+  const following = entity === ALL ? entities : [entity];
 
-  // The timer restarts only when what it sends changes, not each time the parent draws again.
-  const latest = useRef(running);
+  // The stream as last drawn, for the timer: it restarts only when the rate or entities change.
+  const latest = useRef({ stream, entityField, total: entities.length });
   useEffect(() => {
-    latest.current = running;
+    latest.current = { stream, entityField, total: entities.length };
   });
-  const perMinute = running.reduce((sum, stream) => sum + stream.eventsPerMinute, 0);
-  const sending = running.map((stream) => `${stream.id}:${stream.updatedAt}`).join(",");
 
+  // Makes events at the stream's rate while it runs, for the entities followed.
+  const followingKey = following.join(",");
+  const { totalPerMinute: eventsPerMinute } = stream;
   useEffect(() => {
-    if (!live || !sending || prefersLessMotion()) return undefined;
-    const timer = setInterval(
-      () => {
-        const stream = pickByRate(latest.current);
-        if (!stream) return;
-        lastKey.current += 1;
-        const event = eventOf(stream, lastKey.current);
-        setEvents((current) => [event, ...current].slice(0, FEED_LENGTH));
-      },
-      Math.max(60_000 / Math.max(perMinute, 1), FASTEST_TICK_MS),
-    );
+    if (!running || prefersLessMotion()) return undefined;
+    const followed = followingKey ? followingKey.split(",") : [];
+    const timer = setInterval(() => {
+      const { stream: source, entityField: field, total } = latest.current;
+      const share = total > 0 ? followed.length / total : 1;
+      owed.current += ((eventsPerMinute * share) / 60_000) * MAKE_EVERY_MS;
+      const count = Math.floor(owed.current);
+      if (count === 0) return;
+      owed.current -= count;
+      const made = Array.from({ length: Math.min(count, MAX_BATCH) }, () => {
+        lastSeq.current += 1;
+        return eventOf(source, lastSeq.current, field, followed);
+      }).toReversed();
+      queue.current = [...made, ...queue.current].slice(0, WAITING_LENGTH);
+      setWaiting((current) => current + count);
+    }, MAKE_EVERY_MS);
     return () => clearInterval(timer);
-  }, [live, sending, perMinute]);
+  }, [running, followingKey, eventsPerMinute]);
+
+  // Shows the newest waiting event once a second, unless stopped.
+  useEffect(() => {
+    if (stopped) return undefined;
+    const timer = setInterval(() => {
+      const [newest, ...rest] = queue.current;
+      if (!newest) return;
+      queue.current = rest;
+      setList((current) => [newest, ...current].slice(0, LIST_LENGTH));
+      setWaiting((current) => Math.max(0, current - 1));
+    }, SHOW_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [stopped]);
+
+  /** Puts every waiting event in the list at once, in order. */
+  const showAll = () => {
+    const merged = [...queue.current, ...list].toSorted((a, b) => b.seq - a.seq);
+    setList(merged.slice(0, LIST_LENGTH));
+    queue.current = [];
+    setWaiting(0);
+  };
+
+  const pickEntity = (next: string) => {
+    setEntity(next);
+    setList([]);
+    queue.current = [];
+    setWaiting(0);
+    setPicked(null);
+  };
+
+  const lineFields = (event: FeedEvent) =>
+    Object.entries(event.body)
+      .filter(([name]) => name !== entityField)
+      // The charted field first: it is the one that moves.
+      .toSorted(([a], [b]) => Number(b === stream.chartField) - Number(a === stream.chartField))
+      .slice(0, LINE_FIELDS);
 
   return (
     <section
@@ -104,12 +180,25 @@ export function EventFeed({
         className,
       )}
     >
-      <header className="flex h-12 items-center justify-between gap-3 border-b border-line pr-2 pl-4">
-        <span className="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-          <LiveBars live={live} />
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line pr-2 pl-4">
+        <span className="mr-auto inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
+          <LiveBars live={running && !stopped} />
           {frozen ? t("streams.feed.frozen") : t("streams.feed.title")}
         </span>
-        {running.length > 0 && (
+        {entities.length > 0 && (
+          <Select
+            value={entity}
+            onValueChange={pickEntity}
+            aria-label={t("streams.feed.entity")}
+            size="sm"
+            variant="ghost"
+            options={[
+              { value: ALL, label: t("streams.feed.allEntities") },
+              ...entities.map((name) => ({ value: name, label: name })),
+            ]}
+          />
+        )}
+        {running && (
           <button
             type="button"
             onClick={() => setFrozen((current) => !current)}
@@ -125,54 +214,97 @@ export function EventFeed({
           </button>
         )}
       </header>
-      <ol
-        aria-live="off"
-        className={cn(
-          "flex flex-1 flex-col gap-1 px-2 py-2 font-mono text-[11px]",
-          frozen
-            ? "overflow-y-auto"
-            : "overflow-hidden mask-[linear-gradient(#000_70%,transparent)]",
-        )}
+
+      {waiting > 0 && (
+        <button
+          type="button"
+          onClick={showAll}
+          className="flex h-9 shrink-0 items-center justify-between border-b border-line px-4 text-xs text-fg-muted transition-colors hover:bg-subtle hover:text-fg"
+        >
+          <span className="tabular-nums">
+            {t("streams.feed.newEvents", { count: waiting, value: NUMBER.format(waiting) })}
+          </span>
+          <span className="font-medium text-brand-text">{t("streams.feed.showAll")}</span>
+        </button>
+      )}
+
+      {/* The list stops while the pointer is over it, so a line can be read and clicked. */}
+      <div
+        className="flex min-h-0 flex-1 flex-col"
+        onMouseEnter={() => setHovering(true)}
+        onMouseLeave={() => setHovering(false)}
       >
-        {events.length === 0 ? (
-          <li className="px-2 py-1 text-fg-subtle">
-            {running.length > 0
-              ? t("streams.feed.waiting")
-              : single
-                ? t("streams.feed.paused")
-                : t("streams.feed.empty")}
-          </li>
-        ) : (
-          events.map((event) => {
-            const expanded = open === event.key;
-            return (
-              <li key={event.key} className="animate-row-in">
+        <ol
+          aria-live="off"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-2 font-mono text-[11px]"
+        >
+          {list.length === 0 ? (
+            <li className="px-2 py-1 text-fg-subtle">
+              {running ? t("streams.feed.waiting") : t("streams.feed.paused")}
+            </li>
+          ) : (
+            list.map((event) => (
+              <li key={event.seq} className="animate-row-in">
                 <button
                   type="button"
-                  onClick={() => setOpen(expanded ? null : event.key)}
-                  aria-expanded={expanded}
+                  onClick={() => setPicked(picked?.seq === event.seq ? null : event)}
+                  aria-pressed={picked?.seq === event.seq}
                   className={cn(
-                    "flex w-full flex-col gap-0.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-subtle",
-                    expanded && "bg-subtle",
+                    "flex w-full items-baseline gap-3 rounded-md px-2 py-1 text-left whitespace-nowrap transition-colors hover:bg-subtle",
+                    picked?.seq === event.seq && "bg-subtle",
                   )}
                 >
-                  <span className="flex gap-2">
-                    <span className="text-fg-subtle">{event.time}</span>
-                    {!single && <span className="text-brand-text">{event.path}</span>}
+                  <span className="shrink-0 text-fg-subtle tabular-nums">{clock(event.at)}</span>
+                  {event.entity && <span className="shrink-0 text-brand-text">{event.entity}</span>}
+                  <span className="flex min-w-0 gap-3 overflow-hidden text-fg-muted">
+                    {lineFields(event).map(([name, value]) => (
+                      <span key={name} className="shrink-0">
+                        <span className="text-fg-subtle">{name}</span>{" "}
+                        <span className="text-fg">{brief(value)}</span>
+                      </span>
+                    ))}
                   </span>
-                  {expanded ? (
-                    <pre className="whitespace-pre-wrap text-fg">
-                      {JSON.stringify(event.body, null, 2)}
-                    </pre>
-                  ) : (
-                    <span className="truncate text-fg-muted">{JSON.stringify(event.body)}</span>
-                  )}
                 </button>
               </li>
-            );
-          })
-        )}
-      </ol>
+            ))
+          )}
+        </ol>
+      </div>
+
+      {picked && (
+        <div className="flex max-h-[45%] shrink-0 flex-col border-t border-line">
+          <div className="flex h-10 shrink-0 items-center gap-3 pr-2 pl-4 font-mono text-[11px]">
+            {picked.entity && <span className="text-brand-text">{picked.entity}</span>}
+            <span className="text-fg-subtle tabular-nums">{clock(picked.at, true)}</span>
+            <span className="mr-auto text-fg-subtle tabular-nums">
+              {t("streams.feed.seq", { value: picked.seq })}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                void navigator.clipboard
+                  .writeText(JSON.stringify(picked.body, null, 2))
+                  .then(() => toast.success(t("console.copied")))
+              }
+              className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-fg-muted transition-colors hover:bg-subtle hover:text-fg"
+            >
+              <IconCopy className="size-3.5" aria-hidden />
+              {t("streams.feed.copy")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPicked(null)}
+              aria-label={t("streams.feed.closeEvent")}
+              className="grid size-7 place-items-center rounded-md text-fg-subtle transition-colors hover:bg-subtle hover:text-fg"
+            >
+              <IconClose className="size-3.5" aria-hidden />
+            </button>
+          </div>
+          <pre className="min-h-0 flex-1 overflow-auto px-4 pb-4 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-fg">
+            {JSON.stringify(picked.body, null, 2)}
+          </pre>
+        </div>
+      )}
     </section>
   );
 }

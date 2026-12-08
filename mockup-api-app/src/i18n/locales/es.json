@@ -1111,7 +1111,8 @@
       "loadError": "No se pudo cargar el recurso.",
       "notFoundTitle": "Este recurso no existe",
       "notFoundDescription": "Pudo haberse eliminado o el enlace es de otro proyecto.",
-      "backToList": "Ver los recursos"
+      "backToList": "Ver los recursos",
+      "createStream": "Crear stream"
     },
     "categories": {
       "person": "Persona",
@@ -1411,12 +1412,19 @@
     "statusError": "No se pudo cambiar el estado del stream.",
     "feed": {
       "title": "Eventos",
-      "empty": "Sin eventos: no hay streams activos.",
       "paused": "Sin eventos: el stream está pausado.",
       "freeze": "Congelar",
       "follow": "Seguir",
       "frozen": "Congelado",
-      "waiting": "Esperando eventos…"
+      "waiting": "Esperando eventos…",
+      "entity": "Entidad del feed",
+      "allEntities": "Todas",
+      "newEvents_one": "+{{value}} evento nuevo",
+      "newEvents_other": "+{{value}} eventos nuevos",
+      "showAll": "Ver todos",
+      "seq": "seq {{value}}",
+      "copy": "Copiar",
+      "closeEvent": "Cerrar evento"
     },
     "create": {
       "title": "Nuevo stream",
@@ -1463,7 +1471,8 @@
       "invalidPath": "Empieza con / y sin parámetros, por ejemplo /humedad.",
       "pathTaken": "Ya hay un stream en esta ruta.",
       "between": "Entre 1 y {{max}}.",
-      "noResources": "Este proyecto aún no tiene recursos."
+      "noResources": "Este proyecto aún no tiene recursos.",
+      "fromResourceName": "{{name}} en vivo"
     },
     "detail": {
       "tabs": {
@@ -1543,8 +1552,16 @@
         "peakFactor": "Entre 1 y 20.",
         "minPerMinute": "Entre 1 ev/min y 1000 ev/s.",
         "maxPerMinute": "Entre 1 ev/min y 1000 ev/s.",
-        "burstPerMinute": "Entre 1 ev/min y 1000 ev/s."
-      }
+        "burstPerMinute": "Entre 1 ev/min y 1000 ev/s.",
+        "total": "Con todas las entidades supera 1.000 ev/s en su punto más alto."
+      },
+      "scope": "El ritmo es",
+      "scopes": {
+        "TOTAL": "Del stream completo",
+        "PER_ENTITY_one": "Por entidad",
+        "PER_ENTITY_other": "Por entidad ({{count}})"
+      },
+      "inTotal": "En total, {{rate}}."
     },
     "chaos": {
       "data": "Datos",

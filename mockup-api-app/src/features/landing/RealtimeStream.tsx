@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LiveBars } from "@/components/ui/LiveBars";
 
 import { cn } from "@/lib/cn";
 import { useInView } from "@/lib/use-in-view";
@@ -92,7 +93,7 @@ function StreamVisual() {
           </span>
         ))}
         <span className="ml-auto flex items-center gap-1.5 text-success">
-          <span className="size-1.5 animate-blink rounded-full bg-success" />
+          <LiveBars className="h-2.5" />
           {t("landing.realtime.eventsPerSecond", { count: 8 })}
         </span>
       </div>
