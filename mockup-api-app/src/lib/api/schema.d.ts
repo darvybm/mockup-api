@@ -242,6 +242,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/streams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStreams"];
+        put?: never;
+        post: operations["createStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["setStreamStatus"];
+        trace?: never;
+    };
     "/api/projects/{projectId}/resources/{id}/records": {
         parameters: {
             query?: never;
@@ -503,6 +535,82 @@ export interface components {
             items?: components["schemas"]["ResourceFieldDto"];
         };
         /** @enum {string} */
+        /** How clients receive a stream's events. */
+        StreamChannel: "SSE" | "WEBSOCKET";
+        StreamStatus: "RUNNING" | "PAUSED";
+        /** Where its events come from: fields of its own, or a resource of the project. */
+        StreamSource: "FIELDS" | "RESOURCE";
+        /** For a resource: new records, the changes made to it, or existing records at random. */
+        StreamResourceMode: "NEW" | "CHANGES" | "SAMPLE";
+        StreamSummaryResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Icon key, such as "water"; null for the default. */
+            icon: string | null;
+            /** Path under the project's streams, such as "/humedad". */
+            path: string;
+            channel: components["schemas"]["StreamChannel"];
+            status: components["schemas"]["StreamStatus"];
+            source: components["schemas"]["StreamSource"];
+            /** Base path of the resource it reads, when the source is a resource. */
+            resourcePath: string | null;
+            resourceMode: components["schemas"]["StreamResourceMode"] | null;
+            /**
+             * Format: int32
+             * @description Events sent per minute: 480 is 8 per second.
+             */
+            eventsPerMinute: number;
+            /**
+             * Format: int32
+             * @description Sources it simulates at once, such as 20 sensors; 1 for a single series.
+             */
+            entityCount: number;
+            /**
+             * Format: int32
+             * @description Clients connected right now.
+             */
+            clients: number;
+            /** The numeric field its chart follows; null to chart events per interval. */
+            chartField: string | null;
+            /** Latest values of the chart, oldest first. */
+            recent: number[];
+            /** Unit of the charted field, such as "%" or "USD"; null for none. */
+            unit: string | null;
+            /** One event as it is sent, for previews. */
+            sample: {
+                [key: string]: unknown;
+            };
+            /**
+             * Format: int64
+             * @description Events sent since midnight.
+             */
+            eventsToday: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** Starting point of a stream with fields of its own. */
+        StreamTemplate: "BLANK" | "SENSORS" | "STOCKS" | "TRANSACTIONS" | "GPS" | "LOGS";
+        StreamRequest: {
+            name: string;
+            icon: string | null;
+            path: string;
+            channel: components["schemas"]["StreamChannel"];
+            status: components["schemas"]["StreamStatus"];
+            source: components["schemas"]["StreamSource"];
+            /** Required when the source is FIELDS. */
+            template: components["schemas"]["StreamTemplate"] | null;
+            /** Required when the source is RESOURCE. */
+            resourcePath: string | null;
+            resourceMode: components["schemas"]["StreamResourceMode"] | null;
+            /** Format: int32 */
+            eventsPerMinute: number;
+            /** Format: int32 */
+            entityCount: number;
+        };
+        StreamStatusRequest: {
+            status: components["schemas"]["StreamStatus"];
+        };
         ResourceOperation: "LIST" | "GET" | "CREATE" | "REPLACE" | "UPDATE" | "DELETE";
         /** One record of a resource: its fields and their values. */
         ResourceRecord: {
@@ -971,6 +1079,78 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listStreams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamSummaryResponse"][];
+                };
+            };
+        };
+    };
+    createStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StreamRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamSummaryResponse"];
+                };
+            };
+        };
+    };
+    setStreamStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StreamStatusRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamSummaryResponse"];
+                };
+            };
+        };
+    };
     listResources: {
         parameters: {
             query?: never;

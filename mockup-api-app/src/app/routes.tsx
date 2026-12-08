@@ -74,7 +74,13 @@ export const routes: RouteObject[] = [
                     .EndpointEditorPage,
                 }),
               },
-              placeholder("streams", "nav.streams"),
+              {
+                path: "streams",
+                handle: page("nav.streams"),
+                lazy: async () => ({
+                  Component: (await import("@/features/streams/StreamsPage")).StreamsPage,
+                }),
+              },
               placeholder("webhooks", "nav.webhooks"),
               placeholder("scenarios", "nav.scenarios"),
               {

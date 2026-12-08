@@ -1359,6 +1359,104 @@
       "dangerDescription": "Acciones que no se pueden deshacer."
     }
   },
+  "streams": {
+    "new": "Nuevo stream",
+    "search": "Buscar streams",
+    "loadError": "No se pudieron cargar los streams.",
+    "noResults": "Ningún stream coincide con la búsqueda.",
+    "empty": {
+      "title": "Aún no hay streams",
+      "description": "Un stream envía eventos sin parar, como lecturas de sensores o precios, para probar tu pipeline o tu dashboard en tiempo real."
+    },
+    "filter": {
+      "legend": "Estado",
+      "all": "Todos",
+      "running": "Activos",
+      "paused": "Pausados"
+    },
+    "channel": {
+      "SSE": "SSE",
+      "WEBSOCKET": "WebSocket"
+    },
+    "rate": {
+      "perSecond": "{{count}} ev/s",
+      "perMinute": "{{count}} ev/min"
+    },
+    "paused": "Pausado",
+    "entities_one": "{{count}} entidad",
+    "entities_other": "{{count}} entidades",
+    "clients_one": "{{count}} cliente",
+    "clients_other": "{{count}} clientes",
+    "fromResource": "Desde {{name}}",
+    "pause": "Pausar {{name}}",
+    "resume": "Reanudar {{name}}",
+    "chart": "Últimos valores de {{field}}",
+    "events": "eventos",
+    "ago": {
+      "now": "Ahora",
+      "seconds": "Hace {{count}} s",
+      "minutes": "Hace {{count}} min"
+    },
+    "statusError": "No se pudo cambiar el estado del stream.",
+    "live": {
+      "title": "En vivo ahora",
+      "rate": "eventos por segundo",
+      "clients": "clientes conectados",
+      "today": "eventos hoy",
+      "wave": "Eventos por segundo de todos los streams"
+    },
+    "feed": {
+      "title": "Eventos",
+      "empty": "Sin eventos: no hay streams activos."
+    },
+    "create": {
+      "title": "Nuevo stream",
+      "name": "Nombre",
+      "namePlaceholder": "Sensores de humedad",
+      "path": "Ruta",
+      "origin": "Origen",
+      "origins": {
+        "FIELDS": {
+          "label": "Campos propios",
+          "description": "Defines los datos y cómo cambian con el tiempo."
+        },
+        "RESOURCE": {
+          "label": "Desde un recurso",
+          "description": "Usa los campos y registros de un recurso del proyecto."
+        }
+      },
+      "template": "Plantilla",
+      "templates": {
+        "BLANK": "En blanco",
+        "SENSORS": "Sensores",
+        "STOCKS": "Bolsa",
+        "TRANSACTIONS": "Transacciones",
+        "GPS": "GPS",
+        "LOGS": "Logs"
+      },
+      "resource": "Recurso",
+      "mode": "Qué envía",
+      "modes": {
+        "NEW": "Registros nuevos",
+        "CHANGES": "Cambios",
+        "SAMPLE": "Muestreo"
+      },
+      "channel": "Canal",
+      "rate": "Ritmo",
+      "rateUnit": "Unidad del ritmo",
+      "perSecond": "ev/s",
+      "perMinute": "ev/min",
+      "entities": "Entidades",
+      "startRunning": "Empezar activo",
+      "preview": "Vista previa",
+      "submit": "Crear stream",
+      "created": "Stream creado",
+      "invalidPath": "Empieza con / y sin parámetros, por ejemplo /humedad.",
+      "pathTaken": "Ya hay un stream en esta ruta.",
+      "between": "Entre 1 y {{max}}.",
+      "noResources": "Este proyecto aún no tiene recursos."
+    }
+  },
   "inspector": {
     "state": {
       "live": "En vivo",

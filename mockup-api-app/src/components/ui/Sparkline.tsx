@@ -13,6 +13,8 @@ export function Sparkline({
   label,
   width = 96,
   height = 28,
+  scale = "zero",
+  muted = false,
   className,
 }: {
   values: number[];
@@ -23,6 +25,10 @@ export function Sparkline({
   label: string;
   width?: number;
   height?: number;
+  /** "zero" starts the axis at 0; "range" fits it to the values, for series far from zero. */
+  scale?: "zero" | "range";
+  /** Gray instead of the brand color, such as for something paused. */
+  muted?: boolean;
   className?: string;
 }) {
   const gradient = useId();
@@ -30,11 +36,13 @@ export function Sparkline({
   if (values.length < 2) return null;
 
   const pad = 3;
-  const max = Math.max(...values, 1);
+  const max = scale === "range" ? Math.max(...values) : Math.max(...values, 1);
+  const min = scale === "range" ? Math.min(...values) : 0;
+  const span = max - min || 1;
   const step = (width - pad * 2) / (values.length - 1);
   const points = values.map((value, index): [number, number] => [
     pad + index * step,
-    height - pad - (value / max) * (height - pad * 2),
+    height - pad - ((value - min) / span) * (height - pad * 2),
   ]);
   const line = points
     .map(([x, y], index) => `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`)
@@ -54,7 +62,7 @@ export function Sparkline({
         viewBox={`0 0 ${width} ${height}`}
         width={width}
         height={height}
-        className="overflow-visible text-brand"
+        className={cn("overflow-visible", muted ? "text-fg-subtle" : "text-brand")}
       >
         <defs>
           <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
@@ -92,7 +100,7 @@ export function Sparkline({
         {/* Hit areas wider than the marks, one per point. */}
         {points.map(([x], index) => (
           <rect
-            key={labels[index] ?? index}
+            key={x}
             x={x - step / 2}
             y={0}
             width={step}

@@ -14,6 +14,7 @@ import { IconPicker } from "@/features/projects/AppearancePickers";
 import type { Project } from "@/features/projects/api";
 import { SettingRow } from "@/features/settings/SettingsSection";
 import { cn } from "@/lib/cn";
+import { NumberInput } from "@/components/ui/NumberInput";
 
 import { useReplaceRecords, type ResourceDetail } from "./api";
 import type { ResourceField } from "./resource-fields";
@@ -84,49 +85,6 @@ function Section({
 }
 
 const Row = SettingRow;
-
-/** A number input with a unit on the right. */
-function NumberInput({
-  id,
-  value,
-  onChange,
-  min,
-  max,
-  unit,
-  invalid,
-  step = 1,
-}: {
-  id: string;
-  value: number;
-  onChange: (value: number) => void;
-  min: number;
-  max: number;
-  unit?: string;
-  invalid: boolean;
-  step?: number;
-}) {
-  return (
-    <div className="relative">
-      <Input
-        id={id}
-        type="number"
-        inputMode="numeric"
-        min={min}
-        max={max}
-        step={step}
-        value={Number.isNaN(value) ? "" : value}
-        onChange={(event) => onChange(event.target.valueAsNumber)}
-        aria-invalid={invalid}
-        className={cn("tabular-nums", unit && "pr-12")}
-      />
-      {unit && (
-        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-fg-subtle">
-          {unit}
-        </span>
-      )}
-    </div>
-  );
-}
 
 const Problem = ({ children }: { children: string }) => (
   <p className="mt-1.5 text-xs text-danger">{children}</p>

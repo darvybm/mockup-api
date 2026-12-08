@@ -10,6 +10,7 @@ import { usageHandlers } from "./usage";
 import { projectHandlers } from "./projects";
 import { resourceRecordHandlers } from "./resource-records";
 import { resourceHandlers } from "./resources";
+import { streamHandlers } from "./streams";
 import { userHandlers } from "./users";
 
 /**
@@ -36,6 +37,7 @@ export const handlers = [
   ...endpointHandlers,
   ...resourceRecordHandlers,
   ...resourceHandlers,
+  ...streamHandlers,
   ...inspectorHandlers,
   ...usageHandlers,
   ...mockApiHandlers,

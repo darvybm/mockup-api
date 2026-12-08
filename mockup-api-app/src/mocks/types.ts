@@ -21,11 +21,14 @@ export type StoredResource = Schemas["ResourceDetailResponse"] & {
   records: Record<string, unknown>[];
 };
 
+export type StoredStream = Schemas["StreamSummaryResponse"] & { projectId: string };
+
 export interface MockState {
   users: StoredUser[];
   projects: StoredProject[];
   endpoints: Endpoint[];
   resources: StoredResource[];
+  streams: StoredStream[];
   /** Id of the signed-in user, standing in for the server session. */
   sessionUserId: string | null;
 }

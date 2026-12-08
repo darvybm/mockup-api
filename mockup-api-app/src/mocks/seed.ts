@@ -12,11 +12,42 @@ import type {
   MockState,
   StoredProject,
   StoredResource,
+  StoredStream,
   StoredUser,
 } from "./types";
 
 /** A fixed seed keeps the sample data identical on every reset, so designs stay stable. */
 const SEED = 2026;
+
+/** Values a stream's chart starts with. */
+const STREAM_POINTS = 40;
+
+/** The shape of a sample series: a slow wave or a random walk, noise and the odd spike. */
+interface Signal {
+  base: number;
+  swing: number;
+  noise: number;
+  walk?: boolean;
+  spikeEvery?: number;
+  spike?: number;
+  integer?: boolean;
+}
+
+/** A sample series drawn from the current faker seed. */
+function seriesOf(signal: Signal, length: number): number[] {
+  let level = signal.base;
+  return Array.from({ length }, (_, index) => {
+    level = signal.walk
+      ? level + faker.number.float({ min: -signal.swing, max: signal.swing })
+      : signal.base + signal.swing * Math.sin(index / 6);
+    const spike = signal.spikeEvery && index % signal.spikeEvery === signal.spikeEvery - 3;
+    const value =
+      level +
+      faker.number.float({ min: -signal.noise, max: signal.noise }) +
+      (spike ? (signal.spike ?? 0) : 0);
+    return signal.integer ? Math.max(0, Math.round(value)) : Math.round(value * 100) / 100;
+  });
+}
 
 /** A date this many days from now (negative: in the past). */
 const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
@@ -472,7 +503,167 @@ export function createSeed(): MockState {
     Object.assign(resource, resourceAppearance[resource.name]);
   }
 
-  return { users, projects, endpoints, resources, sessionUserId: null };
+  // Live data streams: what each sends, how fast and to how many clients.
+  const streams: StoredStream[] = [];
+  const addStream = (
+    projectName: string,
+    stream: Omit<StoredStream, "id" | "projectId" | "recent" | "updatedAt">,
+    signal: Signal,
+  ) => {
+    const project = projects.find((candidate) => candidate.name === projectName);
+    if (!project) return;
+    faker.seed([SEED, 500 + streams.length]);
+    streams.push({
+      ...stream,
+      id: faker.string.uuid(),
+      projectId: project.id,
+      recent: seriesOf(signal, STREAM_POINTS),
+      updatedAt: daysAgo(faker.number.int({ min: 0, max: 12 })),
+    });
+  };
+  const fields = {
+    source: "FIELDS",
+    resourcePath: null,
+    resourceMode: null,
+  } as const;
+
+  addStream(
+    "Pokédex",
+    {
+      ...fields,
+      name: "Sensores de humedad",
+      unit: "%",
+      eventsToday: 412830,
+      sample: {
+        sensorId: "hum-07",
+        zone: "Invernadero 2",
+        humidity: 63.4,
+        temperature: 22.1,
+        battery: 87,
+      },
+      icon: "water",
+      path: "/humedad",
+      channel: "SSE",
+      status: "RUNNING",
+      eventsPerMinute: 480,
+      entityCount: 20,
+      clients: 3,
+      chartField: "humidity",
+    },
+    { base: 62, swing: 6, noise: 1.2, spikeEvery: 17, spike: 9 },
+  );
+  addStream(
+    "Pokédex",
+    {
+      ...fields,
+      name: "Bolsa de valores",
+      unit: "USD",
+      eventsToday: 98214,
+      sample: { ticker: "ACME", price: 184.22, change: 0.42, volume: 1200, exchange: "NYSE" },
+      icon: "trading",
+      path: "/bolsa",
+      channel: "WEBSOCKET",
+      status: "RUNNING",
+      eventsPerMinute: 120,
+      entityCount: 50,
+      clients: 1,
+      chartField: "price",
+    },
+    { base: 184, swing: 3, noise: 1.6, walk: true },
+  );
+  addStream(
+    "Pokédex",
+    {
+      name: "Capturas en vivo",
+      unit: null,
+      eventsToday: 3906,
+      sample: { op: "created", id: 2001, trainerId: 412, pokemonId: 25 },
+      icon: "games",
+      path: "/capturas",
+      channel: "SSE",
+      status: "RUNNING",
+      source: "RESOURCE",
+      resourcePath: "/captures",
+      resourceMode: "CHANGES",
+      eventsPerMinute: 6,
+      entityCount: 1,
+      clients: 2,
+      chartField: null,
+    },
+    { base: 6, swing: 2, noise: 2, integer: true },
+  );
+  addStream(
+    "Pokédex",
+    {
+      ...fields,
+      name: "Transacciones bancarias",
+      unit: "MXN",
+      eventsToday: 254100,
+      sample: {
+        id: "tx-8241",
+        accountId: "acc-1029",
+        type: "transferencia",
+        amount: 850.5,
+        currency: "MXN",
+        status: "aprobada",
+      },
+      icon: "bank",
+      path: "/transacciones",
+      channel: "SSE",
+      status: "PAUSED",
+      eventsPerMinute: 1200,
+      entityCount: 1,
+      clients: 0,
+      chartField: "amount",
+    },
+    { base: 850, swing: 300, noise: 220, spikeEvery: 11, spike: 2400 },
+  );
+  addStream(
+    "Logística Express",
+    {
+      ...fields,
+      name: "GPS de la flota",
+      unit: "km/h",
+      eventsToday: 516002,
+      sample: { vehicleId: "camion-14", lat: 19.43, lng: -99.13, speed: 48, heading: 270 },
+      icon: "truck",
+      path: "/flota",
+      channel: "WEBSOCKET",
+      status: "RUNNING",
+      eventsPerMinute: 600,
+      entityCount: 60,
+      clients: 4,
+      chartField: "speed",
+    },
+    { base: 48, swing: 14, noise: 5 },
+  );
+  addStream(
+    "Pagos LatAm",
+    {
+      ...fields,
+      name: "Pagos en tiempo real",
+      unit: "USD",
+      eventsToday: 61480,
+      sample: {
+        paymentId: "pay-311",
+        method: "tarjeta",
+        amount: 120,
+        currency: "USD",
+        country: "CO",
+      },
+      icon: "payments",
+      path: "/pagos",
+      channel: "SSE",
+      status: "PAUSED",
+      eventsPerMinute: 300,
+      entityCount: 1,
+      clients: 0,
+      chartField: "amount",
+    },
+    { base: 120, swing: 40, noise: 35 },
+  );
+
+  return { users, projects, endpoints, resources, streams, sessionUserId: null };
 }
 
 function createEndpoint(
