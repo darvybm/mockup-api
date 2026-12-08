@@ -81,6 +81,13 @@ export const routes: RouteObject[] = [
                   Component: (await import("@/features/streams/StreamsPage")).StreamsPage,
                 }),
               },
+              {
+                path: "streams/:streamId",
+                handle: page("nav.streams"),
+                lazy: async () => ({
+                  Component: (await import("@/features/streams/StreamDetailPage")).StreamDetailPage,
+                }),
+              },
               placeholder("webhooks", "nav.webhooks"),
               placeholder("scenarios", "nav.scenarios"),
               {

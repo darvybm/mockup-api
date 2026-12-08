@@ -34,17 +34,23 @@ export function StreamTile({
   const current = values.at(-1) ?? 0;
 
   return (
-    <div className="flex h-full flex-col gap-4 rounded-2xl bg-surface p-5 shadow-card">
+    <div className="relative flex h-full flex-col gap-4 rounded-2xl bg-surface p-5 shadow-card transition-shadow has-[a[data-tile]:hover]:shadow-card-hover">
       <div className="flex items-start gap-3">
         <Icon className="mt-0.5 size-5 shrink-0 text-fg-subtle" aria-hidden />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-[15px] font-semibold text-fg">{stream.name}</span>
+          <Link
+            data-tile
+            to={`/app/projects/${projectId}/streams/${stream.id}`}
+            className="truncate text-[15px] font-semibold text-fg after:absolute after:inset-0 after:rounded-2xl"
+          >
+            {stream.name}
+          </Link>
           <span className="flex items-center gap-2">
             <span className="truncate font-mono text-sm text-fg-muted">{stream.path}</span>
             <ChannelChip stream={stream} />
           </span>
         </span>
-        <PauseButton stream={stream} projectId={projectId} className="size-9" />
+        <PauseButton stream={stream} projectId={projectId} className="relative z-10 size-9" />
       </div>
 
       <div className="flex flex-col gap-1">
@@ -62,7 +68,7 @@ export function StreamTile({
         <span className="font-mono text-xs text-fg-subtle">{field}</span>
       </div>
 
-      <div ref={chartRef} className="h-14">
+      <div ref={chartRef} className="relative z-10 h-14">
         {chartWidth > 0 && (
           <Sparkline
             values={values}
@@ -85,7 +91,7 @@ export function StreamTile({
         {resource && (
           <Link
             to={`/app/projects/${projectId}/resources/${resource.id}`}
-            className="inline-flex items-center gap-1.5 hover:text-fg"
+            className="relative z-10 inline-flex items-center gap-1.5 hover:text-fg"
           >
             <NavResources className="size-4 text-fg-subtle" aria-hidden />
             {t("streams.fromResource", { name: resource.name })}

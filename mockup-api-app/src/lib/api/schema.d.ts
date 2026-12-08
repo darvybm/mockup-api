@@ -265,13 +265,61 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["getStream"];
+        put: operations["updateStream"];
+        post?: never;
+        delete: operations["deleteStream"];
+        options?: never;
+        head?: never;
+        patch: operations["setStreamStatus"];
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStreamClients"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["setStreamStatus"];
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}/clients/{clientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["disconnectStreamClient"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["previewStreamEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/projects/{projectId}/resources/{id}/records": {
@@ -610,6 +658,104 @@ export interface components {
         };
         StreamStatusRequest: {
             status: components["schemas"]["StreamStatus"];
+        };
+        /** A stream with the fields of its events. */
+        StreamDetailResponse: components["schemas"]["StreamSummaryResponse"] & {
+            /** Its own fields; kept while it reads a resource, so switching back restores them. */
+            fields: components["schemas"]["ResourceFieldDto"][];
+            rhythm: components["schemas"]["StreamRhythm"];
+            chaos: components["schemas"]["StreamChaos"];
+        };
+        /** A way the stream misbehaves on purpose, to test what receives it. */
+        StreamChaosKind: "DUPLICATES" | "OUT_OF_ORDER" | "MISSING_FIELDS" | "WRONG_TYPES" | "BROKEN_JSON" | "DISCONNECTS";
+        /** Every kind's settings are kept; only those in `active` apply. */
+        StreamChaos: {
+            active: components["schemas"]["StreamChaosKind"][];
+            /** Percentages of events, 0 to 100. Format: int32 */
+            duplicatePercent: number;
+            /** Format: int32 */
+            outOfOrderPercent: number;
+            /** How late an event out of order may arrive. Format: int32 */
+            maxDelaySeconds: number;
+            /** Format: int32 */
+            missingPercent: number;
+            /** Format: int32 */
+            wrongTypePercent: number;
+            /** Format: int32 */
+            brokenJsonPercent: number;
+            /** The connection drops this often, for this long. Format: int32 */
+            disconnectEveryMinutes: number;
+            /** Format: int32 */
+            disconnectSeconds: number;
+        };
+        /**
+         * How the rate moves: steady, at random between two rates, in bursts, or following the
+         * hours of the day with a peak.
+         */
+        StreamRhythmMode: "CONSTANT" | "RANDOM" | "BURSTS" | "DAILY";
+        /** Every mode's settings are kept, so switching modes and back loses nothing. */
+        StreamRhythm: {
+            mode: components["schemas"]["StreamRhythmMode"];
+            /** RANDOM: the slowest and fastest rates. Format: int32 */
+            minPerMinute: number;
+            /** Format: int32 */
+            maxPerMinute: number;
+            /** BURSTS: how often one starts, how long it lasts and its rate. Format: int32 */
+            burstEverySeconds: number;
+            /** Format: int32 */
+            burstSeconds: number;
+            /** Format: int32 */
+            burstPerMinute: number;
+            /** DAILY: the busiest hour, 0 to 23, and how many times the rate it reaches. Format: int32 */
+            peakHour: number;
+            peakFactor: number;
+        };
+        /** What a stream's events carry and how fast they go. */
+        StreamUpdateRequest: {
+            name: string;
+            icon: string | null;
+            /** Unique among the project's streams; a new path stops answering at the old one. */
+            path: string;
+            channel: components["schemas"]["StreamChannel"];
+            /**
+             * Format: int32
+             * @description Ignored while the source is a resource, which sends as one entity.
+             */
+            entityCount: number;
+            source: components["schemas"]["StreamSource"];
+            fields: components["schemas"]["ResourceFieldDto"][];
+            /** Required when the source is RESOURCE. */
+            resourcePath: string | null;
+            resourceMode: components["schemas"]["StreamResourceMode"] | null;
+            /** A numeric field the chart follows; null charts how many events arrive. */
+            chartField: string | null;
+            unit: string | null;
+            /** The base rate. Format: int32 */
+            eventsPerMinute: number;
+            rhythm: components["schemas"]["StreamRhythm"];
+            chaos: components["schemas"]["StreamChaos"];
+        };
+        /** A client connected to a stream now. */
+        StreamClientResponse: {
+            id: string;
+            /** Where it connects from, such as "189.203.14.7". */
+            address: string;
+            /** What it says it is, such as "python-requests/2.32". */
+            agent: string;
+            /** Format: date-time */
+            connectedAt: string;
+            /** Format: int64 */
+            eventsReceived: number;
+        };
+        StreamPreviewRequest: {
+            fields: components["schemas"]["ResourceFieldDto"][];
+            /** Format: int32 */
+            entityCount: number;
+        };
+        StreamPreviewResponse: {
+            event: {
+                [key: string]: unknown;
+            };
         };
         ResourceOperation: "LIST" | "GET" | "CREATE" | "REPLACE" | "UPDATE" | "DELETE";
         /** One record of a resource: its fields and their values. */
@@ -1122,6 +1268,142 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StreamSummaryResponse"];
                 };
+            };
+        };
+    };
+    getStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamDetailResponse"];
+                };
+            };
+        };
+    };
+    updateStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StreamUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamDetailResponse"];
+                };
+            };
+        };
+    };
+    deleteStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previewStreamEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StreamPreviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamPreviewResponse"];
+                };
+            };
+        };
+    };
+    listStreamClients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamClientResponse"][];
+                };
+            };
+        };
+    };
+    disconnectStreamClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

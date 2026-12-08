@@ -44,19 +44,50 @@ export function nextValue(values: readonly number[]): number {
 
 /**
  * A stream's chart values, moving while it runs: each tick drops the oldest value and adds a new
- * one. It stays still when paused or when the user prefers less motion.
+ * one. It stays still when paused or when the user prefers less motion. A new `from` key starts
+ * over from `recent`, such as when the chart follows another entity.
  */
-export function useLiveSeries(recent: number[], running: boolean, eventsPerMinute: number) {
-  const [values, setValues] = useState(recent);
+export function useLiveSeries(
+  recent: number[],
+  running: boolean,
+  eventsPerMinute: number,
+  from: string = "",
+) {
+  const [state, setState] = useState({ from, values: recent });
+  if (state.from !== from) setState({ from, values: recent });
   useEffect(() => {
     if (!running || prefersLessMotion()) {
       return undefined;
     }
     const timer = setInterval(
-      () => setValues((current) => [...current.slice(1), nextValue(current)]),
+      () =>
+        setState((current) => ({
+          ...current,
+          values: [...current.values.slice(1), nextValue(current.values)],
+        })),
       tickOf(eventsPerMinute),
     );
     return () => clearInterval(timer);
   }, [running, eventsPerMinute]);
-  return values;
+  return state.from === from ? state.values : recent;
 }
+
+/**
+ * The current time, a new value every so often while active; it holds its last value otherwise,
+ * so what is counted from it stops too.
+ */
+export function useNow(intervalMs: number, active = true) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return undefined;
+    const timer = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(timer);
+  }, [intervalMs, active]);
+  return now;
+}
+
+/** A few values around a rate, so a small chart of it starts with some movement. */
+export const ratesAround = (rate: number, length: number) =>
+  Array.from({ length }, (_, index) =>
+    Math.max(0, Math.round(rate * (0.75 + ((index * 7919) % 50) / 100) * 100) / 100),
+  );

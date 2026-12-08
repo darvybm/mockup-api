@@ -335,10 +335,31 @@ function indexFields(fields: ResourceField[], prefix: string[] = []) {
   return index;
 }
 
+/** The id field must be there, required, and a plain UUID or integer. */
+function checkId(
+  reader: Reader,
+  fields: ResourceField[],
+  parsed: Record<string, unknown>,
+  idField: string,
+) {
+  const id = fields.find((field) => field.name === idField);
+  if (!id) {
+    reader.issues.push({ code: "idMissing", path: [], detail: idField });
+  } else if (
+    !id.required ||
+    id.generator !== null ||
+    id.references ||
+    (id.type !== "UUID" && id.type !== "INTEGER")
+  ) {
+    const key = Object.keys(parsed).find((candidate) => candidate.replace(/\?$/, "") === idField);
+    reader.issues.push({ code: "idType", path: [key ?? idField], detail: idField });
+  }
+}
+
 /** Fields from an object template, or what is wrong with it. */
 export function fromTemplate(
   text: string,
-  { idField, previous = [] }: { idField: string; previous?: ResourceField[] },
+  { idField, previous = [] }: { idField: string | null; previous?: ResourceField[] },
 ): TemplateResult {
   let parsed: unknown;
   try {
@@ -354,17 +375,7 @@ export function fromTemplate(
   const fields = reader.object(parsed, [], 1);
   if (fields.length === 0) reader.issues.push({ code: "empty", path: [] });
 
-  const id = fields.find((field) => field.name === idField);
-  if (!id) reader.issues.push({ code: "idMissing", path: [], detail: idField });
-  else if (
-    !id.required ||
-    id.generator !== null ||
-    id.references ||
-    (id.type !== "UUID" && id.type !== "INTEGER")
-  ) {
-    const key = Object.keys(parsed).find((candidate) => candidate.replace(/\?$/, "") === idField);
-    reader.issues.push({ code: "idType", path: [key ?? idField], detail: idField });
-  }
+  if (idField !== null) checkId(reader, fields, parsed, idField);
   return reader.issues.length > 0 ? { ok: false, issues: reader.issues } : { ok: true, fields };
 }
 

@@ -95,7 +95,8 @@ function setAtPath(target: Record<string, unknown>, path: string, value: unknown
   node[last] = value;
 }
 
-function authHeader(auth: SnippetAuth | undefined): [string, string] | undefined {
+/** The header a request needs for an auth scheme, with a placeholder for the secret. */
+export function authHeader(auth: SnippetAuth | undefined): [string, string] | undefined {
   switch (auth?.type) {
     case "API_KEY":
       return [auth.apiKeyHeader || "X-API-Key", "<tu-api-key>"];

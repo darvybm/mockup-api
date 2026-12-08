@@ -22,7 +22,14 @@ export interface GeneratorParam {
     | "pattern"
     | "probability"
     | "width"
-    | "height";
+    | "height"
+    | "base"
+    | "swing"
+    | "step"
+    | "noise"
+    | "spikeEvery"
+    | "spike"
+    | "prefix";
   kind: "number" | "text";
   default: number | string;
 }
@@ -40,7 +47,8 @@ export type GeneratorCategory =
   | "date"
   | "identifier"
   | "media"
-  | "other";
+  | "other"
+  | "stream";
 
 /** A Faker.js function a field can call; the mock and the server run the same ones. */
 export interface Generator {
@@ -173,8 +181,30 @@ export const GENERATORS: readonly Generator[] = [
   make("vehicle.vehicle", "STRING", "other", "Nissan Versa"),
 ];
 
+/**
+ * Generators only a stream's fields use: values that move over time and the entity each event
+ * belongs to, such as one of twenty sensors.
+ */
+export const STREAM_GENERATORS: readonly Generator[] = [
+  make("stream.wave", "NUMBER", "stream", "62,4", [
+    { name: "base", kind: "number", default: 50 },
+    { name: "swing", kind: "number", default: 10 },
+    { name: "noise", kind: "number", default: 2 },
+    { name: "spikeEvery", kind: "number", default: 0 },
+    { name: "spike", kind: "number", default: 0 },
+  ]),
+  make("stream.walk", "NUMBER", "stream", "184,22", [
+    { name: "base", kind: "number", default: 100 },
+    { name: "step", kind: "number", default: 2 },
+    { name: "noise", kind: "number", default: 1 },
+  ]),
+  make("stream.entity", "STRING", "stream", "hum-07", [
+    { name: "prefix", kind: "text", default: "item-" },
+  ]),
+];
+
 export const GENERATOR_BY_KEY: ReadonlyMap<string, Generator> = new Map(
-  GENERATORS.map((generator) => [generator.key, generator]),
+  [...GENERATORS, ...STREAM_GENERATORS].map((generator) => [generator.key, generator]),
 );
 
 /** Pseudo generators: one value picked from a list, and a constant. */

@@ -1,6 +1,9 @@
 import { fakerES_MX as faker } from "@faker-js/faker";
 
 import { newField } from "@/features/resources/resource-fields";
+import { NO_CHAOS } from "@/features/streams/stream-chaos";
+import { defaultRhythm } from "@/features/streams/stream-rhythm";
+import { STREAM_TEMPLATES, streamField } from "@/features/streams/stream-templates";
 
 import { pokedexResponses } from "./pokedex";
 import { generateRecords } from "./resource-data";
@@ -507,8 +510,10 @@ export function createSeed(): MockState {
   const streams: StoredStream[] = [];
   const addStream = (
     projectName: string,
-    stream: Omit<StoredStream, "id" | "projectId" | "recent" | "updatedAt">,
+    stream: Omit<StoredStream, "id" | "projectId" | "recent" | "updatedAt" | "rhythm" | "chaos">,
     signal: Signal,
+    rhythm: Partial<StoredStream["rhythm"]> = {},
+    chaos: Partial<StoredStream["chaos"]> = {},
   ) => {
     const project = projects.find((candidate) => candidate.name === projectName);
     if (!project) return;
@@ -518,6 +523,8 @@ export function createSeed(): MockState {
       id: faker.string.uuid(),
       projectId: project.id,
       recent: seriesOf(signal, STREAM_POINTS),
+      rhythm: { ...defaultRhythm(stream.eventsPerMinute), ...rhythm },
+      chaos: { ...NO_CHAOS, ...chaos },
       updatedAt: daysAgo(faker.number.int({ min: 0, max: 12 })),
     });
   };
@@ -532,6 +539,7 @@ export function createSeed(): MockState {
     {
       ...fields,
       name: "Sensores de humedad",
+      fields: STREAM_TEMPLATES.SENSORS.fields,
       unit: "%",
       eventsToday: 412830,
       sample: {
@@ -557,6 +565,7 @@ export function createSeed(): MockState {
     {
       ...fields,
       name: "Bolsa de valores",
+      fields: STREAM_TEMPLATES.STOCKS.fields,
       unit: "USD",
       eventsToday: 98214,
       sample: { ticker: "ACME", price: 184.22, change: 0.42, volume: 1200, exchange: "NYSE" },
@@ -570,11 +579,13 @@ export function createSeed(): MockState {
       chartField: "price",
     },
     { base: 184, swing: 3, noise: 1.6, walk: true },
+    { mode: "DAILY", peakHour: 10, peakFactor: 4 },
   );
   addStream(
     "Pokédex",
     {
       name: "Capturas en vivo",
+      fields: [],
       unit: null,
       eventsToday: 3906,
       sample: { op: "created", id: 2001, trainerId: 412, pokemonId: 25 },
@@ -591,12 +602,14 @@ export function createSeed(): MockState {
       chartField: null,
     },
     { base: 6, swing: 2, noise: 2, integer: true },
+    { mode: "RANDOM", minPerMinute: 2, maxPerMinute: 12 },
   );
   addStream(
     "Pokédex",
     {
       ...fields,
       name: "Transacciones bancarias",
+      fields: STREAM_TEMPLATES.TRANSACTIONS.fields,
       unit: "MXN",
       eventsToday: 254100,
       sample: {
@@ -617,12 +630,15 @@ export function createSeed(): MockState {
       chartField: "amount",
     },
     { base: 850, swing: 300, noise: 220, spikeEvery: 11, spike: 2400 },
+    { mode: "BURSTS", burstEverySeconds: 90, burstSeconds: 15, burstPerMinute: 6000 },
+    { active: ["DUPLICATES", "OUT_OF_ORDER"], duplicatePercent: 2, outOfOrderPercent: 5 },
   );
   addStream(
     "Logística Express",
     {
       ...fields,
       name: "GPS de la flota",
+      fields: STREAM_TEMPLATES.GPS.fields,
       unit: "km/h",
       eventsToday: 516002,
       sample: { vehicleId: "camion-14", lat: 19.43, lng: -99.13, speed: 48, heading: 270 },
@@ -642,6 +658,13 @@ export function createSeed(): MockState {
     {
       ...fields,
       name: "Pagos en tiempo real",
+      fields: [
+        streamField.entity("paymentId", "pay-"),
+        streamField.oneOf("method", ["tarjeta", "transferencia", "efectivo"]),
+        streamField.wave("amount", [120, 40, 35]),
+        streamField.fixed("currency", "USD"),
+        streamField.oneOf("country", ["CO", "MX", "PE", "CL"]),
+      ],
       unit: "USD",
       eventsToday: 61480,
       sample: {
@@ -661,6 +684,7 @@ export function createSeed(): MockState {
       chartField: "amount",
     },
     { base: 120, swing: 40, noise: 35 },
+    { mode: "DAILY", peakHour: 19, peakFactor: 3 },
   );
 
   return { users, projects, endpoints, resources, streams, sessionUserId: null };

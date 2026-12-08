@@ -62,7 +62,7 @@ const knownGenerator = (field: ResourceField) =>
   GENERATOR_BY_KEY.has(field.generator);
 
 /** Ids of the project's resource at a base path, for fields that point to it. */
-const idsIn =
+export const idsIn =
   (projectId: string): IdsOf =>
   (path) => {
     const target = db.state.resources.find(

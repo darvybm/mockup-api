@@ -2,7 +2,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
-import { IconClose, IconPlus, NavResources, TabFields } from "@/components/icons";
+import { IconClose, IconPlus } from "@/components/icons";
 import type { IconKey } from "@/components/icons/catalog";
 import { Alert } from "@/components/ui/Alert";
 import { Field } from "@/components/ui/Field";
@@ -19,9 +19,9 @@ import { useRecords, useResources } from "@/features/resources/api";
 import { BASE_PATH, suggestPath } from "@/features/resources/resource-fields";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import type { Schemas } from "@/lib/api/client";
-import { cn } from "@/lib/cn";
 
 import { useCreateStream } from "./api";
+import { SourceCards } from "./SourceCards";
 import { NUMBER } from "./stream-format";
 import { useLiveSeries, useWidth } from "./stream-live";
 import {
@@ -38,8 +38,6 @@ type Channel = Schemas["StreamChannel"];
 type Mode = Schemas["StreamResourceMode"];
 type RateUnit = "second" | "minute";
 
-const SOURCES = ["FIELDS", "RESOURCE"] as const satisfies readonly Source[];
-const SOURCE_ICON = { FIELDS: TabFields, RESOURCE: NavResources } as const;
 const MODES = ["NEW", "CHANGES", "SAMPLE"] as const satisfies readonly Mode[];
 const COMMON_STREAM_ICONS: readonly IconKey[] = [
   "chart",
@@ -310,51 +308,7 @@ export function NewStreamDialog({
                 name="stream-icon"
               />
 
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-2 text-sm font-medium">{t("streams.create.origin")}</legend>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {SOURCES.map((option) => {
-                    const Icon = SOURCE_ICON[option];
-                    const selected = option === source;
-                    return (
-                      <label
-                        key={option}
-                        className={cn(
-                          "flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors",
-                          "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
-                          selected
-                            ? "border-brand bg-brand-soft/40"
-                            : "border-line hover:border-line-strong",
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name="stream-source"
-                          value={option}
-                          checked={selected}
-                          onChange={() => setSource(option)}
-                          className="sr-only"
-                        />
-                        <Icon
-                          className={cn(
-                            "mt-0.5 size-[18px] shrink-0",
-                            selected ? "text-brand-text" : "text-fg-subtle",
-                          )}
-                          aria-hidden
-                        />
-                        <span className="flex flex-col gap-0.5">
-                          <span className="text-sm font-medium text-fg">
-                            {t(`streams.create.origins.${option}.label`)}
-                          </span>
-                          <span className="text-xs text-fg-muted">
-                            {t(`streams.create.origins.${option}.description`)}
-                          </span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
+              <SourceCards value={source} onChange={setSource} name="stream-source" />
 
               {fromResource ? (
                 <div className="flex flex-col gap-5">

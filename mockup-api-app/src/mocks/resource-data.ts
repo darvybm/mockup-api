@@ -106,6 +106,23 @@ const CALLS: Record<string, (options: Options) => unknown> = {
   "animal.type": () => faker.animal.type(),
   "food.dish": () => faker.food.dish(),
   "vehicle.vehicle": () => faker.vehicle.vehicle(),
+  // A stream's moving values, at a random moment of their wave or walk.
+  "stream.wave": (options) => {
+    const base = num(options.base, 50);
+    const swing = num(options.swing, 10) * Math.sin(faker.number.float({ max: 2 * Math.PI }));
+    const noise = num(options.noise, 2) * faker.number.float({ min: -1, max: 1 });
+    const every = num(options.spikeEvery, 0);
+    const spike =
+      every > 0 && faker.number.int({ max: every - 1 }) === 0 ? num(options.spike, 0) : 0;
+    return Math.round((base + swing + noise + spike) * 100) / 100;
+  },
+  "stream.walk": (options) => {
+    const step = num(options.step, 2) * faker.number.float({ min: -3, max: 3 });
+    const noise = num(options.noise, 1) * faker.number.float({ min: -1, max: 1 });
+    return Math.round((num(options.base, 100) + step + noise) * 100) / 100;
+  },
+  "stream.entity": (options) =>
+    `${String(options.prefix ?? "item-")}${String(faker.number.int({ min: 1, max: 20 })).padStart(2, "0")}`,
 };
 
 /** Generators the mock knows; the catalog and this table must list the same ones. */

@@ -21,7 +21,7 @@ export type StoredResource = Schemas["ResourceDetailResponse"] & {
   records: Record<string, unknown>[];
 };
 
-export type StoredStream = Schemas["StreamSummaryResponse"] & { projectId: string };
+export type StoredStream = Schemas["StreamDetailResponse"] & { projectId: string };
 
 export interface MockState {
   users: StoredUser[];

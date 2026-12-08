@@ -26,7 +26,7 @@ import { cn } from "@/lib/cn";
 import type { ResourceSummary } from "./api";
 import { applySource, emptySource, hasRules, INPUT_CLASS, showsRules } from "./field-rules";
 import { GeneratorPicker } from "./GeneratorPicker";
-import { GENERATORS, ONE_OF } from "./generators";
+import { GENERATORS, ONE_OF, type Generator } from "./generators";
 import { RulesPanel } from "./RulesPanel";
 import {
   FIELD_TYPES,
@@ -38,6 +38,8 @@ import {
 } from "./resource-fields";
 import { fromTemplate, toTemplate, type TemplateIssue } from "./template";
 import { TemplateEditor, type TemplateCompletion } from "./TemplateEditor";
+
+const NO_GENERATORS: readonly Generator[] = [];
 
 /** Types the id field may have. */
 const ID_TYPES: readonly FieldType[] = ["UUID", "INTEGER"];
@@ -74,6 +76,7 @@ const nested = (field: ResourceField) =>
 
 interface ListContext {
   siblings: ResourceSummary[];
+  extraGenerators: readonly Generator[];
   showErrors: boolean;
   /** Path of the name input to focus once it renders, such as "3" or "3.0". */
   focus: string | null;
@@ -271,6 +274,7 @@ function FieldRow({
             siblings={context.siblings}
             disabled={isId}
             label={t("resources.field.values")}
+            extra={context.extraGenerators}
             onPick={(patch, needsRules) => {
               onChange(applySource(field, patch));
               if (needsRules) setOpen(true);
@@ -489,15 +493,19 @@ export function FieldsEditor({
   siblings,
   showErrors,
   onBlockingChange,
+  extraGenerators = NO_GENERATORS,
 }: {
   fields: ResourceField[];
   onChange: (fields: ResourceField[]) => void;
-  idField: string;
+  /** The field that identifies a record; null when there is none, as in a stream's events. */
+  idField: string | null;
   /** The project's other resources, for relations. */
   siblings: ResourceSummary[];
   showErrors: boolean;
   /** Told whether the template has errors, so saving waits for them to be fixed. */
   onBlockingChange?: (blocking: boolean) => void;
+  /** Generators offered besides the catalog, such as a stream's signals. */
+  extraGenerators?: readonly Generator[];
 }) {
   const { t } = useTranslation();
   const [view, setView] = useState<View>("visual");
@@ -535,12 +543,12 @@ export function FieldsEditor({
         call: `ref(${sibling.basePath})`,
         detail: t("resources.source.relation", { name: sibling.name }),
       })),
-      ...GENERATORS.map((generator) => ({
+      ...[...extraGenerators, ...GENERATORS].map((generator) => ({
         call: generator.key,
         detail: `${t(`resources.generators.${generator.key}`)}  ${generator.example}`,
       })),
     ],
-    [siblings, t],
+    [extraGenerators, siblings, t],
   );
 
   const switchTo = (next: View) => {
@@ -549,7 +557,7 @@ export function FieldsEditor({
     setView(next);
   };
 
-  const context: ListContext = { siblings, showErrors, focus, setFocus };
+  const context: ListContext = { siblings, extraGenerators, showErrors, focus, setFocus };
 
   return (
     <div className="flex flex-col gap-4">

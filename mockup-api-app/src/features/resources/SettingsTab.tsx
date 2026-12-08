@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -12,8 +12,7 @@ import { Switch } from "@/components/ui/Switch";
 import { toast } from "@/components/ui/toast";
 import { IconPicker } from "@/features/projects/AppearancePickers";
 import type { Project } from "@/features/projects/api";
-import { SettingRow } from "@/features/settings/SettingsSection";
-import { cn } from "@/lib/cn";
+import { SettingRow, SettingsGroup } from "@/features/settings/SettingsSection";
 import { NumberInput } from "@/components/ui/NumberInput";
 
 import { useReplaceRecords, type ResourceDetail } from "./api";
@@ -29,60 +28,6 @@ import { RESOURCE_ICONS, resourceIconKeyFor } from "./resource-visuals";
 
 /** Select value while no field identifies records: a select cannot hold an empty one. */
 const NO_ID = "__none__";
-
-/**
- * A group of settings: its title and what it is for on the left, its card on the right, with the
- * rows of the project settings.
- */
-function Section({
-  id,
-  icon: Icon,
-  title,
-  description,
-  tone = "default",
-  children,
-}: {
-  id: string;
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
-  title: string;
-  description: string;
-  tone?: "default" | "danger";
-  children: ReactNode;
-}) {
-  const danger = tone === "danger";
-  return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="grid gap-4 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-10"
-    >
-      <div className="flex flex-col gap-1.5 md:pt-5">
-        <h2
-          id={`${id}-title`}
-          className={cn(
-            "flex items-center gap-2.5 text-[15px] font-semibold",
-            danger && "text-danger",
-          )}
-        >
-          <Icon
-            aria-hidden
-            className={cn("size-5 shrink-0", danger ? "text-danger" : "text-fg-muted")}
-          />
-          {title}
-        </h2>
-        <p className="text-sm leading-relaxed text-fg-muted">{description}</p>
-      </div>
-      <div
-        className={cn(
-          "min-w-0 rounded-2xl border bg-surface px-6 py-5 shadow-card",
-          danger ? "border-danger/35" : "border-line",
-        )}
-      >
-        {children}
-      </div>
-    </section>
-  );
-}
 
 const Row = SettingRow;
 
@@ -123,7 +68,7 @@ export function SettingsTab({
 
   return (
     <div className="flex flex-col gap-8">
-      <Section
+      <SettingsGroup
         id="identity"
         icon={IconOf}
         title={t("resources.settings.identity")}
@@ -178,9 +123,9 @@ export function SettingsTab({
             )}
           </Row>
         </div>
-      </Section>
+      </SettingsGroup>
 
-      <Section
+      <SettingsGroup
         id="ids"
         icon={IconKey}
         title={t("resources.settings.ids")}
@@ -212,9 +157,9 @@ export function SettingsTab({
             </p>
           </Row>
         </div>
-      </Section>
+      </SettingsGroup>
 
-      <Section
+      <SettingsGroup
         id="lists"
         icon={TabBehavior}
         title={t("resources.settings.lists")}
@@ -320,9 +265,9 @@ export function SettingsTab({
             </div>
           </Row>
         </div>
-      </Section>
+      </SettingsGroup>
 
-      <Section
+      <SettingsGroup
         id="danger"
         icon={IconWarning}
         title={t("resources.settings.danger")}
@@ -368,7 +313,7 @@ export function SettingsTab({
             </div>
           ))}
         </div>
-      </Section>
+      </SettingsGroup>
 
       <Dialog open={emptying} onOpenChange={setEmptying}>
         <DialogContent

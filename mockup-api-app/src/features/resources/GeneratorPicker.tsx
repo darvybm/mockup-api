@@ -9,12 +9,14 @@ import { cn } from "@/lib/cn";
 import type { ResourceSummary } from "./api";
 import {
   FIXED,
+  GENERATOR_BY_KEY,
   GENERATORS,
   ONE_OF,
   ONE_OF_TYPES,
   REFERENCE_TYPES,
   type Generator,
   type GeneratorCategory,
+  type GeneratorKey,
 } from "./generators";
 import { emptySource } from "./field-rules";
 import type { FieldType, ResourceField } from "./resource-fields";
@@ -25,6 +27,8 @@ const normalize = (text: string) =>
     .normalize("NFD")
     .replaceAll(/\p{Diacritic}/gu, "")
     .toLowerCase();
+
+const NO_GENERATORS: readonly Generator[] = [];
 
 /** A first value for a fixed field of a type. */
 const FIXED_DEFAULTS: Partial<Record<FieldType, unknown>> = {
@@ -70,9 +74,14 @@ export function SourceLabel({
       ? [t("resources.source.oneOfShort"), formatArgs(field.args).slice(1, -1)]
       : field.generator === FIXED
         ? [t("resources.source.fixedShort"), JSON.stringify(field.value ?? null)]
-        : field.generator
-          ? ["faker", `${field.generator}${formatArgs(field.args)}`]
-          : [null, structureLabel(field) ?? t("resources.source.automatic")];
+        : field.generator && GENERATOR_BY_KEY.get(field.generator)?.category === "stream"
+          ? [
+              t(`resources.generators.${field.generator as GeneratorKey}`),
+              formatArgs(field.args).slice(1, -1),
+            ]
+          : field.generator
+            ? ["faker", `${field.generator}${formatArgs(field.args)}`]
+            : [null, structureLabel(field) ?? t("resources.source.automatic")];
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       {prefix && <span className="shrink-0 text-xs text-fg-subtle">{prefix}</span>}
@@ -106,12 +115,15 @@ export function GeneratorPicker({
   onPick,
   disabled,
   label,
+  extra = NO_GENERATORS,
 }: {
   field: ResourceField;
   siblings: ResourceSummary[];
   onPick: (patch: SourcePatch, needsRules: boolean) => void;
   disabled?: boolean;
   label: string;
+  /** Generators offered besides the catalog, listed first, such as a stream's signals. */
+  extra?: readonly Generator[];
 }) {
   const { t } = useTranslation();
   const structureLabel = useStructureLabel();
@@ -174,7 +186,7 @@ export function GeneratorPicker({
         }))
     : [];
 
-  const catalog = GENERATORS.filter((generator) =>
+  const catalog = [...extra, ...GENERATORS].filter((generator) =>
     term
       ? matches(generator.key, labelOf(generator), t(`resources.categories.${generator.category}`))
       : generator.type === type,

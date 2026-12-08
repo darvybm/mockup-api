@@ -1052,7 +1052,10 @@
       "color.rgb": "Color hex",
       "animal.type": "Animal",
       "food.dish": "Platillo",
-      "vehicle.vehicle": "Vehículo"
+      "vehicle.vehicle": "Vehículo",
+      "stream.wave": "Señal en onda",
+      "stream.walk": "Señal en caminata",
+      "stream.entity": "Entidad"
     },
     "field": {
       "name": "Nombre",
@@ -1123,7 +1126,8 @@
       "date": "Fechas",
       "identifier": "Identificadores y códigos",
       "media": "Imágenes y color",
-      "other": "Otros"
+      "other": "Otros",
+      "stream": "Tiempo real"
     },
     "params": {
       "min": "Mínimo",
@@ -1140,7 +1144,14 @@
       "pattern": "Patrón",
       "probability": "Probabilidad de sí",
       "width": "Ancho",
-      "height": "Alto"
+      "height": "Alto",
+      "base": "Base",
+      "swing": "Oscilación",
+      "step": "Paso máximo",
+      "noise": "Ruido",
+      "spikeEvery": "Pico cada (eventos)",
+      "spike": "Tamaño del pico",
+      "prefix": "Prefijo"
     },
     "source": {
       "automatic": "Automático",
@@ -1398,16 +1409,14 @@
       "minutes": "Hace {{count}} min"
     },
     "statusError": "No se pudo cambiar el estado del stream.",
-    "live": {
-      "title": "En vivo ahora",
-      "rate": "eventos por segundo",
-      "clients": "clientes conectados",
-      "today": "eventos hoy",
-      "wave": "Eventos por segundo de todos los streams"
-    },
     "feed": {
       "title": "Eventos",
-      "empty": "Sin eventos: no hay streams activos."
+      "empty": "Sin eventos: no hay streams activos.",
+      "paused": "Sin eventos: el stream está pausado.",
+      "freeze": "Congelar",
+      "follow": "Seguir",
+      "frozen": "Congelado",
+      "waiting": "Esperando eventos…"
     },
     "create": {
       "title": "Nuevo stream",
@@ -1455,6 +1464,215 @@
       "pathTaken": "Ya hay un stream en esta ruta.",
       "between": "Entre 1 y {{max}}.",
       "noResources": "Este proyecto aún no tiene recursos."
+    },
+    "detail": {
+      "tabs": {
+        "live": "En vivo",
+        "schema": "Esquema",
+        "rhythm": "Ritmo",
+        "chaos": "Caos",
+        "connection": "Conexión",
+        "settings": "Configuración"
+      },
+      "copyUrl": "Copiar URL",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "today": "{{value}} eventos hoy",
+      "notFoundTitle": "No encontramos este stream",
+      "notFoundDescription": "Puede que se haya eliminado o que la dirección no sea correcta.",
+      "backToList": "Volver a streams",
+      "saved": "Stream guardado"
+    },
+    "schema": {
+      "chart": "La gráfica sigue",
+      "count": "Cantidad de eventos",
+      "unit": "Unidad",
+      "example": "Evento de ejemplo",
+      "another": "Generar otro",
+      "fixFields": "Corrige los campos para ver un ejemplo.",
+      "noRecords": "El recurso no tiene registros todavía.",
+      "resourceFields": "Campos de {{name}}",
+      "editResource": "Editar en Recursos",
+      "noFields": "Agrega al menos un campo.",
+      "needsResource": "Elige un recurso.",
+      "fixBeforeSave": "Corrige el esquema antes de guardar."
+    },
+    "rhythm": {
+      "mode": "Cómo varía",
+      "modes": {
+        "CONSTANT": {
+          "label": "Constante",
+          "description": "Siempre el mismo ritmo."
+        },
+        "RANDOM": {
+          "label": "Aleatorio",
+          "description": "Cambia al azar entre un mínimo y un máximo."
+        },
+        "BURSTS": {
+          "label": "Ráfagas",
+          "description": "Un ritmo base con picos cada cierto tiempo."
+        },
+        "DAILY": {
+          "label": "Por horas",
+          "description": "Sube hacia una hora pico y baja después."
+        }
+      },
+      "rate": "Ritmo",
+      "min": "Ritmo mínimo",
+      "max": "Ritmo máximo",
+      "between": "Ritmo entre ráfagas",
+      "every": "Una ráfaga cada",
+      "lasts": "Cada ráfaga dura",
+      "burstRate": "Ritmo durante la ráfaga",
+      "quiet": "Ritmo fuera de la hora pico",
+      "peakHour": "Hora pico",
+      "peakFactor": "En la hora pico, el ritmo por",
+      "perEntity": "Cada entidad envía uno cada {{seconds}} s.",
+      "next": "Próximos 10 minutos",
+      "day": "Un día",
+      "in": "En {{time}}",
+      "average": "Promedio",
+      "peak": "Máximo",
+      "perHour": "Eventos por hora",
+      "fixBeforeSave": "Corrige el ritmo antes de guardar.",
+      "errors": {
+        "rate": "Entre 1 ev/min y 1000 ev/s.",
+        "range": "El mínimo no puede superar el máximo.",
+        "burstEverySeconds": "Entre 2 y 3600 segundos.",
+        "burstSeconds": "Debe durar menos que el tiempo entre ráfagas.",
+        "peakFactor": "Entre 1 y 20.",
+        "minPerMinute": "Entre 1 ev/min y 1000 ev/s.",
+        "maxPerMinute": "Entre 1 ev/min y 1000 ev/s.",
+        "burstPerMinute": "Entre 1 ev/min y 1000 ev/s."
+      }
+    },
+    "chaos": {
+      "data": "Datos",
+      "connection": "Conexión",
+      "about": "Qué hace {{name}}",
+      "share": "De los eventos",
+      "maxDelay": "Retraso hasta",
+      "every": "Cada",
+      "lasts": "Dura",
+      "example": "Así podría llegar",
+      "dropped": "conexión cortada {{seconds}} s",
+      "altered": "De los eventos llegan alterados",
+      "fixBeforeSave": "Corrige el caos antes de guardar.",
+      "kinds": {
+        "DUPLICATES": {
+          "label": "Duplicados",
+          "help": "El mismo evento llega dos veces seguidas. Sirve para probar que tu sistema no lo cuenta dos veces.",
+          "badge": "Duplicado"
+        },
+        "OUT_OF_ORDER": {
+          "label": "Desordenados",
+          "help": "Algunos eventos llegan después de otros más nuevos, con un retraso de hasta los segundos que indiques.",
+          "badge": "Desordenado"
+        },
+        "MISSING_FIELDS": {
+          "label": "Campos faltantes",
+          "help": "Al evento le falta un campo que normalmente trae.",
+          "badge": "Falta {{field}}"
+        },
+        "WRONG_TYPES": {
+          "label": "Tipos incorrectos",
+          "help": "Un campo llega con otro tipo, como un número escrito como texto.",
+          "badge": "{{field}} como texto"
+        },
+        "BROKEN_JSON": {
+          "label": "JSON roto",
+          "help": "El evento llega cortado y no se puede leer como JSON.",
+          "badge": "JSON roto"
+        },
+        "DISCONNECTS": {
+          "label": "Cortes de conexión",
+          "help": "La conexión se cae cada cierto tiempo y vuelve después de unos segundos. Los clientes tienen que reconectarse.",
+          "badge": "Corte"
+        }
+      },
+      "errors": {
+        "duplicatePercent": "Entre 1 y 100.",
+        "outOfOrderPercent": "Entre 1 y 100.",
+        "missingPercent": "Entre 1 y 100.",
+        "wrongTypePercent": "Entre 1 y 100.",
+        "brokenJsonPercent": "Entre 1 y 100.",
+        "maxDelaySeconds": "Entre 1 y 300 s.",
+        "disconnectEveryMinutes": "Entre 1 y 1440 min.",
+        "disconnectSeconds": "Entre 1 y 600 s."
+      }
+    },
+    "connection": {
+      "connectedNow": "Conectados ahora",
+      "nobody": "Nadie conectado",
+      "disconnect": "Desconectar {{address}}",
+      "disconnected": "Cliente desconectado",
+      "protocol": "Protocolo",
+      "protocols": {
+        "SSE": "HTTP con text/event-stream",
+        "WEBSOCKET": "WebSocket, un JSON por mensaje"
+      },
+      "auth": "Autenticación",
+      "noAuth": "Sin autenticación",
+      "apiKey": "API key en {{header}}",
+      "code": "Cómo conectarse",
+      "formats": {
+        "javascript": "JavaScript",
+        "python": "Python"
+      },
+      "controls": {
+        "SSE": "Parámetros que acepta",
+        "WEBSOCKET": "Mensajes que acepta"
+      },
+      "control": {
+        "entities": "Recibe solo los eventos de esas entidades.",
+        "lastEventId": "Al reconectar, retoma desde el último evento recibido.",
+        "subscribe": "Recibe solo los eventos de esas entidades.",
+        "pause": "Deja de recibir eventos sin cerrar la conexión.",
+        "resume": "Vuelve a recibir eventos."
+      },
+      "received_one": "{{events}} evento",
+      "received_other": "{{events}} eventos",
+      "connectedFor": "Tiempo conectado"
+    },
+    "settings": {
+      "identity": "Identidad",
+      "identityDescription": "Cómo se llama el stream en el panel y en qué ruta responde.",
+      "name": "Nombre",
+      "icon": "Icono",
+      "path": "Ruta",
+      "pathHelp": "Se suma a la dirección de streams del proyecto. Debe ser única entre sus streams.",
+      "pathChanged": "Los clientes conectados a {{path}} dejarán de recibir eventos.",
+      "delivery": "Envío",
+      "deliveryDescription": "Por qué canal llegan los eventos y cuántas fuentes simula a la vez.",
+      "channel": "Canal",
+      "channelHelp": "SSE envía en una sola dirección sobre HTTP. WebSocket abre un canal en ambos sentidos, así el cliente puede pausar o suscribirse a entidades.",
+      "channelChanged": "Los clientes conectados se desconectan y tendrán que usar la nueva dirección.",
+      "entities": "Entidades",
+      "entitiesHelp": "Cuántas fuentes simula a la vez, como 20 sensores. Cada evento sale de una de ellas.",
+      "entitiesFromResource": "Un stream que lee un recurso envía como una sola entidad.",
+      "danger": "Zona de peligro",
+      "dangerDescription": "Acciones que no se pueden deshacer.",
+      "delete": "Eliminar stream",
+      "deleteDescription_zero": "Deja de responder en su ruta.",
+      "deleteDescription_one": "Desconecta a su cliente y deja de responder en su ruta.",
+      "deleteDescription_other": "Desconecta a sus {{count}} clientes y deja de responder en su ruta.",
+      "deleteTitle": "¿Eliminar {{name}}?",
+      "deleted": "Stream eliminado",
+      "fixBeforeSave": "Revisa la configuración del stream antes de guardar."
+    },
+    "liveTab": {
+      "current": "{{field}} ahora",
+      "perInterval": "Eventos por intervalo",
+      "average": "Promedio {{value}}",
+      "rate": "Eventos ahora",
+      "today": "Eventos hoy",
+      "perHour": "{{value}} por hora al ritmo base",
+      "clients": "Clientes conectados",
+      "seeClients": "Ver conexiones",
+      "entity": "Entidad",
+      "allEntities": "Todas",
+      "max": "máx {{value}}",
+      "min": "mín {{value}}"
     }
   },
   "inspector": {

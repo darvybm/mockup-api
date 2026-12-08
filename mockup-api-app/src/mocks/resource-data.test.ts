@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { GENERATORS } from "@/features/resources/generators";
+import { GENERATORS, STREAM_GENERATORS } from "@/features/resources/generators";
 import { newField } from "@/features/resources/resource-fields";
 
 import { generateRecords, KNOWN_GENERATORS } from "./resource-data";
 
 describe("resource data", () => {
   it("runs every generator of the catalog", () => {
-    expect(KNOWN_GENERATORS.toSorted()).toEqual(GENERATORS.map((g) => g.key).toSorted());
-    const fields = GENERATORS.map((generator) =>
+    const catalog = [...GENERATORS, ...STREAM_GENERATORS];
+    expect(KNOWN_GENERATORS.toSorted()).toEqual(catalog.map((g) => g.key).toSorted());
+    const fields = catalog.map((generator) =>
       newField({
         name: generator.key.replaceAll(".", "_"),
         type: generator.type,
