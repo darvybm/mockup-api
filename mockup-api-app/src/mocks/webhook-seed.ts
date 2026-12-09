@@ -1,6 +1,6 @@
 import { fakerES_MX as faker } from "@faker-js/faker";
 
-import { bodyOf, bodyText } from "@/features/webhooks/webhook-payload";
+import { previewOf } from "@/features/webhooks/webhook-content";
 import type { Schemas } from "@/lib/api/client";
 
 import type {
@@ -60,7 +60,14 @@ export function defaultContent(trigger: Trigger, resourcePath?: string): Content
         : trigger.kind === "SCHEDULE"
           ? "schedule.tick"
           : "manual.sent";
-  return { eventType, envelope: "MOCKUPAPI", body: null, headers: {}, variants: [] };
+  return {
+    eventType,
+    envelope: "MOCKUPAPI",
+    body: null,
+    headers: {},
+    variants: [],
+    manualData: {},
+  };
 }
 
 interface Sample {
@@ -129,6 +136,14 @@ const SAMPLES: Sample[] = [
     content: {
       eventType: "payment_intent.succeeded",
       envelope: "STRIPE",
+      manualData: {
+        id: "pi_3QxK2mLp8vN4",
+        object: "payment_intent",
+        amount: 2500,
+        currency: "usd",
+        status: "succeeded",
+        customer: "cus_Q8x2LmN4",
+      },
       variants: [
         {
           id: "7d1d9a52-6c0e-4b8e-9f4c-2a7c1b9e0a11",
@@ -196,11 +211,12 @@ const SAMPLES: Sample[] = [
 const SUCCESS_CODES = [200, 200, 200, 201, 202, 204];
 
 /** The data an event of this trigger carries, from what the project has. */
-function dataOf(
+export function dataOf(
   trigger: Trigger,
   projectId: string,
   streams: StoredStream[],
   resources: StoredResource[],
+  manualData: Record<string, unknown> = {},
 ): Record<string, unknown> {
   switch (trigger.kind) {
     case "RESOURCE": {
@@ -224,7 +240,7 @@ function dataOf(
       break;
     }
   }
-  return { amount: 1999, currency: "mxn", orderId: "5820417" };
+  return manualData;
 }
 
 /** The headers every delivery carries, and the signature when it is on. */
@@ -269,13 +285,11 @@ function attemptsOf(
     const eventId = `evt_${faker.string.hexadecimal({ length: 16, casing: "lower", prefix: "" })}`;
     const eventAt = new Date(at);
     const eventData = data();
-    const body = bodyText(
-      bodyOf(
-        webhook.content.envelope,
-        { id: eventId, type: webhook.content.eventType, at: eventAt, data: eventData },
-        webhook.content.body,
-      ),
-    );
+    const { type, body } = previewOf(webhook.content, {
+      id: eventId,
+      at: eventAt,
+      data: eventData,
+    });
     const fails = faker.number.float() < sample.failing;
     // A failing event takes some attempts, and maybe gets through in the end.
     const tries = fails ? faker.number.int({ min: 2, max: retries.maxAttempts }) : 1;
@@ -293,7 +307,7 @@ function attemptsOf(
         id,
         webhookId: webhook.id,
         eventId,
-        eventType: webhook.content.eventType,
+        eventType: type,
         at: attemptDate.toISOString(),
         attempt,
         maxAttempts: retries.enabled ? retries.maxAttempts : 1,
@@ -308,7 +322,7 @@ function attemptsOf(
         request: {
           method: webhook.delivery.method,
           url: webhook.url,
-          headers: deliveryHeaders(webhook, webhook.content.eventType, id, attemptDate),
+          headers: deliveryHeaders(webhook, type, id, attemptDate),
           body,
         },
         response:
@@ -391,7 +405,7 @@ export function webhookSeed(
     const attempts = attemptsOf(
       webhook,
       sample,
-      () => dataOf(trigger, project.id, streams, resources),
+      () => dataOf(trigger, project.id, streams, resources, webhook.content.manualData),
       now,
     );
     const latest = attempts.toSorted((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];

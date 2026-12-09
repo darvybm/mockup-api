@@ -1969,6 +1969,10 @@ export interface components {
                 [name: string]: string;
             };
             variants: components["schemas"]["WebhookVariant"][];
+            /** The event's data when it is sent by hand, for a webhook with a manual trigger. */
+            manualData: {
+                [key: string]: unknown;
+            };
         };
         WebhookRetries: {
             enabled: boolean;

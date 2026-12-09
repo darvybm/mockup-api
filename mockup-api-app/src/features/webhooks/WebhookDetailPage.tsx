@@ -40,6 +40,8 @@ import {
   type WebhookDetail,
   type WebhookSchema,
 } from "./api";
+import { ContentTab } from "./ContentTab";
+import { contentProblems } from "./webhook-content";
 import { deliveriesOf, triggerLabel } from "./webhook-format";
 
 const TABS = ["deliveries", "content", "delivery", "chaos", "settings"] as const;
@@ -52,9 +54,8 @@ const TAB_ICONS = {
   settings: TabSettings,
 };
 /** Each tab's phase of the design, while it is being built. */
-const PHASES: Record<Tab, number> = {
+const PHASES: Record<Exclude<Tab, "content">, number> = {
   deliveries: 3,
-  content: 1,
   delivery: 2,
   chaos: 4,
   settings: 5,
@@ -188,8 +189,15 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
       { replace: true },
     );
 
+  const [tried, setTried] = useState(false);
   const save = () => {
     if (!dirty || saving) return;
+    if (contentProblems(schema.content).length > 0) {
+      setTried(true);
+      showTab("content");
+      toast.error(t("webhooks.content.errors.fix"));
+      return;
+    }
     update.mutate(schema, {
       onSuccess: (saved) => {
         setSchema(schemaOf(saved));
@@ -356,10 +364,21 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
         })}
       </div>
 
-      {/* TEMPORARY: each tab is designed in its own phase. */}
-      <div className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-fg-subtle">
-        {t("webhooks.detail.comingIn", { phase: PHASES[tab] })}
-      </div>
+      {tab === "content" ? (
+        <ContentTab
+          content={schema.content}
+          onChange={(content) => setSchema((current) => ({ ...current, content }))}
+          trigger={schema.trigger}
+          projectId={projectId}
+          request={{ url: schema.url, method: schema.delivery.method, signature: schema.signature }}
+          showErrors={tried}
+        />
+      ) : (
+        // TEMPORARY: each tab is designed in its own phase.
+        <div className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-fg-subtle">
+          {t("webhooks.detail.comingIn", { phase: PHASES[tab] })}
+        </div>
+      )}
 
       <Dialog
         open={blocker.state === "blocked"}

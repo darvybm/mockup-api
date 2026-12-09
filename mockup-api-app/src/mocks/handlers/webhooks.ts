@@ -1,7 +1,8 @@
 import { fakerES_MX as faker } from "@faker-js/faker";
 import { http, HttpResponse } from "msw";
 
-import { bodyOf, bodyText, newEventId } from "@/features/webhooks/webhook-payload";
+import { previewOf } from "@/features/webhooks/webhook-content";
+import { newEventId } from "@/features/webhooks/webhook-payload";
 import type { Schemas } from "@/lib/api/client";
 
 import { db } from "../db";
@@ -9,6 +10,7 @@ import { newId, notFound, nowIso, readJson, sessionUser, unauthorized, Validator
 import type { StoredWebhook, StoredWebhookDelivery } from "../types";
 import {
   DEFAULT_DELIVERY,
+  dataOf,
   defaultContent,
   defaultSignature,
   deliveryHeaders,
@@ -146,17 +148,21 @@ function record(webhook: StoredWebhook, attempt: StoredWebhookDelivery) {
 function sendNow(webhook: StoredWebhook, eventId = newEventId(), attempt = 1) {
   const at = new Date();
   const id = newId();
-  const data =
-    webhook.trigger.kind === "SCHEDULE"
-      ? { everySeconds: webhook.trigger.everySeconds }
-      : { sentBy: "MockupAPI", at: at.toISOString() };
+  const data = dataOf(
+    webhook.trigger,
+    webhook.projectId,
+    db.state.streams,
+    db.state.resources,
+    webhook.content.manualData,
+  );
+  const { type, body } = previewOf(webhook.content, { id: eventId, at, data });
   const ok = faker.number.float() > 0.1;
   const statusCode = ok ? 200 : 500;
   const delivery: StoredWebhookDelivery = {
     id,
     webhookId: webhook.id,
     eventId,
-    eventType: webhook.content.eventType,
+    eventType: type,
     at: at.toISOString(),
     attempt,
     maxAttempts: webhook.delivery.retries.enabled ? webhook.delivery.retries.maxAttempts : 1,
@@ -168,14 +174,8 @@ function sendNow(webhook: StoredWebhook, eventId = newEventId(), attempt = 1) {
     request: {
       method: webhook.delivery.method,
       url: webhook.url,
-      headers: deliveryHeaders(webhook, webhook.content.eventType, id, at),
-      body: bodyText(
-        bodyOf(
-          webhook.content.envelope,
-          { id: eventId, type: webhook.content.eventType, at, data },
-          webhook.content.body,
-        ),
-      ),
+      headers: deliveryHeaders(webhook, type, id, at),
+      body,
     },
     response: {
       headers: { "Content-Type": "application/json" },
@@ -260,8 +260,12 @@ export const webhookHandlers = [
       .check("trigger", validTrigger(body.trigger, webhook.projectId), "must be a complete trigger")
       .check(
         "content",
-        typeof body.content?.eventType === "string" && body.content.eventType.trim().length > 0,
-        "needs an event type",
+        typeof body.content?.eventType === "string" &&
+          body.content.eventType.trim().length > 0 &&
+          typeof body.content.manualData === "object" &&
+          body.content.manualData !== null &&
+          !Array.isArray(body.content.manualData),
+        "needs an event type and manual data as an object",
       )
       .check(
         "delivery",

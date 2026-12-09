@@ -88,11 +88,14 @@ export function CodeViewer({
   language,
   label,
   maxHeight = "32rem",
+  wrap = false,
 }: {
   value: string;
   language: "json" | "text";
   label: string;
   maxHeight?: string;
+  /** Breaks long lines instead of scrolling sideways. */
+  wrap?: boolean;
 }) {
   const extensions: Extension[] = [
     editorTheme,
@@ -100,6 +103,7 @@ export function CodeViewer({
     EditorView.contentAttributes.of({ "aria-label": label }),
   ];
   if (language === "json") extensions.push(json());
+  if (wrap) extensions.push(EditorView.lineWrapping);
   return (
     <CodeMirror
       value={value}

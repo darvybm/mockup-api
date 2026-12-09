@@ -2641,6 +2641,85 @@
       "notFoundTitle": "Este webhook no existe",
       "notFoundDescription": "Puede que lo hayan borrado o que la dirección no sea correcta.",
       "backToList": "Volver a los webhooks"
+    },
+    "content": {
+      "default": "Por defecto",
+      "variants": "Evento por defecto y variantes",
+      "addVariant": "Variante",
+      "newVariant": "Nueva variante",
+      "copyOf": "{{name}} (copia)",
+      "dragHint": "Arrastra para cambiar el orden: gana la primera que se cumpla",
+      "variantName": "Nombre de la variante",
+      "eventType": "Tipo de evento",
+      "moveUp": "Revisar antes",
+      "moveDown": "Revisar después",
+      "duplicate": "Duplicar variante",
+      "remove": "Quitar variante",
+      "rules": {
+        "useWhen": "Enviar esta variante cuando se cumplan",
+        "key": "Campo (JSON path)",
+        "empty": "Sin reglas, esta variante nunca se envía.",
+        "helpLabel": "Cómo se elige qué se envía",
+        "help": "Las reglas miran los datos de lo que dispara el webhook. Las variantes se revisan en orden y se envía la primera que se cumpla; si ninguna se cumple, se envía el evento por defecto.",
+        "actual": "En el ejemplo, {{key}} vale «{{value}}»",
+        "missing": "En el ejemplo no hay {{key}}",
+        "holds": "Se cumple con el ejemplo",
+        "fails": "No se cumple con el ejemplo"
+      },
+      "body": {
+        "title": "Cuerpo",
+        "visual": "Visual",
+        "code": "Código",
+        "same": "Igual que por defecto",
+        "own": "Propio",
+        "sameHint": "Envía el mismo cuerpo que el evento por defecto, con el tipo de esta variante.",
+        "envelope": "Formato del cuerpo",
+        "variable": "Variable del evento",
+        "variablesHelp": "Escribe {{open}} en el cuerpo para ver las variables. Entre comillas y solas, mantienen su tipo: \"{{open}}data.amount}}\" envía un número."
+      },
+      "envelopes": {
+        "MOCKUPAPI": {
+          "label": "MockupAPI",
+          "shape": "{ id, type, created, data }"
+        },
+        "STRIPE": {
+          "label": "Estilo Stripe",
+          "shape": "{ id, object, type, data.object }"
+        },
+        "NONE": {
+          "label": "Solo los datos",
+          "shape": "{ ...data }"
+        }
+      },
+      "headers": {
+        "title": "Headers extra",
+        "helpLabel": "Qué cabeceras se envían",
+        "help": "Se suman a las que lleva cada entrega: Content-Type, User-Agent, el tipo de evento y la firma."
+      },
+      "preview": {
+        "title": "Así llega a tu app",
+        "request": "Petición",
+        "data": "Datos",
+        "body": "Cuerpo de la petición",
+        "another": "Otro ejemplo",
+        "thisOne": "El ejemplo envía esta",
+        "sendsThis": "Con este ejemplo se envía lo que ves.",
+        "sendsOther": "Con este ejemplo se enviaría «{{name}}».",
+        "noData": "Este disparador no trae datos."
+      },
+      "errors": {
+        "eventType": "Escribe el tipo de evento.",
+        "jsonPath": "Usa una ruta como $.amount.",
+        "regex": "La expresión regular no es válida.",
+        "body": "El cuerpo no es JSON válido.",
+        "fix": "Revisa los campos marcados en Contenido."
+      },
+      "manual": {
+        "title": "Datos al enviar a mano",
+        "helpLabel": "Qué datos lleva un envío a mano",
+        "help": "Son los datos del evento cuando lo envías tú, con Enviar ahora o desde tus tests. Las reglas, las variables {{data}} y la vista previa los usan.",
+        "invalid": "Tiene que ser un objeto JSON"
+      }
     }
   }
 }
