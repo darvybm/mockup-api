@@ -121,5 +121,6 @@ export { default as IconCommand } from "~icons/solar/command-linear";
 export { default as IconTerminal } from "~icons/tabler/terminal-2";
 export { default as IconCode } from "~icons/solar/code-linear";
 export { default as IconWebhook } from "~icons/tabler/webhook";
+export { default as IconSend } from "~icons/solar/plain-linear";
 export { default as IconJson } from "~icons/tabler/braces";
 export { default as IconGithub } from "~icons/tabler/brand-github";

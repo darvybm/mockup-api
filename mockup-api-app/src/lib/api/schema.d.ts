@@ -713,6 +713,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/webhooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listWebhooks"];
+        put?: never;
+        post: operations["createWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/webhooks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getWebhook"];
+        put: operations["updateWebhook"];
+        post?: never;
+        delete: operations["deleteWebhook"];
+        options?: never;
+        head?: never;
+        patch: operations["setWebhookStatus"];
+        trace?: never;
+    };
+    "/api/projects/{projectId}/webhooks/{id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/webhooks/{id}/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listWebhookDeliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/webhooks/{id}/deliveries/{deliveryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getWebhookDelivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/webhooks/{id}/deliveries/{deliveryId}/redeliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["redeliverWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/webhooks/{id}/secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rotateWebhookSecret"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/webhooks/{id}/control-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rotateWebhookControlKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1740,6 +1868,246 @@ export interface components {
             totalElements: number;
             /** Format: int32 */
             totalPages: number;
+        };
+        WebhookStatus: "ACTIVE" | "PAUSED";
+        /** What happened to a resource's record. */
+        WebhookResourceEvent: "CREATED" | "UPDATED" | "DELETED";
+        /** When a webhook is sent. */
+        WebhookTrigger:
+            | {
+                  kind: "RESOURCE";
+                  /** Base path of the project's resource, such as "/books". */
+                  resourcePath: string;
+                  events: components["schemas"]["WebhookResourceEvent"][];
+              }
+            | {
+                  kind: "STREAM";
+                  /** Format: uuid */
+                  streamId: string;
+                  /** What the stream's type field says, such as "fault"; null for every event. */
+                  eventType: string | null;
+              }
+            | {
+                  kind: "SCHEDULE";
+                  /** Format: int32 */
+                  everySeconds: number;
+              }
+            | {
+                  /** Only when asked: from the panel or from tests, with the control key. */
+                  kind: "MANUAL";
+              };
+        /** Deliveries in one hour: answered with 2xx, and failed (other codes, or no answer). */
+        WebhookDeliveryBucket: {
+            /** Format: date-time */
+            at: string;
+            /** Format: int32 */
+            ok: number;
+            /** Format: int32 */
+            failed: number;
+        };
+        WebhookLastDelivery: {
+            /** Format: date-time */
+            at: string;
+            /** What the app answered; null when it did not answer in time. */
+            statusCode: number | null;
+            /** Format: int32 */
+            durationMs: number;
+        };
+        WebhookSummaryResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Icon key, such as "bell"; null for the default. */
+            icon: string | null;
+            /** Where it is sent: the app being built, such as "http://localhost:3000/hooks/orders". */
+            url: string;
+            status: components["schemas"]["WebhookStatus"];
+            trigger: components["schemas"]["WebhookTrigger"];
+            /** Format: int32 */
+            deliveriesToday: number;
+            /** Last 24 hours, oldest first. */
+            recent: components["schemas"]["WebhookDeliveryBucket"][];
+            lastDelivery: components["schemas"]["WebhookLastDelivery"] | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** Same operators as the conditions of an endpoint's responses. */
+        WebhookRuleOperator: "EQUALS" | "NOT_EQUALS" | "CONTAINS" | "REGEX" | "EXISTS" | "NOT_EXISTS";
+        /** A condition on the data of what triggers the webhook. */
+        WebhookRule: {
+            /** Format: uuid */
+            id: string;
+            /** JSON path into the data, such as "$.amount" or "$.customer.email". */
+            key: string;
+            operator: components["schemas"]["WebhookRuleOperator"];
+            value: string | null;
+        };
+        /**
+         * Another event to send when its rules match, such as a failed payment; checked in order,
+         * the first that matches wins.
+         */
+        WebhookVariant: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            matchMode: "ALL" | "ANY";
+            rules: components["schemas"]["WebhookRule"][];
+            eventType: string;
+            /** Its own body template; null sends the webhook's body. */
+            body: string | null;
+        };
+        /** How the body is wrapped: MockupAPI's {id, type, created, data}, Stripe's, none, or a template. */
+        WebhookEnvelope: "MOCKUPAPI" | "STRIPE" | "NONE" | "CUSTOM";
+        WebhookContent: {
+            /** What the event is called, such as "payment_intent.succeeded". */
+            eventType: string;
+            envelope: components["schemas"]["WebhookEnvelope"];
+            /** The body template when the envelope is CUSTOM, with {{...}} variables. */
+            body: string | null;
+            /** Extra headers, beside the ones every delivery carries. */
+            headers: {
+                [name: string]: string;
+            };
+            variants: components["schemas"]["WebhookVariant"][];
+        };
+        WebhookRetries: {
+            enabled: boolean;
+            /** Attempts in all, the first included. Format: int32 */
+            maxAttempts: number;
+            /** Wait before the second attempt. Format: int32 */
+            initialDelaySeconds: number;
+            /** Each wait is the last one times this. */
+            multiplier: number;
+        };
+        WebhookDelivery: {
+            method: "POST" | "PUT" | "PATCH";
+            /** Wait after the trigger, between these. Format: int32 */
+            delayMinMs: number;
+            /** Format: int32 */
+            delayMaxMs: number;
+            /** How long the app has to answer. Format: int32 */
+            timeoutMs: number;
+            retries: components["schemas"]["WebhookRetries"];
+        };
+        WebhookSignatureStyle: "MOCKUPAPI" | "STRIPE" | "GITHUB" | "CUSTOM";
+        WebhookSignature: {
+            enabled: boolean;
+            style: components["schemas"]["WebhookSignatureStyle"];
+            /** The header that carries it, such as "Stripe-Signature". */
+            header: string;
+            /** Shared with the app, which checks the HMAC-SHA256 with it. */
+            secret: string;
+        };
+        WebhookChaosKind:
+            | "DUPLICATES"
+            | "OUT_OF_ORDER"
+            | "DELAY"
+            | "INVALID_SIGNATURE"
+            | "BROKEN_JSON"
+            | "MISSING_FIELDS"
+            | "BURST";
+        /** Every kind's settings are kept; only those in `active` apply. */
+        WebhookChaos: {
+            active: components["schemas"]["WebhookChaosKind"][];
+            /** Percentages of deliveries, 0 to 100. Format: int32 */
+            duplicatePercent: number;
+            /** Format: int32 */
+            outOfOrderPercent: number;
+            /** Format: int32 */
+            delayPercent: number;
+            /** Extra wait for the delayed ones. Format: int32 */
+            delayMs: number;
+            /** Format: int32 */
+            invalidSignaturePercent: number;
+            /** Format: int32 */
+            brokenJsonPercent: number;
+            /** Format: int32 */
+            missingFieldsPercent: number;
+            /** Deliveries sent at once in a burst. Format: int32 */
+            burstSize: number;
+        };
+        /** A webhook with everything that shapes its deliveries. */
+        WebhookDetailResponse: components["schemas"]["WebhookSummaryResponse"] & {
+            content: components["schemas"]["WebhookContent"];
+            delivery: components["schemas"]["WebhookDelivery"];
+            signature: components["schemas"]["WebhookSignature"];
+            chaos: components["schemas"]["WebhookChaos"];
+            /** Secret for the control endpoints tests call, in the X-Control-Key header. */
+            controlKey: string;
+        };
+        WebhookUpdateRequest: {
+            name: string;
+            icon: string | null;
+            url: string;
+            trigger: components["schemas"]["WebhookTrigger"];
+            content: components["schemas"]["WebhookContent"];
+            delivery: components["schemas"]["WebhookDelivery"];
+            signature: components["schemas"]["WebhookSignature"];
+            chaos: components["schemas"]["WebhookChaos"];
+        };
+        /** OK: answered with 2xx. FAILED: other code or no answer, no attempts left. RETRYING: another attempt waits. */
+        WebhookDeliveryOutcome: "OK" | "FAILED" | "RETRYING";
+        /** One attempt to deliver an event. */
+        WebhookDeliveryResponse: {
+            /** Format: uuid */
+            id: string;
+            /** The event it delivers; its attempts share it. */
+            eventId: string;
+            eventType: string;
+            /** Format: date-time */
+            at: string;
+            /** Format: int32 */
+            attempt: number;
+            /** Format: int32 */
+            maxAttempts: number;
+            /** What the app answered; null when it did not answer in time. */
+            statusCode: number | null;
+            /** Format: int32 */
+            durationMs: number;
+            outcome: components["schemas"]["WebhookDeliveryOutcome"];
+            /** Sent by hand: "Enviar ahora" or a redelivery. */
+            manual: boolean;
+            /** The chaos that touched it, if any. */
+            chaos: components["schemas"]["WebhookChaosKind"] | null;
+        };
+        WebhookDeliveryDetailResponse: components["schemas"]["WebhookDeliveryResponse"] & {
+            request: {
+                method: string;
+                url: string;
+                headers: {
+                    [name: string]: string;
+                };
+                body: string;
+            };
+            /** Null when the app did not answer. */
+            response: {
+                headers: {
+                    [name: string]: string;
+                };
+                body: string;
+            } | null;
+            /** Every attempt for the same event, oldest first, this one included. */
+            attempts: components["schemas"]["WebhookDeliveryResponse"][];
+            /** Format: date-time */
+            nextAttemptAt: string | null;
+        };
+        PageWebhookDeliveryResponse: {
+            content: components["schemas"]["WebhookDeliveryResponse"][];
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        WebhookRequest: {
+            name: string;
+            icon: string | null;
+            /** An http or https address. */
+            url: string;
+            trigger: components["schemas"]["WebhookTrigger"];
+            status: components["schemas"]["WebhookStatus"];
+        };
+        WebhookStatusRequest: {
+            status: components["schemas"]["WebhookStatus"];
         };
     };
     responses: never;
@@ -4208,6 +4576,301 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listWebhooks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookSummaryResponse"][];
+                };
+            };
+        };
+    };
+    createWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookSummaryResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setWebhookStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookStatusRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookSummaryResponse"];
+                };
+            };
+        };
+    };
+    getWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDetailResponse"];
+                };
+            };
+        };
+    };
+    updateWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDetailResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sendWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDeliveryResponse"];
+                };
+            };
+        };
+    };
+    listWebhookDeliveries: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                outcome?: components["schemas"]["WebhookDeliveryOutcome"];
+            };
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageWebhookDeliveryResponse"];
+                };
+            };
+        };
+    };
+    getWebhookDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                deliveryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDeliveryDetailResponse"];
+                };
+            };
+        };
+    };
+    redeliverWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                deliveryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDeliveryResponse"];
+                };
+            };
+        };
+    };
+    rotateWebhookSecret: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDetailResponse"];
+                };
+            };
+        };
+    };
+    rotateWebhookControlKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDetailResponse"];
                 };
             };
         };

@@ -8,6 +8,7 @@ import { state, STREAM_TEMPLATES, streamField } from "@/features/streams/stream-
 
 import { pokedexResponses } from "./pokedex";
 import { generateRecords } from "./resource-data";
+import { webhookSeed } from "./webhook-seed";
 
 import type {
   Endpoint,
@@ -1607,7 +1608,18 @@ export function createSeed(): MockState {
     { base: 25, swing: 5, noise: 3, integer: true },
   );
 
-  return { users, projects, endpoints, resources, streams, sessionUserId: null };
+  const { webhooks, webhookDeliveries } = webhookSeed(projects, streams, resources);
+
+  return {
+    users,
+    projects,
+    endpoints,
+    resources,
+    streams,
+    webhooks,
+    webhookDeliveries,
+    sessionUserId: null,
+  };
 }
 
 function createEndpoint(

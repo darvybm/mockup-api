@@ -12,6 +12,7 @@ import { resourceRecordHandlers } from "./resource-records";
 import { resourceHandlers } from "./resources";
 import { streamHandlers } from "./streams";
 import { userHandlers } from "./users";
+import { webhookHandlers } from "./webhooks";
 
 /**
  * Applies the active scenario before the real handlers run. Returning nothing lets the request
@@ -38,6 +39,7 @@ export const handlers = [
   ...resourceRecordHandlers,
   ...resourceHandlers,
   ...streamHandlers,
+  ...webhookHandlers,
   ...inspectorHandlers,
   ...usageHandlers,
   ...mockApiHandlers,

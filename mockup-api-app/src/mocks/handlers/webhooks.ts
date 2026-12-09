@@ -1,0 +1,411 @@
+import { fakerES_MX as faker } from "@faker-js/faker";
+import { http, HttpResponse } from "msw";
+
+import { bodyOf, bodyText, newEventId } from "@/features/webhooks/webhook-payload";
+import type { Schemas } from "@/lib/api/client";
+
+import { db } from "../db";
+import { newId, notFound, nowIso, readJson, sessionUser, unauthorized, Validator } from "../http";
+import type { StoredWebhook, StoredWebhookDelivery } from "../types";
+import {
+  DEFAULT_DELIVERY,
+  defaultContent,
+  defaultSignature,
+  deliveryHeaders,
+  newControlKey,
+  newSecret,
+  NO_WEBHOOK_CHAOS,
+} from "../webhook-seed";
+import { ownedProject } from "./projects";
+
+const PATH = "/api/projects/:projectId/webhooks";
+const STATUSES: ReadonlySet<string> = new Set(["ACTIVE", "PAUSED"]);
+const EVENTS: ReadonlySet<string> = new Set(["CREATED", "UPDATED", "DELETED"]);
+const OUTCOMES: ReadonlySet<string> = new Set(["OK", "FAILED", "RETRYING"]);
+/** A schedule sends at most every 10 seconds, at least once a week. */
+const EVERY_MIN = 10;
+const EVERY_MAX = 7 * 24 * 3600;
+const HOUR = 3_600_000;
+
+function context(projectId: string | readonly string[] | undefined) {
+  const user = sessionUser();
+  if (!user) return unauthorized();
+  return ownedProject(user, projectId) ?? notFound("Project");
+}
+
+function webhookOf(params: Record<string, string | readonly string[] | undefined>) {
+  const project = context(params.projectId);
+  if (project instanceof Response) return project;
+  return (
+    db.state.webhooks.find(
+      (candidate) => candidate.projectId === project.id && candidate.id === params.id,
+    ) ?? notFound("Webhook")
+  );
+}
+
+/** What the list returns: the stored webhook without its project or settings. */
+function summaryOf({
+  projectId: _projectId,
+  content: _content,
+  delivery: _delivery,
+  signature: _signature,
+  chaos: _chaos,
+  controlKey: _controlKey,
+  ...webhook
+}: StoredWebhook) {
+  return webhook;
+}
+
+/** What the page gets: the whole webhook, without its project. */
+function detailOf({ projectId: _projectId, ...webhook }: StoredWebhook) {
+  return webhook;
+}
+
+function attemptOf({
+  webhookId: _webhookId,
+  request: _request,
+  response: _response,
+  nextAttemptAt: _next,
+  ...attempt
+}: StoredWebhookDelivery) {
+  return attempt;
+}
+
+function isHttpUrl(value: unknown) {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/** Whether a trigger is complete and names things the project has. */
+function validTrigger(trigger: unknown, projectId: string): trigger is Schemas["WebhookTrigger"] {
+  if (typeof trigger !== "object" || trigger === null || !("kind" in trigger)) return false;
+  const value: Partial<Record<string, unknown>> = { ...trigger };
+  switch (value.kind) {
+    case "RESOURCE": {
+      return (
+        db.state.resources.some(
+          (resource) =>
+            resource.projectId === projectId && resource.basePath === value.resourcePath,
+        ) &&
+        Array.isArray(value.events) &&
+        value.events.length > 0 &&
+        value.events.every((event) => typeof event === "string" && EVENTS.has(event))
+      );
+    }
+    case "STREAM": {
+      return (
+        db.state.streams.some(
+          (stream) => stream.projectId === projectId && stream.id === value.streamId,
+        ) &&
+        (value.eventType === null || typeof value.eventType === "string")
+      );
+    }
+    case "SCHEDULE": {
+      return (
+        Number.isInteger(value.everySeconds) &&
+        Number(value.everySeconds) >= EVERY_MIN &&
+        Number(value.everySeconds) <= EVERY_MAX
+      );
+    }
+    case "MANUAL": {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+
+/** Counts a new attempt in the webhook's summary: its hour, today and the last one. */
+function record(webhook: StoredWebhook, attempt: StoredWebhookDelivery) {
+  const hourStart = Date.parse(attempt.at) - (Date.parse(attempt.at) % HOUR);
+  const iso = new Date(hourStart).toISOString();
+  const last = webhook.recent.at(-1);
+  if (last?.at !== iso) {
+    webhook.recent = [...webhook.recent.slice(1), { at: iso, ok: 0, failed: 0 }];
+  }
+  const bucket = webhook.recent.at(-1);
+  if (bucket) {
+    if (attempt.outcome === "OK") bucket.ok += 1;
+    else bucket.failed += 1;
+  }
+  webhook.deliveriesToday += 1;
+  webhook.lastDelivery = {
+    at: attempt.at,
+    statusCode: attempt.statusCode,
+    durationMs: attempt.durationMs,
+  };
+}
+
+/** An attempt sent by hand, answered at once by the stand-in app. */
+function sendNow(webhook: StoredWebhook, eventId = newEventId(), attempt = 1) {
+  const at = new Date();
+  const id = newId();
+  const data =
+    webhook.trigger.kind === "SCHEDULE"
+      ? { everySeconds: webhook.trigger.everySeconds }
+      : { sentBy: "MockupAPI", at: at.toISOString() };
+  const ok = faker.number.float() > 0.1;
+  const statusCode = ok ? 200 : 500;
+  const delivery: StoredWebhookDelivery = {
+    id,
+    webhookId: webhook.id,
+    eventId,
+    eventType: webhook.content.eventType,
+    at: at.toISOString(),
+    attempt,
+    maxAttempts: webhook.delivery.retries.enabled ? webhook.delivery.retries.maxAttempts : 1,
+    statusCode,
+    durationMs: faker.number.int({ min: 40, max: 600 }),
+    outcome: ok ? "OK" : "FAILED",
+    manual: true,
+    chaos: null,
+    request: {
+      method: webhook.delivery.method,
+      url: webhook.url,
+      headers: deliveryHeaders(webhook, webhook.content.eventType, id, at),
+      body: bodyText(
+        bodyOf(
+          webhook.content.envelope,
+          { id: eventId, type: webhook.content.eventType, at, data },
+          webhook.content.body,
+        ),
+      ),
+    },
+    response: {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(ok ? { received: true } : { error: "Internal Server Error" }),
+    },
+    nextAttemptAt: null,
+  };
+  db.state.webhookDeliveries.push(delivery);
+  record(webhook, delivery);
+  return delivery;
+}
+
+export const webhookHandlers = [
+  http.get(PATH, ({ params }) => {
+    const project = context(params.projectId);
+    if (project instanceof Response) return project;
+    const webhooks = db.state.webhooks.filter((webhook) => webhook.projectId === project.id);
+    return HttpResponse.json(webhooks.map(summaryOf));
+  }),
+
+  http.post(PATH, async ({ params, request }) => {
+    const project = context(params.projectId);
+    if (project instanceof Response) return project;
+    const body = await readJson<Partial<Schemas["WebhookRequest"]>>(request);
+    if (body instanceof Response) return body;
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const invalid = new Validator()
+      .check("name", name.length > 0 && name.length <= 100, "is required, up to 100 characters")
+      .check("url", isHttpUrl(body.url), "must be an http or https address")
+      .check("trigger", validTrigger(body.trigger, project.id), "must be a complete trigger")
+      .check(
+        "status",
+        typeof body.status === "string" && STATUSES.has(body.status),
+        "must be ACTIVE or PAUSED",
+      )
+      .response();
+    if (invalid || !body.url || !body.trigger || !body.status) return invalid;
+    const now = Date.now();
+    const hourStart = now - (now % HOUR);
+    const webhook: StoredWebhook = {
+      id: newId(),
+      projectId: project.id,
+      name,
+      icon: body.icon ?? null,
+      url: body.url,
+      status: body.status,
+      trigger: body.trigger,
+      deliveriesToday: 0,
+      recent: Array.from({ length: 24 }, (_, hour) => ({
+        at: new Date(hourStart - (23 - hour) * HOUR).toISOString(),
+        ok: 0,
+        failed: 0,
+      })),
+      lastDelivery: null,
+      updatedAt: nowIso(),
+      content: defaultContent(body.trigger),
+      delivery: DEFAULT_DELIVERY,
+      signature: defaultSignature(),
+      chaos: NO_WEBHOOK_CHAOS,
+      controlKey: newControlKey(),
+    };
+    db.state.webhooks.push(webhook);
+    db.commit();
+    return HttpResponse.json(summaryOf(webhook), { status: 201 });
+  }),
+
+  http.get(`${PATH}/:id`, ({ params }) => {
+    const webhook = webhookOf(params);
+    if (webhook instanceof Response) return webhook;
+    return HttpResponse.json(detailOf(webhook));
+  }),
+
+  http.put(`${PATH}/:id`, async ({ params, request }) => {
+    const webhook = webhookOf(params);
+    if (webhook instanceof Response) return webhook;
+    const body = await readJson<Partial<Schemas["WebhookUpdateRequest"]>>(request);
+    if (body instanceof Response) return body;
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const invalid = new Validator()
+      .check("name", name.length > 0 && name.length <= 100, "is required, up to 100 characters")
+      .check("url", isHttpUrl(body.url), "must be an http or https address")
+      .check("trigger", validTrigger(body.trigger, webhook.projectId), "must be a complete trigger")
+      .check(
+        "content",
+        typeof body.content?.eventType === "string" && body.content.eventType.trim().length > 0,
+        "needs an event type",
+      )
+      .check(
+        "delivery",
+        body.delivery !== undefined &&
+          body.delivery.delayMinMs >= 0 &&
+          body.delivery.delayMaxMs >= body.delivery.delayMinMs &&
+          body.delivery.timeoutMs >= 1000 &&
+          body.delivery.timeoutMs <= 60_000,
+        "must be a valid delivery",
+      )
+      .check(
+        "signature",
+        body.signature !== undefined &&
+          (!body.signature.enabled || body.signature.header.trim().length > 0),
+        "needs a header when it is on",
+      )
+      .response();
+    if (
+      invalid ||
+      !body.url ||
+      !body.trigger ||
+      !body.content ||
+      !body.delivery ||
+      !body.signature ||
+      !body.chaos
+    ) {
+      return invalid;
+    }
+    webhook.name = name;
+    webhook.icon = body.icon ?? null;
+    webhook.url = body.url;
+    webhook.trigger = body.trigger;
+    webhook.content = body.content;
+    webhook.delivery = body.delivery;
+    webhook.signature = body.signature;
+    webhook.chaos = body.chaos;
+    webhook.updatedAt = nowIso();
+    db.commit();
+    return HttpResponse.json(detailOf(webhook));
+  }),
+
+  http.delete(`${PATH}/:id`, ({ params }) => {
+    const webhook = webhookOf(params);
+    if (webhook instanceof Response) return webhook;
+    db.state.webhooks = db.state.webhooks.filter((candidate) => candidate.id !== webhook.id);
+    db.state.webhookDeliveries = db.state.webhookDeliveries.filter(
+      (delivery) => delivery.webhookId !== webhook.id,
+    );
+    db.commit();
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.patch(`${PATH}/:id`, async ({ params, request }) => {
+    const webhook = webhookOf(params);
+    if (webhook instanceof Response) return webhook;
+    const body = await readJson<Partial<Schemas["WebhookStatusRequest"]>>(request);
+    if (body instanceof Response) return body;
+    const invalid = new Validator()
+      .check(
+        "status",
+        typeof body.status === "string" && STATUSES.has(body.status),
+        "must be ACTIVE or PAUSED",
+      )
+      .response();
+    if (invalid || !body.status) return invalid;
+    webhook.status = body.status;
+    webhook.updatedAt = nowIso();
+    db.commit();
+    return HttpResponse.json(summaryOf(webhook));
+  }),
+
+  // Sends an event now, whatever the trigger and even when paused: it is asked for by hand.
+  http.post(`${PATH}/:id/send`, ({ params }) => {
+    const webhook = webhookOf(params);
+    if (webhook instanceof Response) return webhook;
+    const delivery = sendNow(webhook);
+    db.commit();
+    return HttpResponse.json(attemptOf(delivery), { status: 202 });
+  }),
+
+  http.get(`${PATH}/:id/deliveries`, ({ params, request }) => {
+    const webhook = webhookOf(params);
+    if (webhook instanceof Response) return webhook;
+    const query = new URL(request.url).searchParams;
+    const page = Math.max(0, Number(query.get("page") ?? 0) || 0);
+    const size = Math.min(100, Math.max(1, Number(query.get("size") ?? 20) || 20));
+    const outcome = query.get("outcome");
+    const all = db.state.webhookDeliveries
+      .filter((delivery) => delivery.webhookId === webhook.id)
+      .filter((delivery) => !outcome || !OUTCOMES.has(outcome) || delivery.outcome === outcome)
+      .toSorted((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    return HttpResponse.json({
+      content: all.slice(page * size, page * size + size).map(attemptOf),
+      totalElements: all.length,
+      totalPages: Math.ceil(all.length / size),
+    });
+  }),
+
+  http.get(`${PATH}/:id/deliveries/:deliveryId`, ({ params }) => {
+    const webhook = webhookOf(params);
+    if (webhook instanceof Response) return webhook;
+    const delivery = db.state.webhookDeliveries.find(
+      (candidate) => candidate.webhookId === webhook.id && candidate.id === params.deliveryId,
+    );
+    if (!delivery) return notFound("Delivery");
+    const { webhookId: _webhookId, ...detail } = delivery;
+    const attempts = db.state.webhookDeliveries
+      .filter(
+        (candidate) => candidate.webhookId === webhook.id && candidate.eventId === delivery.eventId,
+      )
+      .toSorted((a, b) => Date.parse(a.at) - Date.parse(b.at))
+      .map(attemptOf);
+    return HttpResponse.json({ ...detail, attempts });
+  }),
+
+  // Sends the same event again, as one more attempt by hand.
+  http.post(`${PATH}/:id/deliveries/:deliveryId/redeliver`, ({ params }) => {
+    const webhook = webhookOf(params);
+    if (webhook instanceof Response) return webhook;
+    const delivery = db.state.webhookDeliveries.find(
+      (candidate) => candidate.webhookId === webhook.id && candidate.id === params.deliveryId,
+    );
+    if (!delivery) return notFound("Delivery");
+    const attempts = db.state.webhookDeliveries.filter(
+      (candidate) => candidate.eventId === delivery.eventId,
+    ).length;
+    const sent = sendNow(webhook, delivery.eventId, attempts + 1);
+    db.commit();
+    return HttpResponse.json(attemptOf(sent), { status: 202 });
+  }),
+
+  http.post(`${PATH}/:id/secret`, ({ params }) => {
+    const webhook = webhookOf(params);
+    if (webhook instanceof Response) return webhook;
+    webhook.signature = { ...webhook.signature, secret: newSecret() };
+    db.commit();
+    return HttpResponse.json(detailOf(webhook));
+  }),
+
+  http.post(`${PATH}/:id/control-key`, ({ params }) => {
+    const webhook = webhookOf(params);
+    if (webhook instanceof Response) return webhook;
+    webhook.controlKey = newControlKey();
+    db.commit();
+    return HttpResponse.json(detailOf(webhook));
+  }),
+];

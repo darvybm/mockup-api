@@ -2517,5 +2517,130 @@
       "contract": "Contrato",
       "support": "Soporte"
     }
+  },
+  "webhooks": {
+    "new": "Nuevo webhook",
+    "search": "Buscar webhooks",
+    "filter": {
+      "legend": "Estado",
+      "all": "Todos",
+      "active": "Activos",
+      "paused": "Pausados"
+    },
+    "noResults": "Ningún webhook coincide con la búsqueda",
+    "loadError": "No se pudieron cargar los webhooks.",
+    "empty": {
+      "title": "Todavía no hay webhooks",
+      "description": "Un webhook avisa a tu aplicación cuando pasa algo: un registro nuevo en un recurso, un evento de un stream o cada cierto tiempo."
+    },
+    "trigger": {
+      "resource": "Cuando se {{events}} un registro en {{name}}",
+      "events": {
+        "CREATED": "crea",
+        "UPDATED": "edita",
+        "DELETED": "borra"
+      },
+      "stream": "Cuando {{name}} envía {{type}}",
+      "streamAny": "Con cada evento de {{name}}",
+      "missingStream": "un stream borrado",
+      "everyHours_one": "Cada hora",
+      "everyHours_other": "Cada {{count}} horas",
+      "everyMinutes_one": "Cada minuto",
+      "everyMinutes_other": "Cada {{count}} minutos",
+      "everySeconds_one": "Cada segundo",
+      "everySeconds_other": "Cada {{count}} segundos",
+      "manual": "Solo cuando lo envías tú"
+    },
+    "noDeliveries": "Sin entregas",
+    "delivered_one": "llegó bien, de {{value}} en las últimas 24 h",
+    "delivered_other": "llegaron bien, de {{value}} en las últimas 24 h",
+    "chart": "Entregas de las últimas 24 horas, una barra por hora",
+    "bucket": "{{time}}: {{ok}} bien, {{failed}} fallidas",
+    "neverSent": "Nunca se ha enviado",
+    "timeout": "Sin respuesta",
+    "today": "{{value}} hoy",
+    "paused": "Pausado",
+    "pause": "Pausar {{name}}",
+    "resume": "Reanudar {{name}}",
+    "pausedToast": "{{name}} en pausa: no se envía nada",
+    "resumedToast": "{{name}} vuelve a enviar",
+    "statusError": "No se pudo cambiar el estado del webhook.",
+    "last24h": "en las últimas 24 h",
+    "create": {
+      "title": "Nuevo webhook",
+      "name": "Nombre",
+      "namePlaceholder": "Pago confirmado",
+      "url": "URL de tu app",
+      "invalidUrl": "Escribe una dirección que empiece por http:// o https://.",
+      "when": "Cuándo se envía",
+      "kinds": {
+        "RESOURCE": {
+          "label": "Cambia un recurso",
+          "description": "Cuando se crea, edita o borra un registro."
+        },
+        "STREAM": {
+          "label": "Llega un evento",
+          "description": "Cuando un stream envía un evento."
+        },
+        "SCHEDULE": {
+          "label": "Cada cierto tiempo",
+          "description": "Siempre con la misma frecuencia."
+        },
+        "MANUAL": {
+          "label": "Cuando lo envíes",
+          "description": "Desde el panel o desde tus pruebas."
+        }
+      },
+      "resource": "Recurso",
+      "events": "Qué cambios",
+      "eventNames": {
+        "CREATED": "Se crea",
+        "UPDATED": "Se edita",
+        "DELETED": "Se borra"
+      },
+      "noEvents": "Elige al menos un cambio.",
+      "noResources": "Este proyecto todavía no tiene recursos.",
+      "stream": "Stream",
+      "eventType": "Qué eventos",
+      "anyEvent": "Todos",
+      "noStreams": "Este proyecto todavía no tiene streams.",
+      "every": "Cada",
+      "unit": "Unidad",
+      "units": {
+        "seconds": "segundos",
+        "minutes": "minutos",
+        "hours": "horas"
+      },
+      "everyInvalid": "Entre 10 segundos y 7 días.",
+      "manualHint": "Lo envías con un botón en su página o desde tus pruebas, con la clave de control.",
+      "startActive": "Activo al crearlo",
+      "preview": "Así llega a tu app",
+      "urlMissing": "tu URL",
+      "submit": "Crear webhook",
+      "created": "Webhook {{name}} creado"
+    },
+    "detail": {
+      "tabs": {
+        "deliveries": "Entregas",
+        "content": "Contenido",
+        "delivery": "Entrega",
+        "chaos": "Caos",
+        "settings": "Configuración"
+      },
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "send": "Enviar ahora",
+      "sent": "Enviado: tu app respondió {{code}}",
+      "sentFailed": "Enviado, pero falló: {{code}}",
+      "sendError": "No se pudo enviar el webhook.",
+      "saved": "Webhook guardado",
+      "copyUrl": "Copiar la URL",
+      "rate": "{{value}} % bien en 24 h",
+      "comingIn": "Esta pestaña se diseña en la fase {{phase}}.",
+      "loadError": "No se pudo cargar el webhook.",
+      "notFoundTitle": "Este webhook no existe",
+      "notFoundDescription": "Puede que lo hayan borrado o que la dirección no sea correcta.",
+      "backToList": "Volver a los webhooks"
+    }
   }
 }
