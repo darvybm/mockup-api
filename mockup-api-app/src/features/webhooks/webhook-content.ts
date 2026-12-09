@@ -11,7 +11,7 @@ export type WebhookVariant = Schemas["WebhookVariant"];
 export type WebhookRule = Schemas["WebhookRule"];
 
 /** The envelopes picked without code; CUSTOM is the template written by hand. */
-export const VISUAL_ENVELOPES = ["MOCKUPAPI", "STRIPE", "NONE"] as const satisfies Envelope[];
+export const VISUAL_ENVELOPES = ["STANDARD", "NONE"] as const satisfies Envelope[];
 
 /** Same limits as the endpoints' rules, so both engines read alike. */
 export const CONTENT_LIMITS = { variants: 20, rules: 20, headers: 50, body: 60_000 } as const;
@@ -129,28 +129,7 @@ export function renderTemplate(template: string, event: WebhookEvent): string {
 
 /** A template that sends what an envelope sends, to start writing one from it. */
 export function templateOf(envelope: Envelope): string {
-  switch (envelope) {
-    case "STRIPE": {
-      return `{
-  "id": "{{event.id}}",
-  "object": "event",
-  "api_version": "2024-06-20",
-  "created": {{event.timestamp}},
-  "type": "{{event.type}}",
-  "livemode": false,
-  "data": {
-    "object": {{data}}
-  }
-}`;
-    }
-    case "NONE": {
-      return "{{data}}";
-    }
-    case "MOCKUPAPI":
-    case "CUSTOM": {
-      break;
-    }
-  }
+  if (envelope === "NONE") return "{{data}}";
   return `{
   "id": "{{event.id}}",
   "type": "{{event.type}}",

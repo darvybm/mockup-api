@@ -41,7 +41,9 @@ import {
   type WebhookSchema,
 } from "./api";
 import { ContentTab } from "./ContentTab";
+import { DeliveryTab } from "./DeliveryTab";
 import { contentProblems } from "./webhook-content";
+import { deliveryProblems } from "./webhook-delivery";
 import { deliveriesOf, triggerLabel } from "./webhook-format";
 
 const TABS = ["deliveries", "content", "delivery", "chaos", "settings"] as const;
@@ -54,9 +56,8 @@ const TAB_ICONS = {
   settings: TabSettings,
 };
 /** Each tab's phase of the design, while it is being built. */
-const PHASES: Record<Exclude<Tab, "content">, number> = {
+const PHASES: Record<Exclude<Tab, "content" | "delivery">, number> = {
   deliveries: 3,
-  delivery: 2,
   chaos: 4,
   settings: 5,
 };
@@ -75,6 +76,14 @@ const schemaOf = (webhook: WebhookDetail): WebhookSchema => ({
   signature: webhook.signature,
   chaos: webhook.chaos,
 });
+
+/** Brings the first field to fix into view, once the tab shows it marked. */
+const focusProblem = () =>
+  requestAnimationFrame(() =>
+    document
+      .querySelector<HTMLElement>('main [aria-invalid="true"]')
+      ?.scrollIntoView({ block: "center", behavior: "smooth" }),
+  );
 
 /** The latest value of something, for listeners set up once. */
 function useLatest<T>(value: T) {
@@ -196,6 +205,14 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
       setTried(true);
       showTab("content");
       toast.error(t("webhooks.content.errors.fix"));
+      focusProblem();
+      return;
+    }
+    if (deliveryProblems(schema.delivery, schema.signature).length > 0) {
+      setTried(true);
+      showTab("delivery");
+      toast.error(t("webhooks.delivery.errors.fix"));
+      focusProblem();
       return;
     }
     update.mutate(schema, {
@@ -371,6 +388,19 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
           trigger={schema.trigger}
           projectId={projectId}
           request={{ url: schema.url, method: schema.delivery.method, signature: schema.signature }}
+          showErrors={tried}
+        />
+      ) : tab === "delivery" ? (
+        <DeliveryTab
+          delivery={schema.delivery}
+          signature={schema.signature}
+          onDelivery={(delivery) => setSchema((current) => ({ ...current, delivery }))}
+          onSignature={(signature) => setSchema((current) => ({ ...current, signature }))}
+          onRotated={(secret) =>
+            setSchema((current) => ({ ...current, signature: { ...current.signature, secret } }))
+          }
+          projectId={projectId}
+          webhookId={webhook.id}
           showErrors={tried}
         />
       ) : (

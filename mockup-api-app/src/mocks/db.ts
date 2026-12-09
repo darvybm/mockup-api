@@ -7,7 +7,7 @@ const STORAGE_KEY = "mockupapi:mock-db";
  * Version of the sample data. Bump it whenever seed.ts changes (new sample projects, new fields):
  * browsers holding an older saved state then start over from the new sample data on their own.
  */
-const SEED_VERSION = 37;
+const SEED_VERSION = 38;
 
 interface SavedState {
   version: number;
@@ -28,11 +28,25 @@ function load(): MockState {
       if (parsed.version === SEED_VERSION && parsed.state) {
         return normalized(parsed.state);
       }
+      if (parsed.state) return withSession(createSeed(), parsed.state);
     }
   } catch {
     // Unreadable data falls back to the sample set below.
   }
   return createSeed();
+}
+
+/**
+ * New sample data that keeps whoever was signed in, matched by username: a seed change should not
+ * sign anyone out.
+ */
+function withSession(seed: MockState, old: Partial<MockState>): MockState {
+  const username = old.users?.find((user) => user.id === old.sessionUserId)?.username;
+  const user = username
+    ? seed.users.find((candidate) => candidate.username === username)
+    : undefined;
+  if (user) seed.sessionUserId = user.id;
+  return seed;
 }
 
 /** Saved data from before streams had event types and states, filled in with their defaults. */
@@ -71,3 +85,6 @@ export const db = {
     globalThis.localStorage?.removeItem(STORAGE_KEY);
   },
 };
+
+// Saved at once, so new sample data stays the same from one reload to the next.
+db.commit();

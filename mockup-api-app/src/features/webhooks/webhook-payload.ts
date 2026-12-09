@@ -13,30 +13,11 @@ export interface WebhookEvent {
 export const newEventId = () => `evt_${crypto.randomUUID().replaceAll("-", "").slice(0, 16)}`;
 
 /**
- * The body a webhook sends for an event, wrapped as its envelope says: MockupAPI's
- * {id, type, created, data}, Stripe's event object or the bare data. A template (CUSTOM) is
- * rendered by renderTemplate instead; here it gets MockupAPI's.
+ * The body a webhook sends for an event, wrapped as its envelope says: the standard
+ * {id, type, created, data} or the bare data. A template (CUSTOM) is rendered by renderTemplate
+ * instead; here it gets the standard one.
  */
 export function bodyOf(envelope: Envelope, event: WebhookEvent): unknown {
-  switch (envelope) {
-    case "STRIPE": {
-      return {
-        id: event.id,
-        object: "event",
-        api_version: "2024-06-20",
-        created: Math.floor(event.at.getTime() / 1000),
-        type: event.type,
-        livemode: false,
-        data: { object: event.data },
-      };
-    }
-    case "NONE": {
-      return event.data;
-    }
-    case "MOCKUPAPI":
-    case "CUSTOM": {
-      break;
-    }
-  }
+  if (envelope === "NONE") return event.data;
   return { id: event.id, type: event.type, created: event.at.toISOString(), data: event.data };
 }

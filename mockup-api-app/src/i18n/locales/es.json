@@ -2678,13 +2678,9 @@
         "variablesHelp": "Escribe {{open}} en el cuerpo para ver las variables. Entre comillas y solas, mantienen su tipo: \"{{open}}data.amount}}\" envía un número."
       },
       "envelopes": {
-        "MOCKUPAPI": {
-          "label": "MockupAPI",
+        "STANDARD": {
+          "label": "Estándar",
           "shape": "{ id, type, created, data }"
-        },
-        "STRIPE": {
-          "label": "Estilo Stripe",
-          "shape": "{ id, object, type, data.object }"
         },
         "NONE": {
           "label": "Solo los datos",
@@ -2719,6 +2715,76 @@
         "helpLabel": "Qué datos lleva un envío a mano",
         "help": "Son los datos del evento cuando lo envías tú, con Enviar ahora o desde tus tests. Las reglas, las variables {{data}} y la vista previa los usan.",
         "invalid": "Tiene que ser un objeto JSON"
+      }
+    },
+    "delivery": {
+      "on": "Activados",
+      "off": "Desactivados",
+      "send": {
+        "title": "Envío",
+        "method": "Método",
+        "delay": "Espera antes de enviar",
+        "delayHelpLabel": "Para qué sirve la espera",
+        "delayHelp": "Simula el tiempo que tarda el proveedor en avisar, como un pago que se confirma unos segundos después. Con un rango, cada envío espera un tiempo distinto dentro de él.",
+        "instant": "Al instante",
+        "seconds": "Unos segundos",
+        "custom": "Propia",
+        "to": "a",
+        "timeout": "Tiempo máximo de respuesta",
+        "timeoutHelpLabel": "Qué pasa si tu app tarda",
+        "timeoutHelp": "Si tu app no responde en este tiempo, el intento cuenta como fallido y, si hay reintentos, se vuelve a intentar."
+      },
+      "retries": {
+        "title": "Reintentos",
+        "attempts": "Intentos en total",
+        "firstWait": "Primera espera",
+        "unit": "Unidad",
+        "units": {
+          "seconds": "segundos",
+          "minutes": "minutos",
+          "hours": "horas"
+        },
+        "multiplier": "Cada espera se multiplica por",
+        "multiplierHelpLabel": "Cómo crecen las esperas",
+        "multiplierHelp": "Cada espera es la anterior por este número, para no saturar una app que está caída. Con 1, todas las esperas son iguales.",
+        "timeline": "Intentos de un evento y las esperas entre ellos",
+        "once": "Un solo intento: si tu app falla, el evento se pierde.",
+        "givesUp": "Si tu app sigue fallando, se rinde tras {{time}}."
+      },
+      "signature": {
+        "title": "Firma",
+        "style": "Formato de la firma",
+        "styles": {
+          "TIMESTAMPED": "Estándar",
+          "PREFIXED": "Solo el hash con prefijo",
+          "PLAIN": "Solo el hash"
+        },
+        "header": "Header",
+        "secret": "Secreto",
+        "secretHelpLabel": "Para qué sirve el secreto",
+        "secretHelp": "Tu app lo guarda y lo usa para calcular el HMAC-SHA256 del cuerpo. Si coincide con la firma, la petición viene de MockupAPI y nadie la cambió.",
+        "show": "Mostrar el secreto",
+        "hide": "Ocultar el secreto",
+        "copy": "Copiar el secreto",
+        "rotate": "Rotar",
+        "rotateTitle": "¿Rotar el secreto?",
+        "rotateDescription": "Se crea uno nuevo al momento y el actual deja de valer. Tu app rechazará las entregas hasta que uses el nuevo.",
+        "rotateConfirm": "Rotar secreto",
+        "rotated": "Secreto rotado. Actualízalo en tu app.",
+        "rotateError": "No se pudo rotar el secreto.",
+        "verify": "Verifícala en tu app",
+        "language": "Lenguaje",
+        "copyCode": "Copiar el código",
+        "offHint": "Las entregas llegan sin firma: tu app no puede comprobar que vienen de MockupAPI."
+      },
+      "errors": {
+        "delay": "Usa entre 0 y 300 s, y que el final no sea menor que el inicio.",
+        "timeout": "Usa entre 1 y 60 s.",
+        "attempts": "Usa entre 2 y 10 intentos.",
+        "initialDelay": "Usa entre 1 segundo y 1 día.",
+        "multiplier": "Usa un número entre 1 y 10.",
+        "header": "Solo letras, números y guiones.",
+        "fix": "Revisa los campos marcados en Entrega."
       }
     }
   }

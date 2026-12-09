@@ -272,8 +272,15 @@ export const webhookHandlers = [
         body.delivery !== undefined &&
           body.delivery.delayMinMs >= 0 &&
           body.delivery.delayMaxMs >= body.delivery.delayMinMs &&
+          body.delivery.delayMaxMs <= 300_000 &&
           body.delivery.timeoutMs >= 1000 &&
-          body.delivery.timeoutMs <= 60_000,
+          body.delivery.timeoutMs <= 60_000 &&
+          (!body.delivery.retries.enabled ||
+            (body.delivery.retries.maxAttempts >= 2 &&
+              body.delivery.retries.maxAttempts <= 10 &&
+              body.delivery.retries.initialDelaySeconds >= 1 &&
+              body.delivery.retries.multiplier >= 1 &&
+              body.delivery.retries.multiplier <= 10)),
         "must be a valid delivery",
       )
       .check(

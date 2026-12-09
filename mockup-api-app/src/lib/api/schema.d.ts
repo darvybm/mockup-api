@@ -1956,8 +1956,8 @@ export interface components {
             /** Its own body template; null sends the webhook's body. */
             body: string | null;
         };
-        /** How the body is wrapped: MockupAPI's {id, type, created, data}, Stripe's, none, or a template. */
-        WebhookEnvelope: "MOCKUPAPI" | "STRIPE" | "NONE" | "CUSTOM";
+        /** How the body is wrapped: the standard {id, type, created, data}, the bare data, or a template. */
+        WebhookEnvelope: "STANDARD" | "NONE" | "CUSTOM";
         WebhookContent: {
             /** What the event is called, such as "payment_intent.succeeded". */
             eventType: string;
@@ -1993,11 +1993,15 @@ export interface components {
             timeoutMs: number;
             retries: components["schemas"]["WebhookRetries"];
         };
-        WebhookSignatureStyle: "MOCKUPAPI" | "STRIPE" | "GITHUB" | "CUSTOM";
+        /**
+         * What the signature header carries: TIMESTAMPED "t=<unix>,v1=<hmac of t.body>",
+         * PREFIXED "sha256=<hmac of body>", PLAIN "<hmac of body>"; HMAC-SHA256 in hex.
+         */
+        WebhookSignatureStyle: "TIMESTAMPED" | "PREFIXED" | "PLAIN";
         WebhookSignature: {
             enabled: boolean;
             style: components["schemas"]["WebhookSignatureStyle"];
-            /** The header that carries it, such as "Stripe-Signature". */
+            /** The header that carries it, such as "X-Mockup-Signature". */
             header: string;
             /** Shared with the app, which checks the HMAC-SHA256 with it. */
             secret: string;

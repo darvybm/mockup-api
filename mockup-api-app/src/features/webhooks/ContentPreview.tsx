@@ -32,7 +32,11 @@ function headersOf(
     const stamp = Math.floor(at.getTime() / 1000);
     headers.push([
       signature.header,
-      signature.style === "GITHUB" ? `sha256=${DIGEST}` : `t=${stamp},v1=${DIGEST}`,
+      signature.style === "PREFIXED"
+        ? `sha256=${DIGEST}`
+        : signature.style === "PLAIN"
+          ? DIGEST
+          : `t=${stamp},v1=${DIGEST}`,
     ]);
   }
   return headers;

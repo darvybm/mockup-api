@@ -17,7 +17,7 @@ const event = {
 
 const content = {
   eventType: "payment.succeeded",
-  envelope: "MOCKUPAPI" as const,
+  envelope: "STANDARD" as const,
   body: null,
   headers: {},
   manualData: {},
@@ -49,7 +49,7 @@ describe("renderTemplate", () => {
   });
 
   it("renders each envelope's template as valid JSON", () => {
-    for (const envelope of ["MOCKUPAPI", "STRIPE", "NONE"] as const) {
+    for (const envelope of ["STANDARD", "NONE"] as const) {
       expect(() => JSON.parse(renderTemplate(templateOf(envelope), event))).not.toThrow();
     }
   });

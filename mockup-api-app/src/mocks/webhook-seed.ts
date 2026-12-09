@@ -45,7 +45,7 @@ export const newControlKey = () => `ck_${faker.string.alphanumeric(24)}`;
 
 export const defaultSignature = (): Signature => ({
   enabled: true,
-  style: "MOCKUPAPI",
+  style: "TIMESTAMPED",
   header: "X-Mockup-Signature",
   secret: newSecret(),
 });
@@ -62,7 +62,7 @@ export function defaultContent(trigger: Trigger, resourcePath?: string): Content
           : "manual.sent";
   return {
     eventType,
-    envelope: "MOCKUPAPI",
+    envelope: "STANDARD",
     body: null,
     headers: {},
     variants: [],
@@ -89,6 +89,19 @@ interface Sample {
   /** Hours since it last sent, for paused ones. */
   idleHours?: number;
 }
+
+/** A body shaped like Stripe's events, written as a template, for the payments sample. */
+const STRIPE_EVENT = `{
+  "id": "{{event.id}}",
+  "object": "event",
+  "api_version": "2024-06-20",
+  "created": {{event.timestamp}},
+  "type": "{{event.type}}",
+  "livemode": false,
+  "data": {
+    "object": {{data}}
+  }
+}`;
 
 const SAMPLES: Sample[] = [
   {
@@ -135,7 +148,8 @@ const SAMPLES: Sample[] = [
     trigger: { kind: "MANUAL" },
     content: {
       eventType: "payment_intent.succeeded",
-      envelope: "STRIPE",
+      envelope: "CUSTOM",
+      body: STRIPE_EVENT,
       manualData: {
         id: "pi_3QxK2mLp8vN4",
         object: "payment_intent",
@@ -163,7 +177,7 @@ const SAMPLES: Sample[] = [
       ],
     },
     delivery: { delayMinMs: 1000, delayMaxMs: 3000 },
-    signature: { style: "STRIPE", header: "Stripe-Signature" },
+    signature: { style: "TIMESTAMPED", header: "Stripe-Signature" },
     perHour: 0,
     failing: 0,
     failCode: 400,
@@ -261,7 +275,11 @@ export function deliveryHeaders(
     const stamp = Math.floor(at.getTime() / 1000);
     const digest = faker.string.hexadecimal({ length: 64, casing: "lower", prefix: "" });
     headers[webhook.signature.header] =
-      webhook.signature.style === "GITHUB" ? `sha256=${digest}` : `t=${stamp},v1=${digest}`;
+      webhook.signature.style === "PREFIXED"
+        ? `sha256=${digest}`
+        : webhook.signature.style === "PLAIN"
+          ? digest
+          : `t=${stamp},v1=${digest}`;
   }
   return headers;
 }

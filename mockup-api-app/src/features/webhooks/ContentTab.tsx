@@ -505,7 +505,7 @@ function TemplateEditor({
   );
 }
 
-/** How the body is wrapped, as radio cards: MockupAPI's, Stripe's or the bare data. */
+/** How the body is wrapped, as radio cards: the standard envelope or the bare data. */
 function EnvelopeCards({
   value,
   onChange,
@@ -515,7 +515,7 @@ function EnvelopeCards({
 }) {
   const { t } = useTranslation();
   return (
-    <fieldset className="grid gap-2 sm:grid-cols-3">
+    <fieldset className="grid gap-2 sm:grid-cols-2">
       <legend className="sr-only">{t("webhooks.content.body.envelope")}</legend>
       {VISUAL_ENVELOPES.map((envelope) => {
         const selected = envelope === value;
@@ -702,7 +702,7 @@ export function ContentTab({
   // The template written by hand, kept while trying the visual envelopes in this visit.
   const draft = useRef<string | null>(null);
   const lastVisual = useRef<Envelope>(
-    content.envelope === "CUSTOM" ? "MOCKUPAPI" : content.envelope,
+    content.envelope === "CUSTOM" ? "STANDARD" : content.envelope,
   );
 
   const variant = content.variants.find((candidate) => candidate.id === selectedId) ?? null;
@@ -907,7 +907,7 @@ export function ContentTab({
                       mode === "same"
                         ? null
                         : code
-                          ? (content.body ?? templateOf("MOCKUPAPI"))
+                          ? (content.body ?? templateOf("STANDARD"))
                           : templateOf(content.envelope),
                   })
                 }
