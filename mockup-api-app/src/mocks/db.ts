@@ -46,6 +46,7 @@ function normalized(saved: MockState): MockState {
     stream.eventName ??= "update";
     stream.noticeSamples ??= {};
     stream.replay ??= null;
+    stream.seed ??= null;
     stream.playback ??= null;
     stream.controlKey ??= `ck_${crypto.randomUUID().replaceAll("-", "").slice(0, 24)}`;
   }

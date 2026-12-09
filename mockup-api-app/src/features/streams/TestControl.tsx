@@ -168,7 +168,11 @@ function Restart({ projectId, stream }: { projectId: string; stream: StreamDetai
     <Section title={t("streams.control.restart")}>
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm text-fg-muted">
-          {replay ? t("streams.control.restartReplay") : t("streams.control.restartSeed")}
+          {replay
+            ? t("streams.control.restartReplay")
+            : stream.seed === null
+              ? t("streams.control.restartFresh")
+              : t("streams.control.restartSeed")}
         </p>
         <Button
           size="sm"
@@ -210,7 +214,7 @@ export function ControlButton({
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       <DialogPrimitive.Trigger className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium text-fg transition-colors hover:border-line-strong hover:bg-subtle">
         <IconTerminal className="size-[18px] text-fg-muted" aria-hidden />
-        {t("streams.control.open")}
+        <span className="max-sm:sr-only">{t("streams.control.open")}</span>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay/60 data-[state=open]:animate-fade-in" />

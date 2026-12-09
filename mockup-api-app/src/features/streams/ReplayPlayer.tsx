@@ -36,7 +36,7 @@ export function ReplayPlayer({
   return (
     <section
       aria-label={t("streams.playback.progress")}
-      className="flex items-center gap-5 border-y border-line py-3 text-sm text-fg-muted tabular-nums"
+      className="flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-3 text-sm text-fg-muted tabular-nums"
     >
       <span className="flex min-w-0 items-center gap-2.5">
         <IconReplay
@@ -63,7 +63,7 @@ export function ReplayPlayer({
           </>
         )}
       </span>
-      <span className="flex min-w-40 flex-1 items-center gap-3 font-mono text-xs">
+      <span className="flex min-w-40 flex-1 items-center gap-3 font-mono text-xs max-sm:order-last max-sm:basis-full">
         <span className="text-fg">{minutesOf(seconds)}</span>
         <progress
           aria-label={t("streams.playback.progress")}

@@ -940,6 +940,13 @@ export interface components {
         /** A stream with the fields of its events. */
         StreamDetailResponse: components["schemas"]["StreamSummaryResponse"] & {
             emitter: components["schemas"]["StreamEmitter"];
+            /**
+             * Format: int32
+             * @description Makes the generated data repeat: with the same seed, values, sources and
+             * chaos come out in the same order each time the stream starts over. Null for different
+             * data each time. From 0 to 2147483647.
+             */
+            seed: number | null;
             /** Its own fields; kept while it reads a resource, so switching back restores them. */
             fields: components["schemas"]["ResourceFieldDto"][];
             rhythm: components["schemas"]["StreamRhythm"];
@@ -1167,6 +1174,13 @@ export interface components {
             eventsPerMinute: number;
             rhythm: components["schemas"]["StreamRhythm"];
             chaos: components["schemas"]["StreamChaos"];
+            /**
+             * Format: int32
+             * @description Makes the generated data repeat: with the same seed, values, sources and
+             * chaos come out in the same order each time the stream starts over. Null for different
+             * data each time. From 0 to 2147483647.
+             */
+            seed: number | null;
         };
         /** A client connected to a stream now. */
         StreamClientResponse: {

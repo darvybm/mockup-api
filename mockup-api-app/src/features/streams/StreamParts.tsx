@@ -180,7 +180,11 @@ export function PauseButton({
       ) : (
         <IconPlay className="size-[18px]" aria-hidden />
       )}
-      {withLabel && t(running ? "streams.detail.pause" : "streams.detail.resume")}
+      {withLabel && (
+        <span className="max-sm:sr-only">
+          {t(running ? "streams.detail.pause" : "streams.detail.resume")}
+        </span>
+      )}
     </button>
   );
 }

@@ -95,6 +95,7 @@ const schemaOf = (stream: StreamDetail): StreamSchema => ({
   eventsPerMinute: stream.eventsPerMinute,
   rhythm: stream.rhythm,
   chaos: stream.chaos,
+  seed: stream.seed,
 });
 
 /** A schema as saved: a stream of its own fields reads no resource. */
@@ -345,7 +346,7 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
               );
             }}
           />
-          <span aria-hidden className="mx-1 h-6 w-px bg-line" />
+          <span aria-hidden className="mx-1 h-6 w-px bg-line max-sm:hidden" />
           {/* Only pending changes are worth a status; a saved page needs none. */}
           {dirty && (
             <Tooltip content={t("editor.unsaved")} side="bottom">
@@ -382,7 +383,7 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
           >
             <IconSave className="size-4" aria-hidden />
             {saving ? t("editor.saving") : t("editor.save")}
-            <span className="rounded-md bg-white/20 px-1.5 py-0.5 font-mono text-[10px]">
+            <span className="rounded-md bg-white/20 px-1.5 py-0.5 font-mono text-[10px] max-sm:hidden">
               Ctrl S
             </span>
           </button>

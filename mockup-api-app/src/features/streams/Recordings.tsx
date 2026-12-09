@@ -163,7 +163,7 @@ export function RecordControl({ projectId, stream }: { projectId: string; stream
       className="relative inline-flex h-10 items-center gap-2 overflow-hidden px-4 text-sm font-medium text-danger transition-colors hover:bg-danger/10"
     >
       <span aria-hidden className="size-2.5 animate-pulse rounded-[2px] bg-danger" />
-      {t("streams.recordings.stop")}
+      <span className="max-sm:sr-only">{t("streams.recordings.stop")}</span>
       <span className="font-mono text-xs tabular-nums">{minutesOf(seconds)}</span>
       <progress
         aria-label={t("streams.recordings.recording")}
@@ -181,7 +181,7 @@ export function RecordControl({ projectId, stream }: { projectId: string; stream
       className="inline-flex h-10 items-center gap-2 px-4 text-sm font-medium text-fg transition-colors enabled:hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span aria-hidden className="size-2.5 rounded-full bg-danger" />
-      {t("streams.recordings.record")}
+      <span className="max-sm:sr-only">{t("streams.recordings.record")}</span>
     </button>
   );
 

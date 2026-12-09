@@ -204,7 +204,7 @@ export function ConnectionTab({ projectId, stream }: { projectId: string; stream
   ];
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex flex-col gap-6">
         <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5 shadow-card">
           <span className="flex min-w-0 items-center gap-2">
@@ -277,7 +277,7 @@ export function ConnectionTab({ projectId, stream }: { projectId: string; stream
             {CONTROLS[stream.channel].map((control) => (
               <li
                 key={control.key}
-                className="grid grid-cols-[minmax(0,20rem)_minmax(0,1fr)] items-center gap-4 rounded-xl bg-surface px-4 py-2.5 shadow-card"
+                className="grid gap-1 rounded-xl bg-surface px-4 py-2.5 shadow-card sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] sm:items-center sm:gap-4"
               >
                 <code className="truncate font-mono text-[13px] text-brand-text">
                   {control.code}

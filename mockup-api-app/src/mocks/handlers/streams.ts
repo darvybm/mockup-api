@@ -726,6 +726,7 @@ export const streamHandlers = [
       eventName: "update",
       noticeSamples: {},
       replay: null,
+      seed: null,
       playback: null,
       controlKey: newControlKey(),
       chartField: template ? template.chartField : null,
@@ -947,6 +948,12 @@ export const streamHandlers = [
         isChaos(body.chaos) && chaosProblems(body.chaos).size === 0,
         "must be valid chaos settings",
       )
+      .check(
+        "seed",
+        body.seed == null ||
+          (Number.isInteger(body.seed) && body.seed >= 0 && body.seed <= 2_147_483_647),
+        "must be an integer from 0 to 2147483647, or null",
+      )
       .response();
     if (invalid) return invalid;
     if (
@@ -986,6 +993,7 @@ export const streamHandlers = [
     stream.unit = charted ? body.unit?.trim() || null : null;
     stream.rhythm = isRhythm(body.rhythm) ? body.rhythm : stream.rhythm;
     stream.chaos = isChaos(body.chaos) ? body.chaos : stream.chaos;
+    stream.seed = body.seed ?? null;
     stream.eventsPerMinute = body.eventsPerMinute ?? stream.eventsPerMinute;
     const make = (extra: ResourceField[], state: SourceState | null) =>
       eventOf(

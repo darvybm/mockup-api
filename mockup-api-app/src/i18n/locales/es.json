@@ -1782,7 +1782,14 @@
       "deleteDescription_other": "Desconecta a sus {{count}} clientes y deja de responder en su ruta.",
       "deleteTitle": "¿Eliminar {{name}}?",
       "deleted": "Stream eliminado",
-      "fixBeforeSave": "Revisa la configuración del stream antes de guardar."
+      "fixBeforeSave": "Revisa la configuración del stream antes de guardar.",
+      "testing": "Pruebas",
+      "testingDescription": "Para que tus pruebas puedan esperar valores concretos.",
+      "repeat": "Mismos datos cada vez",
+      "repeatHelp": "Con una semilla, el stream genera los mismos valores, fuentes y caos, en el mismo orden, cada vez que empieza de nuevo. Sin ella, los datos cambian en cada vuelta.",
+      "seed": "Semilla",
+      "seedAnother": "Generar otra",
+      "seedInvalid": "Escribe un número entero entre 0 y 2.147.483.647."
     },
     "liveTab": {
       "current": "{{field}} ahora",
@@ -2103,7 +2110,8 @@
       "restartNow": "Reiniciar",
       "restarted": "El stream empezó de nuevo",
       "restartFailed": "No se pudo reiniciar el stream",
-      "fromTests": "Hacer esto desde tus pruebas"
+      "fromTests": "Hacer esto desde tus pruebas",
+      "restartFresh": "Vuelve a empezar con datos nuevos. Para que se repitan los mismos, activa «Mismos datos cada vez» en Configuración."
     },
     "controlApi": {
       "title": "Controlar desde tus pruebas",
@@ -2123,7 +2131,7 @@
         "state": "Pone esa fuente en ese estado.",
         "pause": "Pausa el stream sin desconectar a nadie.",
         "resume": "Lo reanuda.",
-        "restart": "Empieza de nuevo: los mismos eventos, o la reproducción desde el principio."
+        "restart": "Empieza de nuevo: los mismos datos si tiene semilla, o la reproducción desde el primer evento."
       }
     }
   },
