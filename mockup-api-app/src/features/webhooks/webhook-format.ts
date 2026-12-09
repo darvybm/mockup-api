@@ -17,7 +17,8 @@ function everyLabel(seconds: number, t: TFunction) {
  */
 export function triggerLabel(
   trigger: WebhookTrigger,
-  names: { resource?: string; stream?: string },
+  /** A stream's name; null when it no longer exists, undefined while the list loads. */
+  names: { resource?: string; stream?: string | null },
   t: TFunction,
 ) {
   switch (trigger.kind) {
@@ -28,7 +29,8 @@ export function triggerLabel(
       });
     }
     case "STREAM": {
-      const name = names.stream ?? t("webhooks.trigger.missingStream");
+      const name =
+        names.stream === null ? t("webhooks.trigger.missingStream") : (names.stream ?? "…");
       return trigger.eventType === null
         ? t("webhooks.trigger.streamAny", { name })
         : t("webhooks.trigger.stream", { name, type: trigger.eventType });

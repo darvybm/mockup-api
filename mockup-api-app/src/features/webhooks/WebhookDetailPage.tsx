@@ -5,7 +5,6 @@ import { Link, useBlocker, useParams, useSearchParams } from "react-router";
 
 import {
   IconArrowLeft,
-  IconBolt,
   IconPause,
   IconPlay,
   IconPulse,
@@ -15,6 +14,7 @@ import {
   NavWebhooks,
   TabBehavior,
   TabBody,
+  TabChaos,
   TabSettings,
 } from "@/components/icons";
 import { ICONS, isIconKey } from "@/components/icons/catalog";
@@ -40,9 +40,11 @@ import {
   type WebhookDetail,
   type WebhookSchema,
 } from "./api";
+import { ChaosTab } from "./ChaosTab";
 import { ContentTab } from "./ContentTab";
 import { DeliveriesTab } from "./DeliveriesTab";
 import { DeliveryTab } from "./DeliveryTab";
+import { chaosProblems } from "./webhook-chaos";
 import { contentProblems } from "./webhook-content";
 import { deliveryProblems } from "./webhook-delivery";
 import { deliveriesOf, triggerLabel } from "./webhook-format";
@@ -53,12 +55,11 @@ const TAB_ICONS = {
   deliveries: IconPulse,
   content: TabBody,
   delivery: TabBehavior,
-  chaos: IconBolt,
+  chaos: TabChaos,
   settings: TabSettings,
 };
 /** Each tab's phase of the design, while it is being built. */
-const PHASES: Record<Exclude<Tab, "deliveries" | "content" | "delivery">, number> = {
-  chaos: 4,
+const PHASES: Record<Exclude<Tab, "deliveries" | "content" | "delivery" | "chaos">, number> = {
   settings: 5,
 };
 
@@ -215,6 +216,13 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
       focusProblem();
       return;
     }
+    if (chaosProblems(schema.chaos).size > 0) {
+      setTried(true);
+      showTab("chaos");
+      toast.error(t("webhooks.chaos.fix"));
+      focusProblem();
+      return;
+    }
     update.mutate(schema, {
       onSuccess: (saved) => {
         setSchema(schemaOf(saved));
@@ -263,8 +271,8 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
         ? resources?.find((candidate) => candidate.basePath === trigger.resourcePath)?.name
         : undefined,
     stream:
-      trigger.kind === "STREAM"
-        ? streams?.find((candidate) => candidate.id === trigger.streamId)?.name
+      trigger.kind === "STREAM" && streams
+        ? (streams.find((candidate) => candidate.id === trigger.streamId)?.name ?? null)
         : undefined,
   };
   const { rate } = deliveriesOf(webhook);
@@ -408,6 +416,13 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
           }
           projectId={projectId}
           webhookId={webhook.id}
+          showErrors={tried}
+        />
+      ) : tab === "chaos" ? (
+        <ChaosTab
+          chaos={schema.chaos}
+          onChange={(chaos) => setSchema((current) => ({ ...current, chaos }))}
+          eventType={schema.content.eventType}
           showErrors={tried}
         />
       ) : (

@@ -5,7 +5,6 @@ import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react
 
 import {
   IconArrowLeft,
-  IconBolt,
   IconClock,
   IconLink,
   IconPulse,
@@ -16,6 +15,7 @@ import {
   TabFields,
   TabSettings,
   TabSource,
+  TabChaos,
 } from "@/components/icons";
 import { ICONS, isIconKey } from "@/components/icons/catalog";
 import { Alert } from "@/components/ui/Alert";
@@ -66,7 +66,7 @@ const TAB_ICONS = {
   emitter: TabSource,
   schema: TabFields,
   rhythm: IconClock,
-  chaos: IconBolt,
+  chaos: TabChaos,
   connection: IconLink,
   settings: TabSettings,
 };

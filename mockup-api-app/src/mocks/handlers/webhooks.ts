@@ -144,6 +144,63 @@ function record(webhook: StoredWebhook, attempt: StoredWebhookDelivery) {
   };
 }
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** The chaos that touches a delivery, rolled for each kind turned on, or null. */
+function chaosFor(webhook: StoredWebhook): Schemas["WebhookChaosKind"] | null {
+  const { chaos } = webhook;
+  const shares: [Schemas["WebhookChaosKind"], number][] = [
+    ["INVALID_SIGNATURE", chaos.invalidSignaturePercent],
+    ["BROKEN_JSON", chaos.brokenJsonPercent],
+    ["MISSING_FIELDS", chaos.missingFieldsPercent],
+    ["DUPLICATES", chaos.duplicatePercent],
+    ["OUT_OF_ORDER", chaos.outOfOrderPercent],
+    ["DELAY", chaos.delayPercent],
+  ];
+  const hit = shares.find(
+    ([kind, percent]) => chaos.active.includes(kind) && faker.number.float({ max: 100 }) < percent,
+  );
+  return hit?.[0] ?? null;
+}
+
+/** The body as the chaos leaves it; a bad signature spoils the header instead. */
+function spoiled(
+  kind: Schemas["WebhookChaosKind"],
+  body: string,
+  headers: Record<string, string>,
+  signatureHeader: string,
+): string {
+  switch (kind) {
+    case "BROKEN_JSON": {
+      return body.slice(0, Math.max(1, Math.floor(body.length / 2)));
+    }
+    case "MISSING_FIELDS": {
+      try {
+        const parsed: unknown = JSON.parse(body);
+        if (!isObject(parsed)) return body;
+        const target = isObject(parsed.data) ? parsed.data : parsed;
+        for (const key of Object.keys(target).slice(0, 2)) delete target[key];
+        return JSON.stringify(parsed, null, 2);
+      } catch {
+        return body;
+      }
+    }
+    case "INVALID_SIGNATURE": {
+      if (headers[signatureHeader]) {
+        headers[signatureHeader] = headers[signatureHeader].replaceAll(
+          /[0-9a-f]{64}/g,
+          "0".repeat(64),
+        );
+      }
+      return body;
+    }
+    default: {
+      return body;
+    }
+  }
+}
+
 /** An attempt sent by hand, answered at once by the stand-in app. */
 function sendNow(
   webhook: StoredWebhook,
@@ -161,9 +218,15 @@ function sendNow(
     db.state.resources,
     webhook.content.manualData,
   );
-  const { type, body } = again ?? previewOf(webhook.content, { id: eventId, at, data });
-  const ok = faker.number.float() > 0.1;
-  const statusCode = ok ? 200 : 500;
+  const sent = again ?? previewOf(webhook.content, { id: eventId, at, data });
+  const { type } = sent;
+  const headers = deliveryHeaders(webhook, type, id, at);
+  const chaos = again ? null : chaosFor(webhook);
+  const body = chaos ? spoiled(chaos, sent.body, headers, webhook.signature.header) : sent.body;
+  // The stand-in app rejects what it cannot read or trust.
+  const rejected = chaos === "INVALID_SIGNATURE" || chaos === "BROKEN_JSON";
+  const ok = !rejected && faker.number.float() > 0.1;
+  const statusCode = ok ? 200 : rejected ? 400 : 500;
   const delivery: StoredWebhookDelivery = {
     id,
     webhookId: webhook.id,
@@ -176,16 +239,18 @@ function sendNow(
     durationMs: faker.number.int({ min: 40, max: 600 }),
     outcome: ok ? "OK" : "FAILED",
     manual: true,
-    chaos: null,
+    chaos,
     request: {
       method: webhook.delivery.method,
       url: webhook.url,
-      headers: deliveryHeaders(webhook, type, id, at),
+      headers,
       body,
     },
     response: {
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(ok ? { received: true } : { error: "Internal Server Error" }),
+      body: JSON.stringify(
+        ok ? { received: true } : { error: rejected ? "Bad Request" : "Internal Server Error" },
+      ),
     },
     nextAttemptAt: null,
   };

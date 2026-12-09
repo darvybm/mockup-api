@@ -40,6 +40,7 @@ export { default as NavAdmin } from "~icons/solar/shield-user-linear";
 export { default as TabBody } from "~icons/solar/code-square-linear";
 export { default as TabRules } from "~icons/solar/checklist-minimalistic-linear";
 export { default as TabHeaders } from "~icons/solar/tag-horizontal-linear";
+export { default as TabChaos } from "~icons/solar/dice-linear";
 export { default as TabBehavior } from "~icons/solar/stopwatch-linear";
 export { default as TabFields } from "~icons/solar/list-linear";
 export { default as TabData } from "~icons/solar/database-linear";

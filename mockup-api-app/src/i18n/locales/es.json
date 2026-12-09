@@ -2832,6 +2832,58 @@
         "FAILED": "Fallidas",
         "RETRYING": "Reintentando"
       }
+    },
+    "chaos": {
+      "content": "Contenido",
+      "delivery": "Entrega",
+      "about": "Qué hace {{name}}",
+      "example": "Así podría llegar",
+      "altered": "De las entregas llegan alteradas",
+      "fix": "Revisa los campos marcados en Caos.",
+      "range": "Entre {{min}} y {{max}} {{unit}}.",
+      "burstNote": "ráfaga: {{count}} entregas a la vez",
+      "settings": {
+        "share": "De las entregas",
+        "extraWait": "Espera extra",
+        "together": "A la vez"
+      },
+      "kinds": {
+        "INVALID_SIGNATURE": {
+          "label": "Firma inválida",
+          "help": "La firma no corresponde al cuerpo. Sirve para comprobar que tu app rechaza lo que no viene de MockupAPI.",
+          "badge": "Firma inválida"
+        },
+        "BROKEN_JSON": {
+          "label": "JSON roto",
+          "help": "El cuerpo llega cortado y no se puede leer como JSON. Sirve para probar que tu app responde con un error en vez de caerse.",
+          "badge": "JSON roto"
+        },
+        "MISSING_FIELDS": {
+          "label": "Faltan campos",
+          "help": "Del cuerpo desaparecen algunos campos de los datos. Sirve para probar que tu app no da por hecho que siempre están.",
+          "badge": "Faltan campos"
+        },
+        "DUPLICATES": {
+          "label": "Duplicados",
+          "help": "El mismo evento llega dos veces, con el mismo id. Sirve para probar que tu app no lo procesa dos veces.",
+          "badge": "Duplicado"
+        },
+        "OUT_OF_ORDER": {
+          "label": "Desordenados",
+          "help": "Un evento llega antes que otro que pasó primero. Sirve para probar que tu app no depende del orden de llegada.",
+          "badge": "Antes de su turno"
+        },
+        "DELAY": {
+          "label": "Retrasos",
+          "help": "Algunas entregas esperan más de lo normal antes de salir. Sirve para probar los tiempos de espera de tu app.",
+          "badge": "+{{seconds}} s"
+        },
+        "BURST": {
+          "label": "Ráfagas",
+          "help": "De vez en cuando se juntan varios eventos y llegan todos a la vez. Sirve para probar que tu app aguanta picos.",
+          "badge": "Ráfaga"
+        }
+      }
     }
   }
 }

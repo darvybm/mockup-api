@@ -67,7 +67,11 @@ export function WebhooksPage() {
       };
     }
     if (trigger.kind === "STREAM") {
-      return { stream: streams.data?.find((candidate) => candidate.id === trigger.streamId)?.name };
+      return {
+        stream: streams.data
+          ? (streams.data.find((candidate) => candidate.id === trigger.streamId)?.name ?? null)
+          : undefined,
+      };
     }
     return {};
   };

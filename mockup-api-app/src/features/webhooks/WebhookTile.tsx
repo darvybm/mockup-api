@@ -136,7 +136,7 @@ export function WebhookTile({
   webhook: WebhookSummary;
   projectId: string;
   /** The resource or stream its trigger names, when it names one. */
-  names: { resource?: string; stream?: string };
+  names: { resource?: string; stream?: string | null };
 }) {
   const { t } = useTranslation();
   const active = webhook.status === "ACTIVE";
