@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 
-import type { WebhookSummary, WebhookTrigger } from "./api";
+import type { WebhookSchema, WebhookSummary, WebhookTrigger } from "./api";
+import { triggerProblem } from "./webhook-trigger";
 
 const OR = new Intl.ListFormat("es", { type: "disjunction" });
 
@@ -55,3 +56,26 @@ export function deliveriesOf(webhook: WebhookSummary) {
 
 /** The address without its scheme, as the cards show it. */
 export const shortUrl = (url: string) => url.replace(/^\w+:\/\//, "");
+
+/** Whether a webhook can be sent to this address. */
+export function isHttpUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export type SettingsProblem = "name" | "url" | "trigger";
+
+/** What keeps a webhook's settings from being saved. */
+export function settingsProblems(
+  schema: Pick<WebhookSchema, "name" | "url" | "trigger">,
+): SettingsProblem[] {
+  return [
+    ...(schema.name.trim() ? [] : (["name"] as const)),
+    ...(isHttpUrl(schema.url.trim()) ? [] : (["url"] as const)),
+    ...(triggerProblem(schema.trigger) ? (["trigger"] as const) : []),
+  ];
+}

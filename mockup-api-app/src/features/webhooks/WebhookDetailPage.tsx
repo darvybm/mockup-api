@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useBlocker, useParams, useSearchParams } from "react-router";
+import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react-router";
 
 import {
   IconArrowLeft,
@@ -21,7 +21,7 @@ import { ICONS, isIconKey } from "@/components/icons/catalog";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
-import { Dialog, DialogContent } from "@/components/ui/Dialog";
+import { Dialog, DialogClose, DialogContent } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/toast";
@@ -32,6 +32,7 @@ import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
 
 import {
+  useDeleteWebhook,
   useSendWebhook,
   useSetWebhookStatus,
   useUpdateWebhook,
@@ -44,10 +45,12 @@ import { ChaosTab } from "./ChaosTab";
 import { ContentTab } from "./ContentTab";
 import { DeliveriesTab } from "./DeliveriesTab";
 import { DeliveryTab } from "./DeliveryTab";
+import { SettingsTab } from "./SettingsTab";
 import { chaosProblems } from "./webhook-chaos";
 import { contentProblems } from "./webhook-content";
 import { deliveryProblems } from "./webhook-delivery";
-import { deliveriesOf, triggerLabel } from "./webhook-format";
+import { deliveriesOf, settingsProblems, triggerLabel } from "./webhook-format";
+import { defaultEventType } from "./webhook-trigger";
 
 const TABS = ["deliveries", "content", "delivery", "chaos", "settings"] as const;
 type Tab = (typeof TABS)[number];
@@ -57,10 +60,6 @@ const TAB_ICONS = {
   delivery: TabBehavior,
   chaos: TabChaos,
   settings: TabSettings,
-};
-/** Each tab's phase of the design, while it is being built. */
-const PHASES: Record<Exclude<Tab, "deliveries" | "content" | "delivery" | "chaos">, number> = {
-  settings: 5,
 };
 
 const NUMBER = new Intl.NumberFormat("es", { maximumFractionDigits: 1 });
@@ -183,6 +182,20 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
   const resources = useResources(projectId).data;
   const streams = useStreams(projectId).data;
   const listPath = `/app/projects/${projectId}/webhooks`;
+  const [confirming, setConfirming] = useState(false);
+  const remove = useDeleteWebhook(projectId, webhook.id);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [leaving] = useState(() => ({ current: false }));
+  // A deleted webhook is forgotten once its page is gone: earlier, the page would fetch it again.
+  useEffect(
+    () => () => {
+      if (leaving.current) {
+        queryClient.removeQueries({ queryKey: webhookKeys.detail(projectId, webhook.id) });
+      }
+    },
+    [leaving, queryClient, projectId, webhook.id],
+  );
   const dirty = JSON.stringify(schema) !== JSON.stringify(schemaOf(webhook));
   const saving = update.isPending;
 
@@ -202,6 +215,13 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
   const [tried, setTried] = useState(false);
   const save = () => {
     if (!dirty || saving) return;
+    if (settingsProblems(schema).length > 0) {
+      setTried(true);
+      showTab("settings");
+      toast.error(t("webhooks.settings.fix"));
+      focusProblem();
+      return;
+    }
     if (contentProblems(schema.content).length > 0) {
       setTried(true);
       showTab("content");
@@ -247,7 +267,7 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
   // Leaving with unsaved changes asks first.
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty && !saving && currentLocation.pathname !== nextLocation.pathname,
+      dirty && !saving && !leaving.current && currentLocation.pathname !== nextLocation.pathname,
   );
   useEffect(() => {
     if (!dirty) return undefined;
@@ -426,11 +446,56 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
           showErrors={tried}
         />
       ) : (
-        // TEMPORARY: each tab is designed in its own phase.
-        <div className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-fg-subtle">
-          {t("webhooks.detail.comingIn", { phase: PHASES[tab] })}
-        </div>
+        <SettingsTab
+          webhook={webhook}
+          schema={schema}
+          onChange={(patch) => setSchema((current) => ({ ...current, ...patch }))}
+          onTrigger={(next) =>
+            setSchema((current) => ({
+              ...current,
+              trigger: next,
+              // An event still called as its trigger named it follows the new trigger.
+              content:
+                current.content.eventType === defaultEventType(current.trigger)
+                  ? { ...current.content, eventType: defaultEventType(next) }
+                  : current.content,
+            }))
+          }
+          projectId={projectId}
+          showErrors={tried}
+          onDelete={() => setConfirming(true)}
+        />
       )}
+
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent
+          title={t("webhooks.settings.deleteTitle", { name: webhook.name })}
+          description={t("webhooks.settings.deleteDescription")}
+          footer={
+            <>
+              <DialogClose asChild>
+                <Button variant="secondary">{t("common.cancel")}</Button>
+              </DialogClose>
+              <Button
+                variant="danger"
+                disabled={remove.isPending}
+                onClick={() =>
+                  remove.mutate(undefined, {
+                    onSuccess: () => {
+                      leaving.current = true;
+                      toast.success(t("webhooks.settings.deleted"), webhook.name);
+                      void navigate(listPath);
+                    },
+                    onError: () => toast.error(t("webhooks.settings.deleteError")),
+                  })
+                }
+              >
+                {t("webhooks.settings.delete")}
+              </Button>
+            </>
+          }
+        />
+      </Dialog>
 
       <Dialog
         open={blocker.state === "blocked"}

@@ -1,50 +1,25 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  IconBolt,
-  IconClock,
-  IconClose,
-  IconPlus,
-  NavResources,
-  NavStreams,
-} from "@/components/icons";
+import { IconClose, IconPlus } from "@/components/icons";
 import type { IconKey } from "@/components/icons/catalog";
 import { Alert } from "@/components/ui/Alert";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
-import { NumberInput } from "@/components/ui/NumberInput";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { toast } from "@/components/ui/toast";
 import { IconChoice } from "@/features/projects/AppearancePickers";
-import { useRecords, useResources } from "@/features/resources/api";
+import { useResources } from "@/features/resources/api";
 import { useStreams } from "@/features/streams/api";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
-import { cn } from "@/lib/cn";
 
-import {
-  useCreateWebhook,
-  type WebhookResourceEvent,
-  type WebhookSummary,
-  type WebhookTrigger,
-} from "./api";
+import { useCreateWebhook, type WebhookSummary, type WebhookTrigger } from "./api";
+import { TriggerEditor } from "./TriggerEditor";
+import { useTriggerSample, type TriggerSample } from "./use-trigger-sample";
+import { defaultEventType, triggerOf, triggerProblem } from "./webhook-trigger";
+import { isHttpUrl } from "./webhook-format";
 
-type Kind = WebhookTrigger["kind"];
-type Unit = "seconds" | "minutes" | "hours";
-
-const KINDS: readonly Kind[] = ["RESOURCE", "STREAM", "SCHEDULE", "MANUAL"];
-const KIND_ICONS = {
-  RESOURCE: NavResources,
-  STREAM: NavStreams,
-  SCHEDULE: IconClock,
-  MANUAL: IconBolt,
-} as const;
-const EVENTS: readonly WebhookResourceEvent[] = ["CREATED", "UPDATED", "DELETED"];
-const UNITS: readonly Unit[] = ["seconds", "minutes", "hours"];
-const UNIT_SECONDS = { seconds: 1, minutes: 60, hours: 3600 } as const;
 const COMMON_WEBHOOK_ICONS: readonly IconKey[] = [
   "bell",
   "send",
@@ -55,70 +30,7 @@ const COMMON_WEBHOOK_ICONS: readonly IconKey[] = [
   "integration",
   "workflow",
 ];
-/** Every stream event, whatever its type. */
-const ANY = "*";
-/** A schedule sends at most every 10 seconds, at least once a week. */
-const EVERY_MIN = 10;
-const EVERY_MAX = 7 * 24 * 3600;
-
-const isHttpUrl = (value: string) => {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-};
-
-/** When a webhook is sent, as radio cards. */
-function KindCards({ value, onChange }: { value: Kind; onChange: (kind: Kind) => void }) {
-  const { t } = useTranslation();
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{t("webhooks.create.when")}</legend>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {KINDS.map((kind) => {
-          const Icon = KIND_ICONS[kind];
-          const selected = kind === value;
-          return (
-            <label
-              key={kind}
-              className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors",
-                "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
-                selected ? "border-brand bg-brand-soft/40" : "border-line hover:border-line-strong",
-              )}
-            >
-              <input
-                type="radio"
-                name="webhook-kind"
-                value={kind}
-                checked={selected}
-                onChange={() => onChange(kind)}
-                className="sr-only"
-              />
-              <Icon
-                className={cn(
-                  "mt-0.5 size-[18px] shrink-0",
-                  selected ? "text-brand-text" : "text-fg-subtle",
-                )}
-                aria-hidden
-              />
-              <span className="flex flex-col gap-0.5">
-                <span className="text-sm font-medium text-fg">
-                  {t(`webhooks.create.kinds.${kind}.label`)}
-                </span>
-                <span className="text-xs text-fg-muted">
-                  {t(`webhooks.create.kinds.${kind}.description`)}
-                </span>
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
+const NO_DATA = {};
 
 /**
  * The request the app will receive, as the webhook would send it now: the method and address,
@@ -127,24 +39,19 @@ function KindCards({ value, onChange }: { value: Kind; onChange: (kind: Kind) =>
 function RequestPreview({
   url,
   type,
-  data,
+  sample,
 }: {
   url: string;
   type: string;
-  data: Record<string, unknown>;
+  sample: TriggerSample;
 }) {
   const { t } = useTranslation();
-  // One id and moment for as long as the dialog is open, so the preview does not jump.
-  const [stamp] = useState(() => ({
-    id: `evt_${crypto.randomUUID().replaceAll("-", "").slice(0, 16)}`,
-    at: new Date(),
-  }));
-  const body = { id: stamp.id, type, created: stamp.at.toISOString(), data };
+  const body = { id: sample.id, type, created: sample.at.toISOString(), data: sample.data };
   const headers: [string, string][] = [
     ["Content-Type", "application/json"],
     ["User-Agent", "MockupAPI-Webhooks/1.0"],
     ["X-Mockup-Event", type],
-    ["X-Mockup-Signature", `t=${Math.floor(stamp.at.getTime() / 1000)},v1=5f3a…c91e`],
+    ["X-Mockup-Signature", `t=${Math.floor(sample.at.getTime() / 1000)},v1=5f3a…c91e`],
   ];
   return (
     <div className="flex flex-col gap-2">
@@ -183,93 +90,24 @@ export function NewWebhookDialog({
 }) {
   const { t } = useTranslation();
   const create = useCreateWebhook(projectId);
-  const resourceList = useResources(projectId).data ?? [];
-  const streamList = useStreams(projectId).data ?? [];
+  const resources = useResources(projectId).data ?? [];
+  const streams = useStreams(projectId).data ?? [];
   const [name, setName] = useState("");
   const [icon, setIcon] = useState<IconKey>("bell");
   const [url, setUrl] = useState("");
-  const [kindChosen, setKind] = useState<Kind | null>(null);
-  const [resourceId, setResourceId] = useState<string | null>(null);
-  const [events, setEvents] = useState<WebhookResourceEvent[]>(["CREATED"]);
-  const [streamId, setStreamId] = useState<string | null>(null);
-  const [eventType, setEventType] = useState(ANY);
-  const [every, setEvery] = useState(1);
-  const [unit, setUnit] = useState<Unit>("hours");
+  const [chosen, setTrigger] = useState<WebhookTrigger | null>(null);
   const [active, setActive] = useState(true);
   const [submitted, setSubmitted] = useState(false);
 
   // Until chosen, it starts from what the project has.
-  const kind: Kind =
-    kindChosen ??
-    (resourceList.length > 0 ? "RESOURCE" : streamList.length > 0 ? "STREAM" : "SCHEDULE");
-  const resource = resourceList.find((candidate) => candidate.id === resourceId) ?? resourceList[0];
-  const stream = streamList.find((candidate) => candidate.id === streamId) ?? streamList[0];
-  const record = useRecords(
-    projectId,
-    resource?.id ?? "",
-    { page: 0, size: 1, q: "" },
-    kind === "RESOURCE" && resource !== undefined,
-  ).data?.content[0];
-  const everySeconds = every * UNIT_SECONDS[unit];
-  const streamTypes = stream
-    ? [...new Set([stream.eventName, ...stream.notices.map((notice) => notice.name)])]
-    : [];
-
-  const trigger: WebhookTrigger | null = (() => {
-    switch (kind) {
-      case "RESOURCE": {
-        return resource && events.length > 0
-          ? { kind, resourcePath: resource.basePath, events }
-          : null;
-      }
-      case "STREAM": {
-        return stream
-          ? { kind, streamId: stream.id, eventType: eventType === ANY ? null : eventType }
-          : null;
-      }
-      case "SCHEDULE": {
-        return Number.isInteger(everySeconds) &&
-          everySeconds >= EVERY_MIN &&
-          everySeconds <= EVERY_MAX
-          ? { kind, everySeconds }
-          : null;
-      }
-      case "MANUAL": {
-        break;
-      }
-    }
-    return { kind: "MANUAL" };
-  })();
-
-  // What the preview sends: the type of event and the data of what triggers it.
-  const preview = useMemo((): { type: string; data: Record<string, unknown> } => {
-    switch (kind) {
-      case "RESOURCE": {
-        const slug = (resource?.basePath ?? "/records").slice(1).replaceAll("/", ".");
-        return {
-          type: `${slug}.${(events[0] ?? "CREATED").toLowerCase()}`,
-          data: record ?? {},
-        };
-      }
-      case "STREAM": {
-        const type = eventType === ANY ? (stream?.eventName ?? "update") : eventType;
-        // With notices, the stream's own type field already says which event it is.
-        const sample = !stream
-          ? {}
-          : stream.notices.length > 0
-            ? { ...stream.sample, [stream.typeField]: type }
-            : stream.sample;
-        return { type, data: sample };
-      }
-      case "SCHEDULE": {
-        return { type: "schedule.tick", data: { everySeconds } };
-      }
-      case "MANUAL": {
-        break;
-      }
-    }
-    return { type: "manual.sent", data: {} };
-  }, [kind, resource, events, record, eventType, stream, everySeconds]);
+  const trigger =
+    chosen ??
+    triggerOf(
+      resources.length > 0 ? "RESOURCE" : streams.length > 0 ? "STREAM" : "SCHEDULE",
+      resources,
+      streams,
+    );
+  const sample = useTriggerSample(projectId, trigger, NO_DATA);
 
   const nameError = submitted && !name.trim() ? t("errors.required") : undefined;
   const urlError =
@@ -284,7 +122,7 @@ export function NewWebhookDialog({
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
-    if (!name.trim() || !isHttpUrl(url.trim()) || !trigger) return;
+    if (!name.trim() || !isHttpUrl(url.trim()) || triggerProblem(trigger)) return;
     create.mutate(
       {
         name: name.trim(),
@@ -301,13 +139,6 @@ export function NewWebhookDialog({
       },
     );
   };
-
-  const toggleEvent = (option: WebhookResourceEvent) =>
-    setEvents((current) =>
-      current.includes(option)
-        ? current.filter((candidate) => candidate !== option)
-        : EVENTS.filter((candidate) => candidate === option || current.includes(candidate)),
-    );
 
   return (
     <DialogPrimitive.Portal>
@@ -374,142 +205,13 @@ export function NewWebhookDialog({
                 name="webhook-icon"
               />
 
-              <KindCards value={kind} onChange={setKind} />
-
-              {kind === "RESOURCE" &&
-                (resourceList.length === 0 ? (
-                  <p className="text-sm text-fg-muted">{t("webhooks.create.noResources")}</p>
-                ) : (
-                  <div className="flex flex-col gap-5">
-                    <Field label={t("webhooks.create.resource")}>
-                      {(control) => (
-                        <Select
-                          {...control}
-                          value={resource?.id ?? ""}
-                          onValueChange={setResourceId}
-                          options={resourceList.map((candidate) => ({
-                            value: candidate.id,
-                            label: `${candidate.name}  ${candidate.basePath}`,
-                          }))}
-                          size="lg"
-                          className="rounded-xl"
-                        />
-                      )}
-                    </Field>
-                    <fieldset className="flex flex-col gap-2">
-                      <legend className="mb-2 text-sm font-medium">
-                        {t("webhooks.create.events")}
-                      </legend>
-                      <div className="flex flex-wrap gap-2">
-                        {EVENTS.map((option) => {
-                          const on = events.includes(option);
-                          return (
-                            <label
-                              key={option}
-                              className={cn(
-                                "flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm transition-colors",
-                                "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
-                                on
-                                  ? "border-brand bg-brand-soft/40 font-medium text-fg"
-                                  : "border-line text-fg-muted hover:border-line-strong",
-                              )}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={on}
-                                onChange={() => toggleEvent(option)}
-                                className="sr-only"
-                              />
-                              {t(`webhooks.create.eventNames.${option}`)}
-                            </label>
-                          );
-                        })}
-                      </div>
-                      {submitted && events.length === 0 && (
-                        <p className="text-xs text-danger">{t("webhooks.create.noEvents")}</p>
-                      )}
-                    </fieldset>
-                  </div>
-                ))}
-
-              {kind === "STREAM" &&
-                (streamList.length === 0 ? (
-                  <p className="text-sm text-fg-muted">{t("webhooks.create.noStreams")}</p>
-                ) : (
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <Field label={t("webhooks.create.stream")}>
-                      {(control) => (
-                        <Select
-                          {...control}
-                          value={stream?.id ?? ""}
-                          onValueChange={(next) => {
-                            setStreamId(next);
-                            setEventType(ANY);
-                          }}
-                          options={streamList.map((candidate) => ({
-                            value: candidate.id,
-                            label: candidate.name,
-                          }))}
-                          size="lg"
-                          className="rounded-xl"
-                        />
-                      )}
-                    </Field>
-                    <Field label={t("webhooks.create.eventType")}>
-                      {(control) => (
-                        <Select
-                          {...control}
-                          value={eventType}
-                          onValueChange={setEventType}
-                          options={[
-                            { value: ANY, label: t("webhooks.create.anyEvent") },
-                            ...streamTypes.map((type) => ({ value: type, label: type })),
-                          ]}
-                          size="lg"
-                          className="rounded-xl"
-                        />
-                      )}
-                    </Field>
-                  </div>
-                ))}
-
-              {kind === "SCHEDULE" && (
-                <Field
-                  label={t("webhooks.create.every")}
-                  error={
-                    submitted && trigger === null ? t("webhooks.create.everyInvalid") : undefined
-                  }
-                >
-                  {(control) => (
-                    <div className="flex items-center gap-2">
-                      <div className="w-28">
-                        <NumberInput
-                          id={control.id}
-                          value={every}
-                          onChange={setEvery}
-                          min={1}
-                          max={EVERY_MAX}
-                          invalid={submitted && trigger === null}
-                        />
-                      </div>
-                      <SegmentedControl
-                        legend={t("webhooks.create.unit")}
-                        name="webhook-unit"
-                        value={unit}
-                        onChange={setUnit}
-                        options={UNITS.map((option) => ({
-                          value: option,
-                          label: t(`webhooks.create.units.${option}`),
-                        }))}
-                      />
-                    </div>
-                  )}
-                </Field>
-              )}
-
-              {kind === "MANUAL" && (
-                <p className="text-sm text-fg-muted">{t("webhooks.create.manualHint")}</p>
-              )}
+              <TriggerEditor
+                value={trigger}
+                onChange={setTrigger}
+                projectId={projectId}
+                showErrors={submitted}
+                name="new-webhook"
+              />
             </div>
 
             <div className="flex flex-col gap-5">
@@ -517,7 +219,7 @@ export function NewWebhookDialog({
                 {t("webhooks.create.startActive")}
                 <Switch checked={active} onCheckedChange={setActive} />
               </label>
-              <RequestPreview url={url.trim()} type={preview.type} data={preview.data} />
+              <RequestPreview url={url.trim()} type={defaultEventType(trigger)} sample={sample} />
             </div>
           </div>
         </form>

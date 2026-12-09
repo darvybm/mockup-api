@@ -2636,7 +2636,6 @@
       "saved": "Webhook guardado",
       "copyUrl": "Copiar la URL",
       "rate": "{{value}} % bien en 24 h",
-      "comingIn": "Esta pestaña se diseña en la fase {{phase}}.",
       "loadError": "No se pudo cargar el webhook.",
       "notFoundTitle": "Este webhook no existe",
       "notFoundDescription": "Puede que lo hayan borrado o que la dirección no sea correcta.",
@@ -2749,7 +2748,10 @@
         "multiplierHelp": "Cada espera es la anterior por este número, para no saturar una app que está caída. Con 1, todas las esperas son iguales.",
         "timeline": "Intentos de un evento y las esperas entre ellos",
         "once": "Un solo intento: si tu app falla, el evento se pierde.",
-        "givesUp": "Si tu app sigue fallando, se rinde tras {{time}}."
+        "givesUp": "Si tu app sigue fallando, se rinde tras {{time}}.",
+        "attempt": "Intento {{n}}",
+        "atOnce": "Al instante",
+        "waited": "+{{time}}"
       },
       "signature": {
         "title": "Firma",
@@ -2884,6 +2886,36 @@
           "badge": "Ráfaga"
         }
       }
+    },
+    "settings": {
+      "identity": "Identidad",
+      "identityDescription": "Cómo se llama el webhook en el panel y a qué dirección envía.",
+      "name": "Nombre",
+      "icon": "Icono",
+      "url": "URL de destino",
+      "urlHelp": "La dirección de tu app que recibe cada evento. Puede ser local, como http://localhost:3000/webhooks.",
+      "trigger": "Cuándo se envía",
+      "triggerDescription": "Qué hace que el webhook envíe un evento. Siempre puedes enviarlo también a mano.",
+      "triggerChanged": "Las variantes del contenido usan los datos del disparador anterior. Revisa sus reglas.",
+      "testing": "Pruebas",
+      "testingDescription": "Para que tus pruebas automáticas disparen el webhook cuando lo necesiten y comprueben qué llegó.",
+      "controlApi": {
+        "example": "Enviar un evento",
+        "endpoints": {
+          "send": "Envía un evento ahora. Con data en el cuerpo, la usa en lugar del ejemplo.",
+          "pause": "Pausa el webhook: deja de enviar hasta que lo reanudes.",
+          "resume": "Lo reanuda.",
+          "deliveries": "Devuelve las últimas entregas, para comprobar qué recibió tu app."
+        }
+      },
+      "danger": "Zona de peligro",
+      "dangerDescription": "Acciones que no se pueden deshacer.",
+      "delete": "Eliminar webhook",
+      "deleteDescription": "Deja de enviar eventos y se borra su historial de entregas.",
+      "deleteTitle": "¿Eliminar {{name}}?",
+      "deleted": "Webhook eliminado",
+      "deleteError": "No se pudo eliminar el webhook.",
+      "fix": "Revisa la configuración del webhook antes de guardar."
     }
   }
 }

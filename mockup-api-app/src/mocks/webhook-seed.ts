@@ -1,6 +1,7 @@
 import { fakerES_MX as faker } from "@faker-js/faker";
 
 import { previewOf } from "@/features/webhooks/webhook-content";
+import { defaultEventType } from "@/features/webhooks/webhook-trigger";
 import type { Schemas } from "@/lib/api/client";
 
 import type {
@@ -52,14 +53,9 @@ export const defaultSignature = (): Signature => ({
 
 /** What a new webhook sends until its content is set: the trigger's own event, wrapped. */
 export function defaultContent(trigger: Trigger, resourcePath?: string): Content {
-  const eventType =
-    trigger.kind === "RESOURCE"
-      ? `${(resourcePath ?? trigger.resourcePath).slice(1).replaceAll("/", ".")}.${trigger.events[0]?.toLowerCase() ?? "created"}`
-      : trigger.kind === "STREAM"
-        ? (trigger.eventType ?? "update")
-        : trigger.kind === "SCHEDULE"
-          ? "schedule.tick"
-          : "manual.sent";
+  const eventType = defaultEventType(
+    trigger.kind === "RESOURCE" && resourcePath ? { ...trigger, resourcePath } : trigger,
+  );
   return {
     eventType,
     envelope: "STANDARD",

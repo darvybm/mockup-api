@@ -125,26 +125,28 @@ function RetryTimeline({ waits, timeoutMs }: { waits: number[]; timeoutMs: numbe
   return (
     <figure className="flex flex-col gap-3 rounded-xl bg-canvas/60 p-4">
       <figcaption className="sr-only">{t("webhooks.delivery.retries.timeline")}</figcaption>
-      <ol className="scrollbar-none flex w-full items-start overflow-x-auto pb-1">
-        {[0, ...waits].map((wait, index) => (
-          // oxlint-disable-next-line no-array-index-key -- attempts are their place in the line
-          <li key={index} className={cn("flex items-start", index > 0 && "min-w-16 flex-1")}>
-            {index > 0 && (
-              <span className="flex flex-1 flex-col items-center gap-1 px-1 pt-[3px]">
-                <span className="h-px w-full bg-line-strong" />
-                <span className="text-[11px] whitespace-nowrap text-fg-muted tabular-nums">
-                  {durationLabel(wait)}
-                </span>
+      <ol className="flex flex-col">
+        {[0, ...waits].map((wait, index, all) => {
+          // When it goes out, counted from the first attempt.
+          const at = all.slice(0, index + 1).reduce((sum, value) => sum + value, 0);
+          return (
+            <li
+              // oxlint-disable-next-line no-array-index-key -- attempts are their place in the list
+              key={index}
+              className="grid grid-cols-[4.5rem_6.5rem_minmax(0,1fr)] items-baseline gap-3 border-b border-line py-1.5 text-sm tabular-nums last:border-b-0 sm:grid-cols-[5.5rem_7.5rem_minmax(0,1fr)]"
+            >
+              <span className="text-fg-muted">
+                {t("webhooks.delivery.retries.attempt", { n: index + 1 })}
               </span>
-            )}
-            <span className="flex flex-col items-center gap-1.5">
-              <span
-                className={cn("size-[7px] rounded-full", index === 0 ? "bg-brand" : "bg-fg-subtle")}
-              />
-              <span className="text-xs font-medium text-fg tabular-nums">{index + 1}</span>
-            </span>
-          </li>
-        ))}
+              <span className={cn("font-medium", index === 0 ? "text-brand-text" : "text-fg")}>
+                {index === 0 ? t("webhooks.delivery.retries.atOnce") : durationLabel(at)}
+              </span>
+              <span className="text-xs whitespace-nowrap text-fg-subtle">
+                {index > 0 && t("webhooks.delivery.retries.waited", { time: durationLabel(wait) })}
+              </span>
+            </li>
+          );
+        })}
       </ol>
       <p className="text-xs text-fg-muted">
         {waits.length === 0
