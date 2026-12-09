@@ -1,15 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  IconClose,
-  IconCode,
-  IconCopy,
-  IconGlobe,
-  IconServer,
-  IconTerminal,
-  NavStreams,
-} from "@/components/icons";
+import { IconClose, IconCopy, NavStreams } from "@/components/icons";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -20,7 +12,8 @@ import { LiveBars } from "@/components/ui/LiveBars";
 import { cn } from "@/lib/cn";
 
 import { useDisconnectClient, useStreamClients, type StreamClient, type StreamDetail } from "./api";
-import { describeAgent, lasted } from "./client-agent";
+import { ClientDrawer } from "./ClientDrawer";
+import { AGENT_ICONS, describeAgent, lasted } from "./client-agent";
 import { NUMBER, rateOf, streamUrl } from "./stream-format";
 import { ratesAround, useLiveSeries, useNow } from "./stream-live";
 import { SHELL_TOOL, SNIPPET_FORMATS, streamSnippet, type SnippetFormat } from "./stream-snippets";
@@ -39,13 +32,6 @@ const CONTROLS = {
   ],
 } as const;
 
-const AGENT_ICONS = {
-  browser: IconGlobe,
-  cli: IconTerminal,
-  library: IconCode,
-  service: IconServer,
-} as const;
-
 const BARS = 10;
 
 /**
@@ -56,6 +42,7 @@ function ClientRow({
   client,
   fetchedAt,
   running,
+  onOpen,
   onDisconnect,
   disconnecting,
 }: {
@@ -63,6 +50,7 @@ function ClientRow({
   /** When the list was read: the count goes on from there. */
   fetchedAt: number;
   running: boolean;
+  onOpen: () => void;
   onDisconnect: () => void;
   disconnecting: boolean;
 }) {
@@ -80,38 +68,45 @@ function ClientRow({
   const bars = useLiveSeries(ratesAround(perSecond, BARS), running, 60);
 
   return (
-    <li className="group flex gap-3 py-3.5 first:pt-0 last:pb-0">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-subtle text-fg-muted">
-        <AgentIcon className="size-[18px]" aria-hidden />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="truncate text-sm font-medium" title={client.agent}>
-            {agent.name}
+    <li className="group flex gap-1 py-2 first:pt-0 last:pb-0">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={t("streams.connection.openClient", { address: client.address })}
+        className="-ml-2 flex min-w-0 flex-1 gap-3 rounded-xl p-2 text-left transition-colors hover:bg-subtle"
+      >
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-subtle text-fg-muted">
+          <AgentIcon className="size-[18px]" aria-hidden />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="truncate text-sm font-medium" title={client.agent}>
+              {agent.name}
+            </span>
+            <span
+              className="shrink-0 text-xs text-fg-subtle tabular-nums"
+              title={t("streams.connection.connectedFor")}
+            >
+              {lasted(now - connectedAt)}
+            </span>
           </span>
-          <span
-            className="shrink-0 text-xs text-fg-subtle tabular-nums"
-            title={t("streams.connection.connectedFor")}
-          >
-            {lasted(now - connectedAt)}
+          <span className="truncate font-mono text-xs text-fg-muted">{client.address}</span>
+          <span className="mt-1 flex items-center gap-2 text-xs text-fg-muted tabular-nums">
+            <span className="font-medium text-fg">
+              {t("streams.connection.received", { count: events, events: NUMBER.format(events) })}
+            </span>
+            <MiniBars values={bars} live={running} className="ml-auto" />
+            <span className="text-right whitespace-nowrap">{rateOf(perSecond * 60, t)}</span>
           </span>
         </span>
-        <span className="truncate font-mono text-xs text-fg-muted">{client.address}</span>
-        <span className="mt-1 flex items-center gap-2 text-xs text-fg-muted tabular-nums">
-          <span className="font-medium text-fg">
-            {t("streams.connection.received", { count: events, events: NUMBER.format(events) })}
-          </span>
-          <MiniBars values={bars} live={running} className="ml-auto" />
-          <span className="text-right whitespace-nowrap">{rateOf(perSecond * 60, t)}</span>
-        </span>
-      </span>
+      </button>
       <button
         type="button"
         onClick={onDisconnect}
         disabled={disconnecting}
         aria-label={t("streams.connection.disconnect", { address: client.address })}
         title={t("streams.connection.disconnect", { address: client.address })}
-        className="-mr-1 grid size-7 shrink-0 place-items-center self-start rounded-lg text-fg-subtle opacity-0 transition group-hover:opacity-100 hover:bg-subtle hover:text-danger focus-visible:opacity-100"
+        className="mt-2 -mr-1 grid size-7 shrink-0 place-items-center self-start rounded-lg text-fg-subtle opacity-0 transition group-hover:opacity-100 hover:bg-subtle hover:text-danger focus-visible:opacity-100"
       >
         <IconClose className="size-4" aria-hidden />
       </button>
@@ -126,6 +121,15 @@ function Clients({ projectId, stream }: { projectId: string; stream: StreamDetai
   const disconnect = useDisconnectClient(projectId, stream.id);
   const list = clients.data ?? [];
   const running = stream.status === "RUNNING";
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = list.find((client) => client.id === openId);
+  const drop = (client: StreamClient, then?: () => void) =>
+    disconnect.mutate(client.id, {
+      onSuccess: () => {
+        then?.();
+        toast.success(t("streams.connection.disconnected"), client.address);
+      },
+    });
 
   return (
     <aside className="flex flex-col gap-5 rounded-2xl bg-surface p-5 shadow-card lg:sticky lg:top-36">
@@ -149,15 +153,22 @@ function Clients({ projectId, stream }: { projectId: string; stream: StreamDetai
               fetchedAt={clients.dataUpdatedAt}
               running={running}
               disconnecting={disconnect.isPending}
-              onDisconnect={() =>
-                disconnect.mutate(client.id, {
-                  onSuccess: () =>
-                    toast.success(t("streams.connection.disconnected"), client.address),
-                })
-              }
+              onOpen={() => setOpenId(client.id)}
+              onDisconnect={() => drop(client)}
             />
           ))}
         </ul>
+      )}
+      {open && (
+        <ClientDrawer
+          projectId={projectId}
+          streamId={stream.id}
+          typeField={stream.notices.length > 0 ? stream.typeField : null}
+          client={open}
+          onClose={() => setOpenId(null)}
+          disconnecting={disconnect.isPending}
+          onDisconnect={() => drop(open, () => setOpenId(null))}
+        />
       )}
     </aside>
   );

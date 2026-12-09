@@ -2,12 +2,13 @@ import { cn } from "@/lib/cn";
 
 /**
  * The brand stroke under the headline: three dots, then a line that turns down into an arrow,
- * echoing the logo. The dots pop in and the line draws itself once, on load.
+ * echoing the logo. The dots pop in and the line draws itself once, on load. The view box is cropped
+ * to the drawing, so its edges line up with whatever it is placed under.
  */
 export function DrawnArrow({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 320 56"
+      viewBox="2.4 0 307.3 56"
       fill="none"
       aria-hidden
       className={cn("overflow-visible text-brand", className)}

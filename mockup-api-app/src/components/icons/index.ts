@@ -44,6 +44,7 @@ export { default as TabBehavior } from "~icons/solar/stopwatch-linear";
 export { default as TabFields } from "~icons/solar/list-linear";
 export { default as TabData } from "~icons/solar/database-linear";
 export { default as TabSettings } from "~icons/solar/tuning-2-linear";
+export { default as TabSource } from "~icons/solar/transmission-linear";
 
 // Empty states (line icons, quiet like the rest of the UI)
 export { default as IllustrationFolder } from "~icons/solar/folder-linear";
@@ -73,6 +74,11 @@ export { default as IconCollapse } from "~icons/solar/double-alt-arrow-left-line
 export { default as IconChevronUp } from "~icons/solar/alt-arrow-up-linear";
 export { default as IconGrip } from "~icons/tabler/grip-vertical";
 export { default as IconSave } from "~icons/solar/diskette-linear";
+export { default as IconDownload } from "~icons/solar/download-minimalistic-linear";
+export { default as IconUpload } from "~icons/solar/upload-minimalistic-linear";
+export { default as IconReplay } from "~icons/solar/play-stream-linear";
+export { default as IconRepeat } from "~icons/solar/repeat-linear";
+export { default as IconFile } from "~icons/solar/file-text-linear";
 export { default as IconUndo } from "~icons/solar/undo-left-linear";
 export { default as IconChevronDown } from "~icons/solar/alt-arrow-down-linear";
 export { default as IconChevronRight } from "~icons/solar/alt-arrow-right-linear";

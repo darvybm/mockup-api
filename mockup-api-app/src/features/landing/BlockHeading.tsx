@@ -11,7 +11,6 @@ export interface SellingPoint {
 }
 
 interface BlockHeadingProps {
-  label: string;
   title: ReactNode;
   highlight: string;
   description: string;
@@ -22,13 +21,11 @@ interface BlockHeadingProps {
 }
 
 /**
- * Heading of a highlighted feature block: a mono label with the brand's three dots, a two-tone
- * headline (statement in full colour, promise in grey), the description and compact selling
+ * Heading of a highlighted feature block: a two-tone headline (statement in full colour, promise in grey), the description and compact selling
  * points as pills (their full sentence shows on hover and is read by screen readers) and an
  * optional call to action.
  */
 export function BlockHeading({
-  label,
   title,
   highlight,
   description,
@@ -38,17 +35,14 @@ export function BlockHeading({
 }: BlockHeadingProps) {
   return (
     <div className="flex flex-col gap-4 px-1">
-      <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-        <span aria-hidden className="inline-flex gap-0.75">
-          <span className="size-1 rounded-full bg-brand" />
-          <span className="size-1 rounded-full bg-brand/70" />
-          <span className="size-1 rounded-full bg-brand/40" />
-        </span>
-        {label}
-        {inDevelopment && <InDevelopment />}
-      </span>
       <h3 className="max-w-md text-[26px] leading-[1.2] font-semibold tracking-tight sm:text-[28px]">
         {title} <span className="font-medium text-fg-subtle">{highlight}</span>
+        {inDevelopment && (
+          <>
+            {" "}
+            <InDevelopment />
+          </>
+        )}
       </h3>
       <p className="max-w-md text-[15px] leading-relaxed text-fg-muted">{description}</p>
       {points && (

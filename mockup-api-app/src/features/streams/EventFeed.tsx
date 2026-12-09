@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { IconClose, IconCopy, IconPause, IconPlay } from "@/components/icons";
+import { IconClose, IconCopy, IconPause, IconPlay, IconSearch } from "@/components/icons";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 import { toast } from "@/components/ui/toast";
 import { LiveBars } from "@/components/ui/LiveBars";
 import { cn } from "@/lib/cn";
 
 import type { StreamSummary } from "./api";
-import { NUMBER } from "./stream-format";
+import { brief, clock, NUMBER } from "./stream-format";
 import { prefersLessMotion } from "./stream-live";
 
 /** Lines kept in the list, and events kept waiting to be shown. */
@@ -21,11 +22,25 @@ const MAX_BATCH = 25;
 /** Fields shown on a line, besides the entity. */
 const LINE_FIELDS = 3;
 const ALL = "__all__";
+/** Share of events that are notices, sent when something happens, not with the rhythm. */
+const OCCASIONAL_SHARE = 0.08;
+
+/** Puts the cursor in the search box when it opens. */
+const focusOnMount = (input: HTMLInputElement | null) => {
+  input?.focus();
+};
+
+/** Whether an event holds the text searched, in a field's name or value. */
+function matches(event: { body: Record<string, unknown> }, query: string) {
+  return query === "" || JSON.stringify(event.body).toLowerCase().includes(query);
+}
 
 interface FeedEvent {
   seq: number;
   at: Date;
   entity: string | null;
+  /** Its type's name; null when the stream has one kind of event. */
+  type: string | null;
   body: Record<string, unknown>;
 }
 
@@ -49,6 +64,20 @@ function entitiesOf(stream: StreamSummary, field: string | null): string[] {
   );
 }
 
+/**
+ * What the next event is: now and then a notice, otherwise a regular event; null when the
+ * stream has no notices and its events need no name.
+ */
+function typeOf(stream: StreamSummary): string | null {
+  // Only a stream of its own fields sends notices; the others keep them for when they switch back.
+  const notices = stream.source === "FIELDS" ? stream.notices : [];
+  if (notices.length === 0) return null;
+  if (Math.random() < OCCASIONAL_SHARE) {
+    return notices[Math.floor(Math.random() * notices.length)]?.name ?? null;
+  }
+  return stream.eventName;
+}
+
 /** One event built from the stream's sample: its chart field moves and its entity changes. */
 function eventOf(
   stream: StreamSummary,
@@ -57,8 +86,10 @@ function eventOf(
   entities: string[],
 ): FeedEvent {
   const entity = entities.length > 0 ? entities[Math.floor(Math.random() * entities.length)] : null;
+  const type = typeOf(stream);
+  const sample = (type && stream.noticeSamples[type]) || stream.sample;
   const body = Object.fromEntries(
-    Object.entries(stream.sample).map(([name, value]) => {
+    Object.entries(sample).map(([name, value]) => {
       if (name === stream.chartField && typeof value === "number") {
         const spread = Math.max(Math.abs(value) * 0.05, 1);
         return [name, Math.round((value + (Math.random() - 0.5) * 2 * spread) * 100) / 100];
@@ -67,19 +98,7 @@ function eventOf(
       return [name, value];
     }),
   );
-  return { seq, at: new Date(), entity: entity ?? null, body };
-}
-
-const clock = (at: Date, withMs = false) =>
-  at.toLocaleTimeString("es", { hour12: false }) +
-  (withMs ? `.${String(at.getMilliseconds()).padStart(3, "0")}` : "");
-
-/** A value as it reads on a line: short, without quotes. */
-function brief(value: unknown): string {
-  if (typeof value === "number") return NUMBER.format(value);
-  if (typeof value === "string") return value.length > 18 ? `${value.slice(0, 17)}…` : value;
-  if (value === null || typeof value === "boolean") return String(value);
-  return Array.isArray(value) ? "[…]" : "{…}";
+  return { seq, at: new Date(), entity: entity ?? null, type, body };
 }
 
 /**
@@ -94,11 +113,20 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
   const entityField = entityFieldOf(stream);
   const entities = entitiesOf(stream, entityField);
   const [entity, setEntity] = useState(ALL);
+  const [typeFilter, setTypeFilter] = useState(ALL);
+  const types =
+    stream.source === "FIELDS" && stream.notices.length > 0
+      ? [stream.eventName, ...stream.notices.map((notice) => notice.name)]
+      : [];
+  const compact = types.length > 0 && entities.length > 0;
   const [list, setList] = useState<FeedEvent[]>([]);
   const [waiting, setWaiting] = useState(0);
   const [frozen, setFrozen] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [picked, setPicked] = useState<FeedEvent | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
   // Events not shown yet, newest first; the count goes on past the ones kept.
   const queue = useRef<FeedEvent[]>([]);
   const lastSeq = useRef(0);
@@ -107,9 +135,9 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
   const following = entity === ALL ? entities : [entity];
 
   // The stream as last drawn, for the timer: it restarts only when the rate or entities change.
-  const latest = useRef({ stream, entityField, total: entities.length });
+  const latest = useRef({ stream, entityField, total: entities.length, typeFilter, query });
   useEffect(() => {
-    latest.current = { stream, entityField, total: entities.length };
+    latest.current = { stream, entityField, total: entities.length, typeFilter, query };
   });
 
   // Makes events at the stream's rate while it runs, for the entities followed.
@@ -119,18 +147,32 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
     if (!running || prefersLessMotion()) return undefined;
     const followed = followingKey ? followingKey.split(",") : [];
     const timer = setInterval(() => {
-      const { stream: source, entityField: field, total } = latest.current;
+      const {
+        stream: source,
+        entityField: field,
+        total,
+        typeFilter: only,
+        query: text,
+      } = latest.current;
       const share = total > 0 ? followed.length / total : 1;
       owed.current += ((eventsPerMinute * share) / 60_000) * MAKE_EVERY_MS;
       const count = Math.floor(owed.current);
       if (count === 0) return;
       owed.current -= count;
-      const made = Array.from({ length: Math.min(count, MAX_BATCH) }, () => {
-        lastSeq.current += 1;
-        return eventOf(source, lastSeq.current, field, followed);
-      }).toReversed();
+      // Events of other types are made and let go, so a type keeps its share of the rate.
+      const made = Array.from({ length: Math.min(count, MAX_BATCH) }, () =>
+        eventOf(source, 0, field, followed),
+      )
+        .filter((event) => (only === ALL || event.type === only) && matches(event, text))
+        .map((event) => {
+          lastSeq.current += 1;
+          return { ...event, seq: lastSeq.current };
+        })
+        .toReversed();
+      if (made.length === 0) return;
+      const kept = only === ALL && text === "" ? count : made.length;
       queue.current = [...made, ...queue.current].slice(0, WAITING_LENGTH);
-      setWaiting((current) => current + count);
+      setWaiting((current) => current + kept);
     }, MAKE_EVERY_MS);
     return () => clearInterval(timer);
   }, [running, followingKey, eventsPerMinute]);
@@ -156,17 +198,26 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
     setWaiting(0);
   };
 
-  const pickEntity = (next: string) => {
-    setEntity(next);
+  const restart = () => {
     setList([]);
     queue.current = [];
     setWaiting(0);
     setPicked(null);
   };
+  const pickEntity = (next: string) => {
+    setEntity(next);
+    restart();
+  };
+  const pickType = (next: string) => {
+    setTypeFilter(next);
+    restart();
+  };
+
+  const visible = query === "" ? list : list.filter((event) => matches(event, query));
 
   const lineFields = (event: FeedEvent) =>
     Object.entries(event.body)
-      .filter(([name]) => name !== entityField)
+      .filter(([name]) => name !== entityField && !(event.type && name === stream.typeField))
       // The charted field first: it is the one that moves.
       .toSorted(([a], [b]) => Number(b === stream.chartField) - Number(a === stream.chartField))
       .slice(0, LINE_FIELDS);
@@ -181,10 +232,23 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
       )}
     >
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line pr-2 pl-4">
-        <span className="mr-auto inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
+        <span className="mr-auto inline-flex items-center gap-2 text-sm font-semibold text-fg">
           <LiveBars live={running && !stopped} />
           {frozen ? t("streams.feed.frozen") : t("streams.feed.title")}
         </span>
+        {types.length > 0 && (
+          <Select
+            value={typeFilter}
+            onValueChange={pickType}
+            aria-label={t("streams.feed.type")}
+            size="sm"
+            variant="ghost"
+            options={[
+              { value: ALL, label: t("streams.feed.allTypes") },
+              ...types.map((name) => ({ value: name, label: name })),
+            ]}
+          />
+        )}
         {entities.length > 0 && (
           <Select
             value={entity}
@@ -198,22 +262,60 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
             ]}
           />
         )}
+        <button
+          type="button"
+          onClick={() => {
+            if (searching) setSearch("");
+            setSearching(!searching);
+          }}
+          aria-pressed={searching}
+          aria-label={t("streams.feed.search")}
+          title={t("streams.feed.search")}
+          className={cn(
+            "grid size-8 shrink-0 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-subtle hover:text-fg",
+            searching && "bg-subtle text-fg",
+          )}
+        >
+          <IconSearch className="size-4" aria-hidden />
+        </button>
         {running && (
           <button
             type="button"
             onClick={() => setFrozen((current) => !current)}
             aria-pressed={frozen}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-fg-muted transition-colors hover:bg-subtle hover:text-fg"
+            // With two filters there is room only for its icon.
+            aria-label={
+              compact ? (frozen ? t("streams.feed.follow") : t("streams.feed.freeze")) : undefined
+            }
+            title={
+              compact ? (frozen ? t("streams.feed.follow") : t("streams.feed.freeze")) : undefined
+            }
+            className={cn(
+              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg text-xs font-medium text-fg-muted transition-colors hover:bg-subtle hover:text-fg",
+              compact ? "w-8 justify-center" : "px-2.5",
+            )}
           >
             {frozen ? (
               <IconPlay className="size-3.5" aria-hidden />
             ) : (
               <IconPause className="size-3.5" aria-hidden />
             )}
-            {frozen ? t("streams.feed.follow") : t("streams.feed.freeze")}
+            {!compact && (frozen ? t("streams.feed.follow") : t("streams.feed.freeze"))}
           </button>
         )}
       </header>
+
+      {searching && (
+        <div className="shrink-0 border-b border-line p-2">
+          <SearchInput
+            ref={focusOnMount}
+            value={search}
+            onChange={setSearch}
+            label={t("streams.feed.search")}
+            size="sm"
+          />
+        </div>
+      )}
 
       {waiting > 0 && (
         <button
@@ -238,12 +340,16 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
           aria-live="off"
           className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-2 font-mono text-[11px]"
         >
-          {list.length === 0 ? (
+          {visible.length === 0 ? (
             <li className="px-2 py-1 text-fg-subtle">
-              {running ? t("streams.feed.waiting") : t("streams.feed.paused")}
+              {list.length > 0
+                ? t("streams.feed.noMatches")
+                : running
+                  ? t("streams.feed.waiting")
+                  : t("streams.feed.paused")}
             </li>
           ) : (
-            list.map((event) => (
+            visible.map((event) => (
               <li key={event.seq} className="animate-row-in">
                 <button
                   type="button"
@@ -256,6 +362,9 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
                 >
                   <span className="shrink-0 text-fg-subtle tabular-nums">{clock(event.at)}</span>
                   {event.entity && <span className="shrink-0 text-brand-text">{event.entity}</span>}
+                  {event.type && (
+                    <span className="shrink-0 font-semibold text-fg">{event.type}</span>
+                  )}
                   <span className="flex min-w-0 gap-3 overflow-hidden text-fg-muted">
                     {lineFields(event).map(([name, value]) => (
                       <span key={name} className="shrink-0">
@@ -275,6 +384,7 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
         <div className="flex max-h-[45%] shrink-0 flex-col border-t border-line">
           <div className="flex h-10 shrink-0 items-center gap-3 pr-2 pl-4 font-mono text-[11px]">
             {picked.entity && <span className="text-brand-text">{picked.entity}</span>}
+            {picked.type && <span className="font-semibold text-fg">{picked.type}</span>}
             <span className="text-fg-subtle tabular-nums">{clock(picked.at, true)}</span>
             <span className="mr-auto text-fg-subtle tabular-nums">
               {t("streams.feed.seq", { value: picked.seq })}

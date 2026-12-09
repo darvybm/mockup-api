@@ -1,12 +1,14 @@
 import { cn } from "@/lib/cn";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-brand text-brand-fg hover:bg-brand-hover",
   secondary: "border border-line bg-surface text-fg hover:bg-subtle",
   ghost: "text-fg-muted hover:bg-subtle hover:text-fg",
+  /** For actions that delete or throw work away. */
+  danger: "bg-danger-solid text-white hover:bg-danger-solid-hover",
 };
 
 const SIZES: Record<ButtonSize, string> = {

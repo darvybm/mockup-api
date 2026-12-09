@@ -6,13 +6,12 @@ import { ICONS, isIconKey } from "@/components/icons/catalog";
 import { Button } from "@/components/ui/Button";
 import { HelpHint } from "@/components/ui/HelpHint";
 import { Input } from "@/components/ui/Input";
-import { NumberInput } from "@/components/ui/NumberInput";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { IconPicker } from "@/features/projects/AppearancePickers";
 import { SettingRow as Row, SettingsGroup } from "@/features/settings/SettingsSection";
 
 import type { StreamDetail, StreamSchema } from "./api";
-import { MAX_ENTITIES, settingsProblems, type SettingsProblem } from "./stream-settings";
+import { settingsProblems, type SettingsProblem } from "./stream-settings";
 
 const CHANNELS = ["SSE", "WEBSOCKET"] as const;
 
@@ -28,7 +27,7 @@ const Warning = ({ children }: { children: string }) => (
 );
 
 /**
- * A stream's own settings: its name, icon and path, how it sends (channel and entities), and
+ * A stream's own settings: its name, icon and path, how it sends (its channel), and
  * deleting it. They are saved with the rest of the stream, from the header.
  */
 export function SettingsTab({
@@ -55,7 +54,6 @@ export function SettingsTab({
   const set = (patch: Partial<StreamSchema>) => onChange({ ...schema, ...patch });
   const iconKey = isIconKey(schema.icon) ? schema.icon : "chart";
   const GroupIcon = isIconKey(schema.icon) ? ICONS[schema.icon] : NavStreams;
-  const fromResource = schema.source === "RESOURCE";
 
   return (
     <div className="flex flex-col gap-8">
@@ -140,31 +138,6 @@ export function SettingsTab({
             </div>
             {schema.channel !== stream.channel && (
               <Warning>{t("streams.settings.channelChanged")}</Warning>
-            )}
-          </Row>
-          <Row
-            label={t("streams.settings.entities")}
-            htmlFor={`${id}-entities`}
-            hint={
-              <HelpHint label={t("streams.chaos.about", { name: t("streams.settings.entities") })}>
-                {fromResource
-                  ? t("streams.settings.entitiesFromResource")
-                  : t("streams.settings.entitiesHelp")}
-              </HelpHint>
-            }
-          >
-            <fieldset disabled={fromResource} className={fromResource ? "opacity-50" : undefined}>
-              <NumberInput
-                id={`${id}-entities`}
-                value={fromResource ? 1 : schema.entityCount}
-                onChange={(entityCount) => set({ entityCount })}
-                min={1}
-                max={MAX_ENTITIES}
-                invalid={shown("entities")}
-              />
-            </fieldset>
-            {shown("entities") && (
-              <Problem>{t("streams.create.between", { max: MAX_ENTITIES })}</Problem>
             )}
           </Row>
         </div>

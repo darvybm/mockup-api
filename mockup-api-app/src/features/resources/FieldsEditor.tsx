@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -10,6 +10,7 @@ import {
   IconRules,
   IconTemplate,
   IconViewList,
+  TabSource,
 } from "@/components/icons";
 import {
   DropdownMenu,
@@ -18,14 +19,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
 import { HelpHint } from "@/components/ui/HelpHint";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { cn } from "@/lib/cn";
 
 import type { ResourceSummary } from "./api";
-import { applySource, emptySource, hasRules, INPUT_CLASS, showsRules } from "./field-rules";
-import { GeneratorPicker } from "./GeneratorPicker";
+import {
+  applySource,
+  emptySource,
+  hasRules,
+  INPUT_CLASS,
+  isLinkedField,
+  showsRules,
+} from "./field-rules";
+import { GeneratorPicker, type LinkOption } from "./GeneratorPicker";
 import { GENERATORS, ONE_OF, type Generator } from "./generators";
 import { RulesPanel } from "./RulesPanel";
 import {
@@ -40,12 +49,15 @@ import { fromTemplate, toTemplate, type TemplateIssue } from "./template";
 import { TemplateEditor, type TemplateCompletion } from "./TemplateEditor";
 
 const NO_GENERATORS: readonly Generator[] = [];
+const NO_LINKS: readonly LinkOption[] = [];
+/** From this many fields on, the list can be searched by name. */
+const SEARCH_FROM = 12;
 
 /** Types the id field may have. */
 const ID_TYPES: readonly FieldType[] = ["UUID", "INTEGER"];
 
 const ROW_GRID =
-  "grid grid-cols-[1.25rem_minmax(0,1fr)_2.25rem_2.25rem] items-center gap-x-3 gap-y-2 md:grid-cols-[1.25rem_minmax(0,1.1fr)_8.5rem_minmax(0,1.6fr)_3rem_2.25rem_2.25rem]";
+  "grid grid-cols-[1.25rem_minmax(0,1fr)_2.25rem_2.25rem] items-center gap-x-3 gap-y-2 @2xl:grid-cols-[1.25rem_minmax(0,1.1fr)_8.5rem_minmax(0,1.6fr)_3rem_2.25rem_2.25rem]";
 
 type View = "visual" | "template";
 
@@ -74,37 +86,38 @@ const nested = (field: ResourceField) =>
         }
       : null;
 
+/** More for each field of the first level: options in its menu and a note under its row. */
+export interface RowExtras {
+  menu: (field: ResourceField) => ReactNode;
+  note: (field: ResourceField) => ReactNode;
+}
+
 interface ListContext {
   siblings: ResourceSummary[];
   extraGenerators: readonly Generator[];
+  links: readonly LinkOption[];
+  /** Only the fields of the first level whose name has this, lowercase; empty shows all. */
+  filter: string;
   showErrors: boolean;
   /** Path of the name input to focus once it renders, such as "3" or "3.0". */
   focus: string | null;
+  rowExtras: RowExtras | undefined;
   setFocus: (path: string | null) => void;
 }
 
 /**
- * The space between two rows. On hover it opens into a dashed zone that inserts a field there;
- * while a row is dragged every gap opens, and dropping the row on one moves it there.
+ * The space between two rows. While a row is dragged it opens into a dashed zone, and dropping
+ * the row on it moves the row there; otherwise it is only space.
  */
-function InsertGap({
-  onInsert,
-  dragging,
-  onDropRow,
-}: {
-  onInsert: () => void;
-  /** Whether a row is being dragged. */
-  dragging: boolean;
-  onDropRow: () => void;
-}) {
+function DropGap({ dragging, onDropRow }: { dragging: boolean; onDropRow: () => void }) {
   const { t } = useTranslation();
   const [over, setOver] = useState(false);
+  if (!dragging) return <li aria-hidden className="h-2" />;
   return (
-    // A drop target while dragging; the button inside is the interaction otherwise.
+    // A drop target for the row being dragged.
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <li
       onDragOver={(event) => {
-        if (!dragging) return;
         event.preventDefault();
         setOver(true);
       }}
@@ -117,36 +130,18 @@ function InsertGap({
         setOver(false);
         onDropRow();
       }}
-      className={cn(
-        "group/gap relative transition-[height] duration-200 ease-out",
-        dragging ? "h-12" : "h-2 hover:h-12 has-focus-visible:h-12 motion-reduce:transition-none",
-      )}
+      className="relative h-12"
     >
-      <button
-        type="button"
-        onClick={onInsert}
-        tabIndex={dragging ? -1 : 0}
+      <span
         className={cn(
-          "absolute inset-x-0 inset-y-1.5 flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed text-sm font-medium outline-none",
-          "transition-[opacity,background-color,border-color,color] duration-200",
-          dragging
-            ? over
-              ? "border-brand bg-brand-soft/60 text-brand-text opacity-100"
-              : "border-line-strong bg-subtle/40 text-fg-subtle opacity-100"
-            : "border-brand/40 bg-brand-soft/25 text-brand-text opacity-0 group-hover/gap:opacity-100 hover:border-brand/70 hover:bg-brand-soft/45 focus-visible:border-brand focus-visible:opacity-100",
+          "absolute inset-x-0 inset-y-1.5 flex items-center justify-center rounded-xl border-[1.5px] border-dashed text-sm font-medium transition-colors",
+          over
+            ? "border-brand bg-brand-soft/60 text-brand-text"
+            : "border-line-strong bg-subtle/40 text-fg-subtle",
         )}
       >
-        <span
-          className={cn(
-            "grid size-6 place-items-center rounded-full transition-transform duration-300",
-            dragging && !over ? "bg-line text-fg-muted" : "bg-brand text-brand-fg",
-            !dragging && "group-hover/gap:rotate-90",
-          )}
-        >
-          <IconPlus className="size-3.5" aria-hidden />
-        </span>
-        {dragging ? t("resources.field.dropHere") : t("resources.field.insert")}
-      </button>
+        {t("resources.field.dropHere")}
+      </span>
     </li>
   );
 }
@@ -180,6 +175,7 @@ function FieldRow({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rules = !isId && showsRules(field);
+  const linked = isLinkedField(field);
   // At the last level a field cannot hold fields of its own.
   const types = isId
     ? ID_TYPES
@@ -225,39 +221,51 @@ function FieldRow({
           <IconGrip className="size-4" aria-hidden />
         </span>
 
-        <input
-          ref={
-            context.focus === path
-              ? (element) => {
-                  element?.focus();
-                }
-              : undefined
-          }
-          onFocus={() => {
-            if (context.focus === path) context.setFocus(null);
-          }}
-          value={field.name}
-          onChange={(event) => onChange({ ...field, name: event.target.value })}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              onAddAfter();
+        <span className="relative min-w-0">
+          <input
+            ref={
+              context.focus === path
+                ? (element) => {
+                    element?.focus();
+                  }
+                : undefined
             }
-          }}
-          readOnly={isId}
-          spellCheck={false}
-          autoComplete="off"
-          aria-label={t("resources.field.name")}
-          aria-invalid={error !== null}
-          placeholder={t("resources.field.namePlaceholder")}
-          className={cn(
-            INPUT_CLASS,
-            "font-mono",
-            isId && "bg-canvas text-fg-muted hover:border-line",
+            onFocus={() => {
+              if (context.focus === path) context.setFocus(null);
+            }}
+            value={field.name}
+            onChange={(event) => onChange({ ...field, name: event.target.value })}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                onAddAfter();
+              }
+            }}
+            readOnly={isId}
+            spellCheck={false}
+            autoComplete="off"
+            aria-label={t("resources.field.name")}
+            aria-invalid={error !== null}
+            placeholder={t("resources.field.namePlaceholder")}
+            className={cn(
+              INPUT_CLASS,
+              "font-mono",
+              isId && "bg-canvas text-fg-muted hover:border-line",
+              linked && "pr-8",
+            )}
+          />
+          {linked && (
+            <span
+              title={t("resources.field.fromSource")}
+              className="pointer-events-auto absolute top-1/2 right-2.5 -translate-y-1/2 text-brand"
+            >
+              <TabSource className="size-4" aria-hidden />
+              <span className="sr-only">{t("resources.field.fromSource")}</span>
+            </span>
           )}
-        />
+        </span>
 
-        <span className="col-span-3 col-start-2 md:col-span-1 md:col-start-auto">
+        <span className="col-span-3 col-start-2 @2xl:col-span-1 @2xl:col-start-auto">
           <Select
             value={field.type}
             onValueChange={changeType}
@@ -268,13 +276,14 @@ function FieldRow({
           />
         </span>
 
-        <span className="col-span-3 col-start-2 min-w-0 md:col-span-1 md:col-start-auto">
+        <span className="col-span-3 col-start-2 min-w-0 @2xl:col-span-1 @2xl:col-start-auto">
           <GeneratorPicker
             field={field}
             siblings={context.siblings}
             disabled={isId}
             label={t("resources.field.values")}
             extra={context.extraGenerators}
+            links={context.links}
             onPick={(patch, needsRules) => {
               onChange(applySource(field, patch));
               if (needsRules) setOpen(true);
@@ -282,14 +291,14 @@ function FieldRow({
           />
         </span>
 
-        <label className="col-span-3 col-start-2 flex items-center gap-2 text-sm text-fg-muted md:col-span-1 md:col-start-auto md:justify-center">
+        <label className="col-span-3 col-start-2 flex items-center gap-2 text-sm text-fg-muted @2xl:col-span-1 @2xl:col-start-auto @2xl:justify-center">
           <Switch
             checked={field.required}
             onCheckedChange={(required) => onChange({ ...field, required })}
             disabled={isId}
             aria-label={t("resources.field.required")}
           />
-          <span className="md:sr-only">{t("resources.field.required")}</span>
+          <span className="@2xl:sr-only">{t("resources.field.required")}</span>
         </label>
 
         <button
@@ -299,7 +308,7 @@ function FieldRow({
           aria-label={t("resources.field.rules", { name: shownName })}
           title={t("resources.field.rules", { name: shownName })}
           className={cn(
-            "relative col-start-3 row-start-1 grid size-9 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-subtle hover:text-fg md:col-start-auto md:row-start-auto",
+            "relative col-start-3 row-start-1 grid size-9 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-subtle hover:text-fg @2xl:col-start-auto @2xl:row-start-auto",
             open && "bg-subtle text-fg",
             !rules && "invisible",
           )}
@@ -314,17 +323,24 @@ function FieldRow({
           <DropdownMenuTrigger
             disabled={isId}
             aria-label={t("resources.field.more", { name: shownName })}
-            className="col-start-4 row-start-1 grid size-9 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-subtle hover:text-fg disabled:invisible data-[state=open]:bg-subtle md:col-start-auto md:row-start-auto"
+            className="col-start-4 row-start-1 grid size-9 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-subtle hover:text-fg disabled:invisible data-[state=open]:bg-subtle @2xl:col-start-auto @2xl:row-start-auto"
           >
             <IconMore className="size-4" aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-44">
+            <DropdownMenuItem
+              icon={<IconPlus className="size-4" aria-hidden />}
+              onSelect={onAddAfter}
+            >
+              {t("resources.field.addBelow")}
+            </DropdownMenuItem>
             <DropdownMenuItem
               icon={<IconDuplicate className="size-4" aria-hidden />}
               onSelect={onDuplicate}
             >
               {t("resources.field.duplicate")}
             </DropdownMenuItem>
+            {depth === 1 && context.rowExtras?.menu(field)}
             <DropdownMenuItem
               tone="danger"
               icon={<IconDelete className="size-4" aria-hidden />}
@@ -339,6 +355,7 @@ function FieldRow({
       {error && (
         <span className="px-3 text-xs text-danger">{t(`resources.field.errors.${error}`)}</span>
       )}
+      {depth === 1 && context.rowExtras?.note(field)}
       {open && rules && (
         <RulesPanel
           field={field}
@@ -388,6 +405,10 @@ function FieldList({
   return (
     <ul className="flex flex-col">
       {fields.flatMap((field, index) => {
+        // The search filters the first level only; a field shown keeps all of its own.
+        if (depth === 1 && context.filter && !field.name.toLowerCase().includes(context.filter)) {
+          return [];
+        }
         const isId = idField !== null && field.name === idField && fields.indexOf(field) === index;
         const error = context.showErrors ? fieldError(fields, index) : null;
         const children = nested(field);
@@ -463,9 +484,8 @@ function FieldList({
         return index === 0
           ? [row]
           : [
-              <InsertGap
+              <DropGap
                 key={`gap-${path}`}
-                onInsert={() => insertAt(index)}
                 dragging={dragging !== null}
                 onDropRow={() => {
                   // The gap sits before this row; a row moving down lands one place earlier.
@@ -494,6 +514,9 @@ export function FieldsEditor({
   showErrors,
   onBlockingChange,
   extraGenerators = NO_GENERATORS,
+  links = NO_LINKS,
+  actions,
+  rowExtras,
 }: {
   fields: ResourceField[];
   onChange: (fields: ResourceField[]) => void;
@@ -506,6 +529,11 @@ export function FieldsEditor({
   onBlockingChange?: (blocking: boolean) => void;
   /** Generators offered besides the catalog, such as a stream's signals. */
   extraGenerators?: readonly Generator[];
+  /** Values fields can take from elsewhere, such as the source of a stream's events. */
+  links?: readonly LinkOption[];
+  /** More buttons next to "Add field". */
+  actions?: ReactNode;
+  rowExtras?: RowExtras;
 }) {
   const { t } = useTranslation();
   const [view, setView] = useState<View>("visual");
@@ -557,10 +585,26 @@ export function FieldsEditor({
     setView(next);
   };
 
-  const context: ListContext = { siblings, extraGenerators, showErrors, focus, setFocus };
+  // Long lists get a search by name.
+  const [query, setQuery] = useState("");
+  const searchable = fields.length > SEARCH_FROM;
+  const filter = searchable ? query.trim().toLowerCase() : "";
+  const context: ListContext = {
+    siblings,
+    extraGenerators,
+    links,
+    filter,
+    showErrors,
+    focus,
+    setFocus,
+    rowExtras,
+  };
+  const shownCount = filter
+    ? fields.filter((field) => field.name.toLowerCase().includes(filter)).length
+    : fields.length;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="@container flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <SegmentedControl
@@ -592,17 +636,20 @@ export function FieldsEditor({
         </div>
 
         {view === "visual" ? (
-          <button
-            type="button"
-            onClick={() => {
-              onChange([...fields, newField()]);
-              setFocus(String(fields.length));
-            }}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3.5 text-sm font-medium text-fg transition-colors hover:border-line-strong"
-          >
-            <IconPlus className="size-4" aria-hidden />
-            {t("resources.field.add")}
-          </button>
+          <div className="flex items-center gap-2">
+            {actions}
+            <button
+              type="button"
+              onClick={() => {
+                onChange([...fields, newField()]);
+                setFocus(String(fields.length));
+              }}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3.5 text-sm font-medium text-fg transition-colors hover:border-line-strong"
+            >
+              <IconPlus className="size-4" aria-hidden />
+              {t("resources.field.add")}
+            </button>
+          </div>
         ) : (
           blocking && (
             <span className="text-sm text-danger">
@@ -614,7 +661,24 @@ export function FieldsEditor({
 
       {view === "visual" ? (
         <div className="flex flex-col gap-2">
-          <div className={cn(ROW_GRID, "hidden px-3 text-xs font-medium text-fg-subtle md:grid")}>
+          {searchable && (
+            <div className="mb-1 flex items-center gap-3">
+              <div className="max-w-xs flex-1">
+                <SearchInput
+                  value={query}
+                  onChange={setQuery}
+                  label={t("resources.field.search")}
+                  size="sm"
+                />
+              </div>
+              <span className="text-xs text-fg-subtle">
+                {filter
+                  ? t("resources.field.shown", { count: shownCount, total: fields.length })
+                  : t("resources.field.total", { count: fields.length })}
+              </span>
+            </div>
+          )}
+          <div className={cn(ROW_GRID, "hidden px-3 text-xs font-medium text-fg-subtle @2xl:grid")}>
             <span />
             <span>{t("resources.field.name")}</span>
             <span>{t("resources.field.type")}</span>

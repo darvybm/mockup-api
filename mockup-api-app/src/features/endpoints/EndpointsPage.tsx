@@ -181,14 +181,6 @@ export function EndpointsPage() {
         />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
-            <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-              <span aria-hidden className="inline-flex gap-[3px]">
-                <span className="size-1 rounded-full bg-brand" />
-                <span className="size-1 rounded-full bg-brand/70" />
-                <span className="size-1 rounded-full bg-brand/40" />
-              </span>
-              {project.data?.name ?? "…"}
-            </span>
             <span className="flex items-center gap-2">
               <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
                 {t("endpoints.title")}

@@ -68,9 +68,7 @@ export function ConsoleHistory({
         <div className="scrollbar-none flex min-h-0 flex-col gap-5 overflow-y-auto mask-[linear-gradient(#000,#000_calc(100%-32px),transparent)] pb-6">
           {byDay(entries).map(([day, items]) => (
             <section key={day}>
-              <h3 className="px-2 pb-2 text-[11px] font-medium tracking-wide text-fg-subtle uppercase">
-                {dayLabel(day)}
-              </h3>
+              <h3 className="px-2 pb-2 text-xs font-medium text-fg-subtle">{dayLabel(day)}</h3>
               <ul className="divide-y divide-line border-y border-line">
                 {items.map((entry) => {
                   const active = entry.id === current;

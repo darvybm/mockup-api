@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/Select";
 
 import type { StreamDetail } from "./api";
 import { EventFeed } from "./EventFeed";
+import { sourceId } from "./stream-emitter";
 import { agoLabels, NUMBER } from "./stream-format";
 import { ratesAround, tickOf, useLiveSeries, useNow, useWidth } from "./stream-live";
 import { MiniBars } from "./StreamParts";
@@ -17,16 +18,11 @@ const MAX_PILLS = 6;
 const RATE_BARS = 16;
 const CHART_HEIGHT = 320;
 
-/** The names of a stream's entities, from its entity field: "hum-01" to "hum-20". */
+/** The ids of a stream's sources, when its events carry them: "hum-01" to "hum-20". */
 function entitiesOf(stream: StreamDetail): string[] {
   if (stream.source !== "FIELDS" || stream.entityCount < 2) return [];
-  const field = stream.fields.find((candidate) => candidate.generator === "stream.entity");
-  if (!field) return [];
-  const prefix = String(field.args[0] ?? "item-");
-  return Array.from(
-    { length: stream.entityCount },
-    (_, index) => `${prefix}${String(index + 1).padStart(2, "0")}`,
-  );
+  if (!stream.fields.some((candidate) => candidate.generator === "source.id")) return [];
+  return Array.from({ length: stream.entityCount }, (_, index) => sourceId(stream.emitter, index));
 }
 
 /**

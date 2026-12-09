@@ -23,7 +23,7 @@ export function UsageStrip({
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-sm">
-      <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-fg-subtle uppercase">
+      <span className="text-sm font-semibold text-fg">
         {t("endpoints.usage.lastDays", { days: days.length || 7 })}
       </span>
       {usage ? (

@@ -56,7 +56,7 @@ export function LandingPage() {
         </section>
         <BandEdge side="bottom" />
 
-        <section className="relative">
+        <section className="relative overflow-x-clip">
           <FrameLines />
           <div className="mx-auto flex max-w-[1240px] flex-col gap-20 px-4 pt-16 sm:px-6 lg:pt-24">
             <div className="sm:px-8">

@@ -165,7 +165,6 @@ export function DataGenerator() {
       className="grid scroll-mt-28 items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14"
     >
       <BlockHeading
-        label={t("landing.generator.label")}
         title={
           <>
             {t("landing.generator.title")}{" "}

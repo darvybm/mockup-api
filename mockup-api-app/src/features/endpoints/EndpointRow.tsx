@@ -224,7 +224,7 @@ export function EndpointRow({
                 <Button variant="secondary">{t("common.cancel")}</Button>
               </DialogClose>
               <Button
-                className="bg-danger text-white hover:bg-danger/90"
+                variant="danger"
                 disabled={remove.isPending}
                 onClick={() =>
                   remove.mutate(endpoint.id, {

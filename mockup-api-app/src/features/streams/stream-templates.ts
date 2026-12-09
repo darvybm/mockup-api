@@ -3,10 +3,20 @@ import { FIXED, ONE_OF } from "@/features/resources/generators";
 import { newField, type FieldType, type ResourceField } from "@/features/resources/resource-fields";
 import type { Schemas } from "@/lib/api/client";
 
+import type { StateValue, StreamEmitter } from "./stream-emitter";
+
 /** Shorthands for the fields a template's events carry. */
 export const streamField = {
-  entity: (name: string, prefix: string) =>
-    newField({ name, generator: "stream.entity", args: [prefix] }),
+  /** The id of the source that sends the event. */
+  id: (name: string) => newField({ name, generator: "source.id" }),
+  /** One of the source's traits. */
+  trait: (name: string, type: FieldType = "STRING") =>
+    newField({ name, type, generator: "source.trait", args: [name] }),
+  /** One of the source's state values, as it is now. */
+  state: (name: string, type: FieldType = "NUMBER") =>
+    newField({ name, type, generator: "source.state", args: [name] }),
+  /** The state the source is in, such as "charging". */
+  status: (name: string) => newField({ name, generator: "source.status" }),
   wave: (name: string, args: number[]) =>
     newField({ name, type: "NUMBER", generator: "stream.wave", args }),
   walk: (name: string, args: number[]) =>
@@ -19,6 +29,31 @@ export const streamField = {
     newField({ name, type, generator, args }),
 };
 const f = streamField;
+
+/**
+ * A live value of a template's source: its range, where it starts (null for anywhere in the
+ * range) and how much it moves.
+ */
+export const state = (
+  name: string,
+  change: StateValue["change"],
+  [floor, ceiling]: [number, number],
+  start: [number, number] | null,
+  amount: number,
+  extra: Partial<StateValue> = {},
+): StateValue => ({
+  name,
+  startMin: start?.[0] ?? null,
+  startMax: start?.[1] ?? null,
+  change,
+  amount,
+  periodMinutes: 30,
+  floor,
+  ceiling,
+  decimals: 1,
+  unit: null,
+  ...extra,
+});
 
 export type StreamTemplate = Schemas["StreamTemplate"];
 
@@ -45,6 +80,8 @@ export interface TemplateSpec {
   signal: Signal;
   eventsPerMinute: number;
   entityCount: number;
+  /** What sends the events: what each source is and what it keeps over time. */
+  emitter: StreamEmitter;
 }
 
 /** Templates a stream of its own fields starts from, in the order they are offered. */
@@ -53,43 +90,100 @@ export const STREAM_TEMPLATES: Record<StreamTemplate, TemplateSpec> = {
     icon: "chart",
     chartField: "value",
     unit: null,
-    sample: { id: "item-01", value: 50 },
-    fields: [f.entity("id", "item-"), f.wave("value", [50, 10, 4])],
+    sample: { id: "3f6c2a90-8d41-4b7e-a512-6e0c9d3b7f21", value: 50 },
+    // Each event has an id of its own; sources are optional and start off.
+    fields: [newField({ name: "id", type: "UUID" }), f.wave("value", [50, 10, 4])],
     signal: { base: 50, swing: 10, noise: 4 },
     eventsPerMinute: 60,
     entityCount: 1,
+    emitter: {
+      enabled: false,
+      name: "Fuente",
+      icon: "chart",
+      idPrefix: "item-",
+      states: [],
+      seed: 0,
+      pinned: {},
+      traits: [],
+      state: [state("value", "WAVE", [0, 100], [40, 60], 10)],
+    },
   },
   SENSORS: {
     icon: "temperature",
     chartField: "humidity",
     unit: "%",
-    sample: { sensorId: "hum-07", zone: "Invernadero 2", humidity: 63.4, temperature: 22.1 },
+    sample: {
+      sensorId: "hum-07",
+      zone: "Invernadero 2",
+      humidity: 63.4,
+      temperature: 22.1,
+      battery: 87,
+    },
     fields: [
-      f.entity("sensorId", "hum-"),
-      f.oneOf("zone", ["Invernadero 1", "Invernadero 2", "Bodega"]),
-      f.wave("humidity", [62, 6, 1.2, 17, 9]),
-      f.wave("temperature", [22, 2, 0.5]),
-      f.faker("battery", "INTEGER", "number.int", [20, 100]),
+      f.id("sensorId"),
+      f.trait("zone"),
+      f.state("humidity"),
+      f.state("temperature"),
+      f.state("battery", "INTEGER"),
     ],
     signal: { base: 62, swing: 6, noise: 1.2, spikeEvery: 17, spike: 9 },
     eventsPerMinute: 480,
     entityCount: 20,
+    emitter: {
+      enabled: true,
+      name: "Sensor de humedad",
+      icon: "temperature",
+      idPrefix: "hum-",
+      states: [],
+      seed: 0,
+      pinned: {},
+      traits: [
+        f.oneOf("zone", ["Invernadero 1", "Invernadero 2", "Bodega"]),
+        f.oneOf("model", ["HX-100", "HX-200"]),
+        f.fixed("firmware", "2.1"),
+      ],
+      state: [
+        state("humidity", "WAVE", [30, 90], null, 6, {
+          periodMinutes: 60,
+          unit: "%",
+        }),
+        state("temperature", "DRIFT", [-10, 50], [18, 25], 0.05, { unit: "°C" }),
+        state("battery", "DOWN", [0, 100], [70, 100], 1, { decimals: 0, unit: "%" }),
+      ],
+    },
   },
   STOCKS: {
     icon: "trading",
     chartField: "price",
     unit: "USD",
-    sample: { ticker: "ACME", price: 184.22, change: 0.42, volume: 1200, exchange: "NYSE" },
+    sample: { ticker: "ACME", price: 184.22, change: 0.42, volume: 1200, feedId: "feed-01" },
     fields: [
       f.oneOf("ticker", ["ACME", "NOVA", "ORBE", "TSLA"]),
       f.walk("price", [184, 3, 1.6]),
       f.faker("change", "NUMBER", "number.float", [-2, 2, 2]),
       f.faker("volume", "INTEGER", "number.int", [100, 5000]),
-      f.fixed("exchange", "NYSE"),
+      f.id("feedId"),
     ],
     signal: { base: 184, swing: 3, noise: 1.6, walk: true },
     eventsPerMinute: 120,
-    entityCount: 50,
+    entityCount: 2,
+    emitter: {
+      enabled: true,
+      name: "Feed de cotizaciones",
+      icon: "trading",
+      idPrefix: "feed-",
+      states: [],
+      seed: 0,
+      pinned: {},
+      traits: [f.oneOf("exchange", ["NYSE", "NASDAQ"]), f.oneOf("region", ["us-east", "eu-west"])],
+      state: [
+        state("latencyMs", "WAVE", [1, 500], [20, 40], 10, {
+          periodMinutes: 15,
+          decimals: 0,
+          unit: "ms",
+        }),
+      ],
+    },
   },
   TRANSACTIONS: {
     icon: "bank",
@@ -97,7 +191,9 @@ export const STREAM_TEMPLATES: Record<StreamTemplate, TemplateSpec> = {
     unit: "MXN",
     sample: {
       id: "tx-8241",
-      accountId: "acc-1029",
+      terminalId: "pos-03",
+      city: "Monterrey",
+      accountId: "102938",
       type: "transferencia",
       amount: 850.5,
       currency: "MXN",
@@ -105,7 +201,9 @@ export const STREAM_TEMPLATES: Record<StreamTemplate, TemplateSpec> = {
     },
     fields: [
       f.faker("id", "STRING", "string.numeric", [4]),
-      f.entity("accountId", "acc-"),
+      f.id("terminalId"),
+      f.trait("city"),
+      f.faker("accountId", "STRING", "string.numeric", [6]),
       f.oneOf("type", ["transferencia", "pago", "retiro", "deposito"]),
       f.wave("amount", [850, 300, 220, 11, 2400]),
       f.fixed("currency", "MXN"),
@@ -113,7 +211,24 @@ export const STREAM_TEMPLATES: Record<StreamTemplate, TemplateSpec> = {
     ],
     signal: { base: 850, swing: 300, noise: 220, spikeEvery: 11, spike: 2400 },
     eventsPerMinute: 1200,
-    entityCount: 1,
+    entityCount: 12,
+    emitter: {
+      enabled: true,
+      name: "Terminal de pago",
+      icon: "store",
+      idPrefix: "pos-",
+      states: [],
+      seed: 0,
+      pinned: {},
+      traits: [
+        f.faker("merchant", "STRING", "company.name"),
+        f.oneOf("city", ["CDMX", "Monterrey", "Guadalajara"]),
+      ],
+      state: [
+        state("battery", "DOWN", [0, 100], [60, 100], 4, { decimals: 0, unit: "%" }),
+        state("paymentsToday", "UP", [0, 1000], [0, 30], 40, { decimals: 0 }),
+      ],
+    },
   },
   GPS: {
     icon: "truck",
@@ -121,15 +236,37 @@ export const STREAM_TEMPLATES: Record<StreamTemplate, TemplateSpec> = {
     unit: "km/h",
     sample: { vehicleId: "camion-14", lat: 19.43, lng: -99.13, speed: 48, heading: 270 },
     fields: [
-      f.entity("vehicleId", "camion-"),
+      f.id("vehicleId"),
       f.faker("lat", "NUMBER", "location.latitude", [19.3, 19.5, 4]),
       f.faker("lng", "NUMBER", "location.longitude", [-99.2, -99, 4]),
-      f.wave("speed", [48, 14, 5]),
+      f.state("speed", "INTEGER"),
       f.faker("heading", "INTEGER", "number.int", [0, 359]),
     ],
     signal: { base: 48, swing: 14, noise: 5 },
     eventsPerMinute: 600,
     entityCount: 60,
+    emitter: {
+      enabled: true,
+      name: "Rastreador GPS",
+      icon: "truck",
+      idPrefix: "camion-",
+      states: [],
+      seed: 0,
+      pinned: {},
+      traits: [
+        f.faker("driver", "STRING", "person.fullName"),
+        f.oneOf("capacity", ["3.5 t", "10 t", "20 t"]),
+      ],
+      state: [
+        state("speed", "WAVE", [0, 140], [40, 60], 14, {
+          periodMinutes: 20,
+          decimals: 0,
+          unit: "km/h",
+        }),
+        state("fuel", "DOWN", [0, 100], [60, 100], 8, { decimals: 0, unit: "%" }),
+        state("odometer", "UP", [0, 500000], [10000, 90000], 50, { decimals: 0, unit: "km" }),
+      ],
+    },
   },
   LOGS: {
     icon: "server",
@@ -137,13 +274,15 @@ export const STREAM_TEMPLATES: Record<StreamTemplate, TemplateSpec> = {
     unit: "ms",
     sample: {
       service: "api-01",
+      region: "us-east",
       level: "info",
       route: "/orders",
       status: 200,
       latencyMs: 120,
     },
     fields: [
-      f.entity("service", "api-"),
+      f.id("service"),
+      f.trait("region"),
       f.oneOf("level", ["info", "warn", "error"]),
       f.oneOf("route", ["/orders", "/users", "/payments"]),
       f.oneOf("status", [200, 201, 404, 500], "INTEGER"),
@@ -152,6 +291,27 @@ export const STREAM_TEMPLATES: Record<StreamTemplate, TemplateSpec> = {
     signal: { base: 120, swing: 30, noise: 25, spikeEvery: 13, spike: 900, integer: true },
     eventsPerMinute: 1800,
     entityCount: 8,
+    emitter: {
+      enabled: true,
+      name: "Servidor",
+      icon: "server",
+      idPrefix: "api-",
+      states: [],
+      seed: 0,
+      pinned: {},
+      traits: [
+        f.oneOf("region", ["us-east", "eu-west", "sa-east"]),
+        f.oneOf("version", ["1.8.2", "1.9.0"]),
+      ],
+      state: [
+        state("cpu", "WAVE", [0, 100], [25, 55], 20, {
+          periodMinutes: 15,
+          decimals: 0,
+          unit: "%",
+        }),
+        state("memory", "DRIFT", [0, 100], [40, 70], 0.3, { decimals: 0, unit: "%" }),
+      ],
+    },
   },
 };
 

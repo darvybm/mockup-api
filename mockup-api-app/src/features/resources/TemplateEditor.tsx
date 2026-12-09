@@ -162,25 +162,27 @@ export function TemplateEditor({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-xs font-medium text-fg-muted">
-          {t("resources.template.suggestions")}
-        </span>
-        {snippets.map((call) => (
-          <button
-            key={call}
-            type="button"
-            onClick={() => insert(call)}
-            title={t("resources.template.insert")}
-            className={chip}
-          >
-            ${call}
+      {snippets.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs font-medium text-fg-muted">
+            {t("resources.template.suggestions")}
+          </span>
+          {snippets.map((call) => (
+            <button
+              key={call}
+              type="button"
+              onClick={() => insert(call)}
+              title={t("resources.template.insert")}
+              className={chip}
+            >
+              ${call}
+            </button>
+          ))}
+          <button type="button" onClick={showAll} className={cn(chip, "font-sans text-fg")}>
+            {t("resources.template.all")}
           </button>
-        ))}
-        <button type="button" onClick={showAll} className={cn(chip, "font-sans text-fg")}>
-          {t("resources.template.all")}
-        </button>
-      </div>
+        </div>
+      )}
       <div className="overflow-hidden rounded-2xl bg-surface shadow-card">
         <CodeMirror
           value={value}

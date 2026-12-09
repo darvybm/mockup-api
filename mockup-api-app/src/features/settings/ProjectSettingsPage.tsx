@@ -48,14 +48,6 @@ export function ProjectSettingsPage() {
           className="pointer-events-none absolute -inset-x-6 -top-6 h-48 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px]"
         />
         <div className="relative flex flex-col gap-2">
-          <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-            <span aria-hidden className="inline-flex gap-[3px]">
-              <span className="size-1 rounded-full bg-brand" />
-              <span className="size-1 rounded-full bg-brand/70" />
-              <span className="size-1 rounded-full bg-brand/40" />
-            </span>
-            {project.data?.name ?? "…"}
-          </span>
           <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
             {t("nav.settings")}
           </h1>

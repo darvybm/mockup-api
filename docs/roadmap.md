@@ -50,6 +50,47 @@ pueden heredar la autenticación, no pedir ninguna o usar una propia. Al diseña
 recurso tendrá la paginación, los nombres de campos y el envoltorio en "Del proyecto" por defecto,
 con la opción de cambiarlos.
 
+### Notificaciones más cuidadas
+
+Rediseñar las notificaciones (toasts) para que sean mucho más bonitas y coherentes con el resto del
+sistema visual.
+
+### Repositorio de casos de uso
+
+Una sección de la landing con historias de situaciones reales (una flota de repartidores,
+cargadores eléctricos, monitores de pacientes...) que explican paso a paso cómo se resuelven con
+MockupAPI: de qué trata, por qué la fuente, los estados, los campos y los tipos de evento son los
+que son. Cada historia termina con la opción de clonar el proyecto en tu propia instalación.
+
+- Empezar con historias propias, escritas "para dummies", y abrirlo después a la comunidad para
+  que agregue las suyas.
+- Sirve como onboarding: quien llega nuevo entiende el producto viendo casos concretos y arranca
+  con un proyecto funcionando en vez de uno vacío.
+- Necesita definir un formato exportable de proyecto (recursos, endpoints, streams) que la
+  instalación pueda importar; se apoya en "Plantillas de proyecto" y "Duplicar un proyecto".
+- Primeras historias: los streams de ejemplo de Repartidores, Cargadores eléctricos y Monitores
+  de pacientes.
+
+### Streams por MQTT (segunda etapa)
+
+Un canal más para los streams, pensado para IoT (Node-RED, Home Assistant, AWS IoT, paneles
+industriales). No se hace ni en frontend hasta la segunda etapa.
+
+- Modelo distinto a SSE y WebSocket: el cliente no se conecta al stream, se conecta una vez al
+  broker del proyecto y se suscribe a tópicos de uno o varios streams. La UI debe dejarlo claro:
+  opción "MQTT, publica en el broker del proyecto" al elegir canal, una tarjeta "Broker MQTT del
+  proyecto" en la lista de Streams (dirección `mqtt://` y `wss://.../mqtt`, autenticación,
+  clientes) y, en Conexión, los tópicos del stream en vez de su URL.
+- Tópicos derivados de lo que ya existe: `m/<slug>/<stream>/<fuente>/<tipo>`, y el estado de cada
+  fuente publicado retenido en `.../<fuente>/status`. El estado "No envía nada" se apoya en el Last
+  Will del protocolo.
+- Servidor: no incrustar un broker de terceros sino un broker simulado propio sobre
+  `netty-codec-mqtt`. MockupAPI es el único que publica, así que basta con CONNECT con la API key,
+  suscripciones con comodines, QoS 0 y 1, retenidos, Last Will y keepalive. Al ser propio puede
+  portarse mal a propósito (caos: rechazar con códigos, cortar, no confirmar, duplicar).
+- Puerto 1883 (8883 con TLS) opcional; MQTT sobre WebSocket por el puerto HTTPS siempre.
+- Fuera de la primera versión: que los clientes publiquen comandos hacia la fuente.
+
 ### Consola: siguientes pasos
 
 La consola ya envía peticiones reales al mock (en modo mock las responde el navegador), con

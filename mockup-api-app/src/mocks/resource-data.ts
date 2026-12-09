@@ -121,8 +121,11 @@ const CALLS: Record<string, (options: Options) => unknown> = {
     const noise = num(options.noise, 1) * faker.number.float({ min: -1, max: 1 });
     return Math.round((num(options.base, 100) + step + noise) * 100) / 100;
   },
-  "stream.entity": (options) =>
-    `${String(options.prefix ?? "item-")}${String(faker.number.int({ min: 1, max: 20 })).padStart(2, "0")}`,
+  // A source's values: the stream fills them from the source that sends each event.
+  "source.id": () => "item-01",
+  "source.trait": () => "",
+  "source.state": () => 0,
+  "source.status": () => "",
 };
 
 /** Generators the mock knows; the catalog and this table must list the same ones. */

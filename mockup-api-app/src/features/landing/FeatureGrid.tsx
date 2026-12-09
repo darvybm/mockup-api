@@ -15,6 +15,7 @@ import {
 } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { useInView } from "@/lib/use-in-view";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useTicker } from "@/lib/use-ticker";
 
 import { METHOD_FILLS } from "./band";
@@ -314,14 +315,17 @@ const ADVANCE_MS = 4500;
 
 /**
  * The supporting features as a list and a stage: the list names every feature, and the stage
- * shows the live demo of the selected one, enlarged. The selection advances on its own and
- * follows the pointer, clicks and the keyboard.
+ * shows the live demo of the selected one, enlarged. The selection advances on its own until the
+ * visitor takes over: hovering pauses it, and a click or keyboard focus stops it for good. It never
+ * advances under reduced motion.
  */
 export function FeatureGrid() {
   const { t } = useTranslation();
   const { ref, inView } = useInView<HTMLDivElement>(0.2);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   const features = [
     { key: "inspector", icon: FeatureInspector, inDevelopment: true, visual: <InspectorVisual /> },
@@ -365,14 +369,14 @@ export function FeatureGrid() {
     { key: "docs", icon: FeatureDocs, inDevelopment: true, visual: <DocsVisual /> },
   ] as const;
 
-  useTicker(inView && !paused, ADVANCE_MS, () => setActive(nextIndex(features.length)));
+  const advancing = inView && !paused && !stopped && !reducedMotion;
+  useTicker(advancing, ADVANCE_MS, () => setActive(nextIndex(features.length)));
   const current = features[active] ?? features[0];
 
   return (
     <div ref={ref} className="relative flex flex-col gap-10">
       <StageStroke drawn={inView} />
       <BlockHeading
-        label={t("landing.features.label")}
         title={t("landing.features.title")}
         highlight={t("landing.features.highlight")}
         description={t("landing.features.description")}
@@ -397,13 +401,16 @@ export function FeatureGrid() {
                 aria-controls="feature-stage"
                 onClick={() => {
                   setActive(index);
-                  setPaused(true);
+                  setStopped(true);
                 }}
                 onMouseEnter={() => {
                   setActive(index);
                   setPaused(true);
                 }}
-                onFocus={() => setActive(index)}
+                onFocus={() => {
+                  setActive(index);
+                  setStopped(true);
+                }}
                 className="group relative border-b border-[rgb(115_115_115/0.25)] py-3.5 text-left outline-none first:border-t focus-visible:bg-white/3"
               >
                 <span
@@ -436,7 +443,7 @@ export function FeatureGrid() {
                     </span>
                   </span>
                 </span>
-                {selected && !paused && inView && (
+                {selected && advancing && (
                   <span
                     key={active}
                     aria-hidden
@@ -455,6 +462,8 @@ export function FeatureGrid() {
           aria-labelledby={`feature-tab-${current.key}`}
           className="relative grid min-h-[340px] place-items-center overflow-hidden rounded-3xl bg-[#21262E] bg-[radial-gradient(rgb(255_255_255/0.1)_1px,transparent_1px)] bg-size-[16px_16px]"
         >
+          {/* The demo is decorative; screen readers get the feature's description instead. */}
+          <p className="sr-only">{t(`landing.features.${current.key}.description`)}</p>
           <div aria-hidden key={current.key} className="animate-pop-in">
             {/* The demos are drawn for small cards; the stage shows them enlarged. */}
             <div className="relative h-[180px] w-[min(420px,80vw)] origin-center sm:scale-125 lg:scale-[1.4]">

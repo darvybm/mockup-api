@@ -45,6 +45,9 @@
   --mk-success: light-dark(#2f7d5b, #86d5ae);
   --mk-warning: light-dark(#9a6b12, #e8c170);
   --mk-danger: light-dark(#b64235, #f2a08f);
+  /* Fill of destructive buttons: dark enough for white text in both themes. */
+  --mk-danger-solid: light-dark(#b64235, #c4473a);
+  --mk-danger-solid-hover: light-dark(#9c372c, #d0574a);
 
   /* HTTP methods */
   --mk-method-get: light-dark(#2f7d5b, #86d5ae);
@@ -116,6 +119,8 @@
   --color-success: var(--mk-success);
   --color-warning: var(--mk-warning);
   --color-danger: var(--mk-danger);
+  --color-danger-solid: var(--mk-danger-solid);
+  --color-danger-solid-hover: var(--mk-danger-solid-hover);
 
   --color-method-get: var(--mk-method-get);
   --color-method-post: var(--mk-method-post);

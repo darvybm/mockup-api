@@ -34,16 +34,15 @@
     "hero": {
       "highlights": {
         "label": "Lo más importante",
-        "endpoints": "p-endpoints personalizados",
-        "scenarios": "Simulación de escenarios",
-        "data": "Generador de datos realistas",
-        "streaming": "Data streaming en tiempo real"
+        "endpoints": "Mocking de APIs",
+        "streaming": "Streaming de datos",
+        "scenarios": "Simulación de escenarios"
       },
-      "titleStart": "Tu",
-      "titleHighlight": "API",
-      "titleEnd": "lista en",
-      "titleSecondLine": "60 segundos.",
-      "description": "Describe qué datos tiene tu producto y obtén endpoints, datos realistas, paginación y validación al instante, mientras el backend real se construye.",
+      "titleStart": "Simula el flujo\nde tus",
+      "titleHighlight": "datos",
+      "titleEnd": ".",
+      "tagline": "Anticípate a cualquier escenario.",
+      "description": "Simula APIs y flujos de datos para desarrollar, integrar y probar sistemas <em>bajo cualquier condición</em>. Controla respuestas, eventos, latencia y errores desde una plataforma autogestionada.",
       "openConsole": "Entrar a la consola",
       "viewOnGithub": "Open source en GitHub",
       "opensInNewTab": "(se abre en una pestaña nueva)"
@@ -53,7 +52,6 @@
       "titleSecondLine": "Personaliza sin límites.",
       "description": "Dos formas de construir con el mismo peso: genera una API completa a partir de un esquema, o toma el control total de cada endpoint.",
       "resources": {
-        "label": "Recursos",
         "title": "Define tus recursos.",
         "titleHighlight": "Nosotros generamos el resto.",
         "description": "Define los campos o pega un JSON de ejemplo. MockupAPI genera los registros y un CRUD completo con paginación, filtros, orden y validación.",
@@ -74,7 +72,6 @@
         }
       },
       "endpoints": {
-        "label": "p-endpoints",
         "title": "Crea p-endpoints",
         "titleHighlight": "a tu medida, regla por regla.",
         "description": "Endpoints personalizados para cualquier ruta, como la necesites: respuestas condicionales con prioridad, plantillas con datos de la petición, latencia y fallos simulados.",
@@ -84,7 +81,6 @@
     },
     "inDevelopment": "En desarrollo",
     "generator": {
-      "label": "Generador de datos",
       "title": "Adiós,",
       "titleHighlight": "Tus datos de prueba, por fin creíbles.",
       "description": "Llena tu API con datos que tu equipo creerá que salieron de producción: personas, direcciones, pedidos y fechas que encajan entre sí. Elige el idioma, fija una semilla y obtén siempre el mismo conjunto.",
@@ -100,7 +96,6 @@
       "titleAccent": "lorem ipsum"
     },
     "realtime": {
-      "label": "Tiempo real",
       "title": "Datos que no paran.",
       "titleHighlight": "Prueba tu pipeline con streams en vivo.",
       "description": "Alimenta tu pipeline, tu dashboard o tu app con eventos que no dejan de llegar: lecturas de sensores, telemetría o precios. Tú eliges el canal y el ritmo; MockupAPI genera el flujo.",
@@ -116,7 +111,6 @@
       "action": "Construye tu data stream"
     },
     "features": {
-      "label": "Funciones",
       "title": "Y todo lo demás.",
       "highlight": "Lo que hace falta para probar en serio.",
       "description": "Escenarios, reglas, autenticación y plantillas para que tu frontend se enfrente a una API que se comporta como la real, antes de que exista.",
@@ -302,7 +296,6 @@
       "submit": "Crear proyecto",
       "created": "Proyecto creado",
       "nameTaken": "Ya tienes un proyecto con ese nombre.",
-      "label": "Nuevo proyecto",
       "start": "Empezar desde",
       "starts": {
         "blank": "En blanco",
@@ -384,7 +377,6 @@
       "edit": "Editar"
     },
     "edit": {
-      "label": "Editar proyecto",
       "title": "Ajusta tu proyecto",
       "description": "Cambia el nombre, la descripción, el color o el icono. La URL del mock no cambia.",
       "submit": "Guardar cambios",
@@ -474,7 +466,6 @@
       "deleteFailed": "No se pudo eliminar"
     },
     "create": {
-      "label": "Nuevo p-endpoint",
       "title": "Crea un p-endpoint",
       "description": "Define la ruta y sus ajustes básicos. Después podrás añadir respuestas, reglas y latencia.",
       "method": "Método",
@@ -702,7 +693,6 @@
       "noRules": "Una respuesta condicional necesita al menos una regla."
     },
     "unsaved": "Cambios sin guardar",
-    "saved": "Todo guardado",
     "discard": "Descartar",
     "test": {
       "open": "Probar",
@@ -1055,7 +1045,10 @@
       "vehicle.vehicle": "Vehículo",
       "stream.wave": "Señal en onda",
       "stream.walk": "Señal en caminata",
-      "stream.entity": "Entidad"
+      "source.id": "Id de la fuente",
+      "source.trait": "Característica de la fuente",
+      "source.state": "Valor en vivo de la fuente",
+      "source.status": "Estado de la fuente"
     },
     "field": {
       "name": "Nombre",
@@ -1076,7 +1069,6 @@
       "rules": "Reglas de {{name}}",
       "more": "Más acciones de {{name}}",
       "duplicate": "Duplicar",
-      "insert": "Insertar campo aquí",
       "addChild": "Agregar subcampo",
       "subfields_one": "{{count}} subcampo",
       "subfields_other": "{{count}} subcampos",
@@ -1088,7 +1080,14 @@
       "fixedValue": "Valor",
       "unique": "Sin repetir",
       "example": "Ejemplo",
-      "dropHere": "Soltar aquí"
+      "dropHere": "Soltar aquí",
+      "fromSource": "Viene de la fuente",
+      "addBelow": "Agregar debajo",
+      "search": "Buscar campo",
+      "shown_one": "{{count}} de {{total}} campo",
+      "shown_other": "{{count}} de {{total}} campos",
+      "total_one": "{{count}} campo",
+      "total_other": "{{count}} campos"
     },
     "detail": {
       "tabs": {
@@ -1128,7 +1127,8 @@
       "identifier": "Identificadores y códigos",
       "media": "Imágenes y color",
       "other": "Otros",
-      "stream": "Tiempo real"
+      "stream": "Tiempo real",
+      "source": "De la fuente"
     },
     "params": {
       "min": "Mínimo",
@@ -1152,7 +1152,8 @@
       "noise": "Ruido",
       "spikeEvery": "Pico cada (eventos)",
       "spike": "Tamaño del pico",
-      "prefix": "Prefijo"
+      "prefix": "Prefijo",
+      "name": "Nombre"
     },
     "source": {
       "automatic": "Automático",
@@ -1165,7 +1166,18 @@
       "search": "Buscar generador",
       "noResults": "Ningún generador coincide",
       "special": "Básicos",
-      "relations": "Relaciones"
+      "relations": "Relaciones",
+      "fromSource": "De la fuente",
+      "sourceShort": "fuente",
+      "sourceId": "id",
+      "missingLink": "Ya no existe en la fuente",
+      "kinds": {
+        "id": "Id",
+        "trait": "Característica",
+        "state": "Valor en vivo",
+        "status": "Estado"
+      },
+      "status": "estado"
     },
     "views": {
       "label": "Vista de los campos",
@@ -1195,7 +1207,8 @@
         "idMissing": "Falta el campo {{detail}}.",
         "idType": "{{detail}} debe ser \"$uuid\" o \"$integer\" y requerido.",
         "empty": "La plantilla no tiene campos.",
-        "depth": "Demasiados niveles: hasta {{detail}}. Lo más profundo suele ser otro recurso con $ref."
+        "depth": "Demasiados niveles: hasta {{detail}}. Lo más profundo suele ser otro recurso con $ref.",
+        "state": "Valor no válido"
       },
       "suggestions": "Generadores",
       "insert": "Insertar en el cursor",
@@ -1395,8 +1408,8 @@
       "perMinute": "{{count}} ev/min"
     },
     "paused": "Pausado",
-    "entities_one": "{{count}} entidad",
-    "entities_other": "{{count}} entidades",
+    "entities_one": "{{count}} fuente",
+    "entities_other": "{{count}} fuentes",
     "clients_one": "{{count}} cliente",
     "clients_other": "{{count}} clientes",
     "fromResource": "Desde {{name}}",
@@ -1417,14 +1430,18 @@
       "follow": "Seguir",
       "frozen": "Congelado",
       "waiting": "Esperando eventos…",
-      "entity": "Entidad del feed",
+      "entity": "Fuente del feed",
       "allEntities": "Todas",
       "newEvents_one": "+{{value}} evento nuevo",
       "newEvents_other": "+{{value}} eventos nuevos",
       "showAll": "Ver todos",
       "seq": "seq {{value}}",
       "copy": "Copiar",
-      "closeEvent": "Cerrar evento"
+      "closeEvent": "Cerrar evento",
+      "type": "Tipo de evento",
+      "allTypes": "Todos los tipos",
+      "search": "Buscar en los eventos",
+      "noMatches": "Ningún evento coincide con la búsqueda."
     },
     "create": {
       "title": "Nuevo stream",
@@ -1440,6 +1457,10 @@
         "RESOURCE": {
           "label": "Desde un recurso",
           "description": "Usa los campos y registros de un recurso del proyecto."
+        },
+        "REPLAY": {
+          "label": "Reproducir eventos",
+          "description": "Envía los eventos de un archivo tuyo o de una grabación."
         }
       },
       "template": "Plantilla",
@@ -1463,7 +1484,7 @@
       "rateUnit": "Unidad del ritmo",
       "perSecond": "ev/s",
       "perMinute": "ev/min",
-      "entities": "Entidades",
+      "entities": "Fuentes",
       "startRunning": "Empezar activo",
       "preview": "Vista previa",
       "submit": "Crear stream",
@@ -1477,7 +1498,8 @@
     "detail": {
       "tabs": {
         "live": "En vivo",
-        "schema": "Esquema",
+        "emitter": "Fuente",
+        "schema": "Eventos",
         "rhythm": "Ritmo",
         "chaos": "Caos",
         "connection": "Conexión",
@@ -1490,7 +1512,13 @@
       "notFoundTitle": "No encontramos este stream",
       "notFoundDescription": "Puede que se haya eliminado o que la dirección no sea correcta.",
       "backToList": "Volver a streams",
-      "saved": "Stream guardado"
+      "saved": "Stream guardado",
+      "intro": {
+        "emitter": "Una fuente es el dispositivo o proceso que envía los eventos: un sensor, un servidor, un rastreador GPS. Ponle nombre y di cuántas hay, agrega las características que nunca cambian y los valores en vivo que cambian con el tiempo. A la derecha ves cómo queda una de ellas.",
+        "schema": "Aquí defines qué lleva cada evento que reciben los clientes conectados: campos propios, que toman datos de la fuente o generan su propio valor; los registros de un recurso; o eventos tuyos que se reproducen desde un archivo o una grabación. A la derecha ves un ejemplo del evento."
+      },
+      "goTo": "Ir a {{tab}}",
+      "tabProblem": "Tiene algo por revisar"
     },
     "schema": {
       "chart": "La gráfica sigue",
@@ -1504,7 +1532,19 @@
       "editResource": "Editar en Recursos",
       "noFields": "Agrega al menos un campo.",
       "needsResource": "Elige un recurso.",
-      "fixBeforeSave": "Corrige el esquema antes de guardar."
+      "fixBeforeSave": "Corrige el esquema antes de guardar.",
+      "addFromSource": "Agregar desde la fuente",
+      "allLinked": "Todo lo de la fuente ya está en el evento",
+      "linkKinds": {
+        "id": "Id",
+        "trait": "Características",
+        "state": "Valores en vivo",
+        "status": "Estado"
+      },
+      "brokenLinks": "Hay campos que toman algo que ya no existe en la fuente.",
+      "inEvent": "Ya está en el evento",
+      "noResourcesDetail": "Crea uno en Recursos y vuelve: cada evento enviará uno de sus registros.",
+      "goToResources": "Ir a Recursos"
     },
     "rhythm": {
       "mode": "Cómo varía",
@@ -1536,7 +1576,7 @@
       "quiet": "Ritmo fuera de la hora pico",
       "peakHour": "Hora pico",
       "peakFactor": "En la hora pico, el ritmo por",
-      "perEntity": "Cada entidad envía uno cada {{seconds}} s.",
+      "perEntity": "Cada fuente envía uno cada {{seconds}} s.",
       "next": "Próximos 10 minutos",
       "day": "Un día",
       "in": "En {{time}}",
@@ -1553,15 +1593,18 @@
         "minPerMinute": "Entre 1 ev/min y 1000 ev/s.",
         "maxPerMinute": "Entre 1 ev/min y 1000 ev/s.",
         "burstPerMinute": "Entre 1 ev/min y 1000 ev/s.",
-        "total": "Con todas las entidades supera 1.000 ev/s en su punto más alto."
+        "total": "Con todas las fuentes supera 1.000 ev/s en su punto más alto."
       },
       "scope": "El ritmo es",
       "scopes": {
         "TOTAL": "Del stream completo",
-        "PER_ENTITY_one": "Por entidad",
-        "PER_ENTITY_other": "Por entidad ({{count}})"
+        "PER_ENTITY_one": "Por fuente",
+        "PER_ENTITY_other": "Por fuente ({{count}})"
       },
-      "inTotal": "En total, {{rate}}."
+      "inTotal": "En total, {{rate}}.",
+      "replayTitle": "El ritmo lo marcan los tiempos de {{name}}",
+      "replayDetail": "Los eventos salen con el espacio que tenían entre sí en el archivo, a {{speed}}×. Si prefieres decidir tú cuántos se envían y cómo varían, usa el ritmo del stream.",
+      "useRhythm": "Usar el ritmo del stream"
     },
     "chaos": {
       "data": "Datos",
@@ -1681,15 +1724,41 @@
         "WEBSOCKET": "Mensajes que acepta"
       },
       "control": {
-        "entities": "Recibe solo los eventos de esas entidades.",
+        "entities": "Recibe solo los eventos de esas fuentes.",
         "lastEventId": "Al reconectar, retoma desde el último evento recibido.",
-        "subscribe": "Recibe solo los eventos de esas entidades.",
+        "subscribe": "Recibe solo los eventos de esas fuentes.",
         "pause": "Deja de recibir eventos sin cerrar la conexión.",
         "resume": "Vuelve a recibir eventos."
       },
       "received_one": "{{events}} evento",
       "received_other": "{{events}} eventos",
-      "connectedFor": "Tiempo conectado"
+      "connectedFor": "Tiempo conectado",
+      "openClient": "Ver detalle de {{address}}",
+      "client": {
+        "title": "Cliente {{address}}",
+        "description": "Qué pidió este cliente, qué le pasó a su conexión y los últimos eventos que recibió.",
+        "agent": "Programa",
+        "connectedFor": "Conectado hace",
+        "received": "Recibidos",
+        "subscription": "Suscripción",
+        "sources": "Fuentes",
+        "types": "Tipos",
+        "all": "Todas",
+        "allTypes": "Todos",
+        "history": "Conexión",
+        "recent": "Últimos eventos",
+        "noRecent": "Todavía no recibió eventos.",
+        "disconnect": "Desconectar",
+        "kinds": {
+          "CONNECTED": "Se conectó",
+          "SUBSCRIBED": "Se suscribió",
+          "PAUSED": "Pausado",
+          "RESUMED": "Reanudado",
+          "DROPPED": "Se cayó",
+          "RECONNECTED": "Se reconectó"
+        },
+        "byChaos": "por {{chaos}}"
+      }
     },
     "settings": {
       "identity": "Identidad",
@@ -1702,11 +1771,8 @@
       "delivery": "Envío",
       "deliveryDescription": "Por qué canal llegan los eventos y cuántas fuentes simula a la vez.",
       "channel": "Canal",
-      "channelHelp": "SSE envía en una sola dirección sobre HTTP. WebSocket abre un canal en ambos sentidos, así el cliente puede pausar o suscribirse a entidades.",
+      "channelHelp": "SSE envía en una sola dirección sobre HTTP. WebSocket abre un canal en ambos sentidos, así el cliente puede pausar o suscribirse a fuentes.",
       "channelChanged": "Los clientes conectados se desconectan y tendrán que usar la nueva dirección.",
-      "entities": "Entidades",
-      "entitiesHelp": "Cuántas fuentes simula a la vez, como 20 sensores. Cada evento sale de una de ellas.",
-      "entitiesFromResource": "Un stream que lee un recurso envía como una sola entidad.",
       "danger": "Zona de peligro",
       "dangerDescription": "Acciones que no se pueden deshacer.",
       "delete": "Eliminar stream",
@@ -1726,10 +1792,282 @@
       "perHour": "{{value}} por hora al ritmo base",
       "clients": "Clientes conectados",
       "seeClients": "Ver conexiones",
-      "entity": "Entidad",
+      "entity": "Fuente",
       "allEntities": "Todas",
       "max": "máx {{value}}",
       "min": "mín {{value}}"
+    },
+    "emitter": {
+      "icon": "Icono",
+      "kind": "Tipo de fuente",
+      "kindPlaceholder": "Sensor, servidor, rastreador GPS…",
+      "prefix": "Prefijo del id",
+      "count": "Fuentes",
+      "ids": "De {{first}} a {{last}}",
+      "traits": "Características",
+      "traitsHelp": "Datos del dispositivo que nunca cambian, como el modelo de un sensor o la región de un servidor. Cada fuente recibe los suyos al empezar.",
+      "state": "Valores en vivo",
+      "stateHelp": "Lo que la fuente reporta y cambia mientras el stream corre, como la humedad de un sensor o el CPU de un servidor. Defines su rango, cómo varía y dónde empieza; cada fuente lleva su propia serie.",
+      "addState": "Agregar valor",
+      "noState": "Sin valores en vivo. Agrega uno para que cada fuente reporte algo que cambie con el tiempo.",
+      "stateName": "Nombre",
+      "change": "Cómo varía",
+      "startMin": "Empieza desde",
+      "startMax": "Empieza hasta",
+      "amount": "Cuánto",
+      "period": "Cada",
+      "more": "Unidad y decimales",
+      "removeState": "Quitar {{name}}",
+      "unit": "Unidad",
+      "decimals": "Decimales",
+      "changes": {
+        "STEADY": "No cambia",
+        "WAVE": "Sube y baja",
+        "DRIFT": "Varía al azar",
+        "DOWN": "Baja",
+        "UP": "Sube",
+        "CYCLE": "Sube y reinicia"
+      },
+      "errors": {
+        "taken": "Ya hay un valor o característica con ese nombre",
+        "start": "Debe estar dentro del rango, de menor a mayor",
+        "amount": "Debe ser 0 o más",
+        "period": "Al menos 1 minuto",
+        "prefix": "Solo letras, números, - y _",
+        "name": "Usa letras, números y _",
+        "range": "Indica el rango: el mínimo debe ser menor que el máximo"
+      },
+      "oneSource": "Así se ve una fuente",
+      "previous": "Fuente anterior",
+      "next": "Fuente siguiente",
+      "stateChart": "Cómo cambia {{name}}",
+      "inMinutes_one": "En {{count}} minuto",
+      "inMinutes_other": "En {{count}} minutos",
+      "nextHours": "Próximas 2 horas",
+      "emptyPreview": "Agrega características o valores en vivo para ver una fuente de ejemplo.",
+      "generateOthers": "Generar otras",
+      "fromResource": "Los eventos llevan registros de {{name}}",
+      "fromResourceDetail": "Cada evento envía un registro del recurso tal como está en tus datos. Lo que lleva cada registro se define en Recursos.",
+      "fixBeforeSave": "Revisa la fuente antes de guardar.",
+      "amounts": {
+        "WAVE": "Cuánto sube y baja",
+        "DRIFT": "Cuánto varía por minuto",
+        "DOWN": "Cuánto baja por hora",
+        "UP": "Cuánto sube por hora",
+        "CYCLE": "Cuánto sube por hora"
+      },
+      "sentAs": "En el evento como {{names}}",
+      "notSent": "No se envía",
+      "offTitle": "Simula los dispositivos que envían tus eventos",
+      "offDetail": "Cada fuente tiene características fijas y valores en vivo que cambian con el tiempo, como 40 paneles solares o 20 sensores. Sin fuentes, cada evento se genera por separado.",
+      "turnOn": "Usar fuentes",
+      "turnOff": "Dejar de usar fuentes",
+      "offToast": "Ya no se usan fuentes",
+      "offToastDetail": "Los campos de Eventos que tomaban datos de la fuente ahora generan sus propios valores.",
+      "brokenBanner": "Eventos usa algo que ya no existe en la fuente: {{names}}.",
+      "brokenAction": "Ir a Eventos",
+      "stateTemplate": "Valores en vivo como plantilla",
+      "templateErrors": {
+        "entry": "Cada valor es un objeto, como { \"change\": \"wave\", \"start\": [40, 60] }",
+        "key": "Clave desconocida: usa change, min, max, start, amount, every, unit o decimals",
+        "change": "change es steady, wave, drift, down, up o cycle",
+        "start": "start es un número o dos dentro del rango, como [40, 60]; sin start empieza al azar en el rango",
+        "number": "Debe ser un número",
+        "whole": "Debe ser un número entero",
+        "unit": "unit es un texto, como \"%\"",
+        "range": "min y max son obligatorios y min debe ser menor que max"
+      },
+      "optional": "Es opcional",
+      "flowEvents": "eventos",
+      "stateIntro": "Lo que la fuente reporta y cambia mientras el stream corre. Cada fuente lleva su propia serie.",
+      "range": "Rango",
+      "rangeMin": "Mínimo del rango",
+      "rangeMax": "Máximo del rango",
+      "to": "a",
+      "amountAndPeriod": "Cuánto y cada cuánto",
+      "startAt": "Empieza en",
+      "startRandom": "Al azar en el rango",
+      "startOwn": "Elegir dónde empieza",
+      "startBackToRandom": "Volver a al azar en el rango",
+      "viewSources": "Ver las {{count}} fuentes",
+      "viewSource": "Ver la fuente",
+      "sources": {
+        "title": "Las {{count}} fuentes",
+        "pinnedCount_one": "{{count}} valor fijado a mano",
+        "pinnedCount_other": "{{count}} valores fijados a mano",
+        "help": "Se generan solas. Edita una celda para fijar ese valor en esa fuente; \"Generar otras\" sortea de nuevo todo lo que no esté fijado.",
+        "search": "Buscar fuente",
+        "source": "Fuente",
+        "startsAt": "{{name}} al empezar",
+        "unpin": "Quitar el valor fijado de {{name}} en {{source}}",
+        "pinned": "Fijado a mano",
+        "shown": "Mostrando {{shown}} de {{total}}",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "noResults": "Ninguna fuente coincide",
+        "close": "Cerrar",
+        "edit": "{{name}} de {{source}}"
+      },
+      "flowRecord": "registro {{number}}",
+      "countHelp": "Cuántos dispositivos simula el stream. Cada uno tiene su id, sus características y sus valores en vivo. Si subes el número aparecen fuentes nuevas sin cambiar las que ya hay; si lo bajas, las últimas dejan de enviar y conservan lo fijado a mano por si vuelves a subirlo.",
+      "flowMore_one": "+ {{count}} más",
+      "flowMore_other": "+ {{count}} más",
+      "fromReplay": "Los eventos vienen de {{name}}",
+      "fromReplayNone": "Los eventos se reproducen desde un archivo",
+      "fromReplayDetail": "El stream envía tus eventos tal como vienen, en orden, en lugar de generarlos. Qué se reproduce y cómo se elige en Eventos.",
+      "flowEvent": "evento {{number}}"
+    },
+    "pausedToast": "{{name}} en pausa",
+    "pausedToastDetail": "Los clientes siguen conectados, pero no reciben eventos hasta que lo reanudes.",
+    "resumedToast": "{{name}} reanudado",
+    "resumedToastDetail": "Los eventos vuelven a enviarse a los clientes conectados.",
+    "states": {
+      "title": "Estados",
+      "help": "Cada fuente está en un estado a la vez, como «conduciendo», «estacionado» o «sin conexión». Se queda un tiempo y pasa a otro. Los tipos de evento pueden enviarse solo en ciertos estados o al entrar y salir de ellos. Un estado puede no enviar nada, como una fuente sin conexión.",
+      "add": "Agregar estado",
+      "empty": "Sin estados: todas las fuentes se comportan igual todo el tiempo.",
+      "name": "Nombre",
+      "start": "Empiezan aquí",
+      "stays": "Se queda",
+      "then": "Después pasa a",
+      "staysForGood": "Se queda en este estado",
+      "addNext": "Agregar destino",
+      "weight": "Peso: cuántas veces más probable es este destino que los demás",
+      "removeNext": "Quitar el destino {{name}}",
+      "remove": "Quitar el estado {{name}}",
+      "hold": "Valores fijos en este estado",
+      "holdHelp": "Mientras está en este estado, estos valores en vivo se quedan fijos.",
+      "holdValue": "Valor en vivo",
+      "holdTo": "Valor fijo de {{name}}",
+      "addHold": "Fijar un valor",
+      "removeHold": "Dejar de fijar {{name}}",
+      "errors": {
+        "name": "Usa letras, números y _, sin empezar con número.",
+        "taken": "Otro estado ya se llama así.",
+        "duration": "Desde 1 minuto, y el máximo no puede ser menor que el mínimo.",
+        "next": "Revisa los destinos: cada uno debe ser un estado y tener peso de 1 o más.",
+        "hold": "Cada valor fijo necesita un valor en vivo y un número.",
+        "starts": "Los porcentajes de inicio deben sumar 100 (ahora suman {{total}})."
+      },
+      "weightShort": "peso",
+      "silent": "No envía nada en este estado",
+      "andMore": "{{list}} y {{count}} más",
+      "pick": "Elegir estados",
+      "search": "Buscar estado",
+      "noMatch": "Ningún estado coincide.",
+      "fold": "Plegar o abrir el estado {{name}}",
+      "silentShort": "No envía nada",
+      "full": "Hasta {{max}} estados por fuente."
+    },
+    "notices": {
+      "title": "Avisos",
+      "help": "Eventos que se envían en un momento puntual, además de los normales: al entrar o salir de un estado, cuando un valor cruza un límite o cada cierto tiempo. Llevan los mismos campos y, si quieres, algunos propios. El campo del tipo dice qué evento es cada uno, por ejemplo order.delivered.",
+      "add": "Agregar aviso",
+      "empty": "Sin avisos: solo se envían los eventos normales.",
+      "name": "Nombre",
+      "unnamed": "sin nombre",
+      "regular": "Evento normal",
+      "when": "Cuándo se envía",
+      "kinds": {
+        "ENTER": "Al entrar a un estado",
+        "EXIT": "Al salir de un estado",
+        "WHEN": "Cuando se cumple una condición",
+        "EVERY": "Cada cierto tiempo"
+      },
+      "summary": {
+        "ENTER": "Al entrar a {{states}}",
+        "EXIT": "Al salir de {{states}}",
+        "WHEN": "Cuando {{condition}}",
+        "EVERY": "Cada {{seconds}} s"
+      },
+      "every": "Cada",
+      "condition": "Condición",
+      "conditionValue": "Valor en vivo",
+      "operator": "Comparación",
+      "conditionNumber": "Número",
+      "states": "Estados",
+      "ownFields": "Campos propios, además de los de todos los eventos",
+      "noOwnFields": "Sin campos propios.",
+      "addField": "Agregar campo",
+      "fieldCount_one": "+{{count}} campo",
+      "fieldCount_other": "+{{count}} campos",
+      "remove": "Quitar el aviso {{name}}",
+      "typeField": "Campo del tipo",
+      "eventName": "Nombre del evento normal",
+      "exampleOf": "Evento del ejemplo",
+      "fixBeforeSave": "Revisa los eventos y avisos antes de guardar.",
+      "errors": {
+        "name": "Usa hasta 40 letras, números, _, ., : o -.",
+        "taken": "Otro aviso o el evento normal ya se llama así.",
+        "states": "Elige al menos un estado.",
+        "condition": "Completa la condición.",
+        "fields": "Revisa sus campos: no pueden repetir un campo de todos los eventos ni el del tipo.",
+        "typeField": "El campo del tipo usa letras, números y _, y no puede ser uno de los campos.",
+        "eventName": "El nombre del evento normal usa hasta 40 letras, números, _, ., : o -."
+      },
+      "search": "Buscar aviso"
+    },
+    "regular": {
+      "regularFields": "Campos",
+      "onlyInAdd": "Solo con valor en ciertos estados",
+      "onlyIn": "Solo en",
+      "onlyInLabel": "Estados en los que {{name}} tiene valor",
+      "onlyInRemove": "Que {{name}} tenga valor siempre",
+      "onlyInSummary": "Solo tiene valor en {{states}}; en los demás estados llega null",
+      "done": "Listo"
+    },
+    "recordings": {
+      "title": "Grabaciones",
+      "help": "Guarda los eventos que salen, hasta 5 minutos o 10.000 eventos, para descargarlos como NDJSON: un evento por línea, con la hora en que salió. Sirve para reproducirlos en tus pruebas o compartir lo que viste.",
+      "record": "Grabar",
+      "stop": "Detener",
+      "recording": "Grabando",
+      "events_one": "{{value}} evento",
+      "events_other": "{{value}} eventos",
+      "limit": "Límite alcanzado",
+      "download": "Descargar NDJSON",
+      "delete": "Eliminar grabación",
+      "deleted": "Grabación eliminada",
+      "downloadFailed": "No se pudo descargar la grabación",
+      "paused": "El stream está pausado: no se grabará nada hasta que lo reanudes.",
+      "count_one": "{{value}} grabación",
+      "count_other": "{{value}} grabaciones",
+      "kept_one": "{{count}} de {{max}}",
+      "kept_other": "{{count}} de {{max}}",
+      "keptHelp": "Se guardan las últimas {{value}}: al grabar otra se borra la más antigua."
+    },
+    "replay": {
+      "what": "Eventos a reproducir",
+      "how": "Cómo se reproducen",
+      "drop": "Suelta aquí un archivo o haz clic para elegirlo",
+      "formats": "NDJSON o CSV, hasta 10 MB o 50.000 eventos",
+      "reading": "Leyendo el archivo…",
+      "orRecording": "O usa una grabación de este stream",
+      "pickRecording": "Elegir grabación",
+      "recordingName": "Grabación del {{name}}",
+      "change": "Cambiar",
+      "missing": "Sube un archivo o elige una grabación.",
+      "tooLarge": "El archivo pesa más de 10 MB.",
+      "unreadable": "No se pudo leer ningún evento. Revisa que sea NDJSON (un objeto JSON por línea) o CSV con encabezados.",
+      "uploadFailed": "No se pudo subir el archivo. Inténtalo de nuevo.",
+      "skipped_one": "{{value}} línea omitida",
+      "skipped_other": "{{value}} líneas omitidas",
+      "skippedHelp": "Líneas omitidas",
+      "line": "Línea {{line}}:",
+      "reasons": {
+        "INVALID_JSON": "no es JSON válido.",
+        "NOT_AN_OBJECT": "no es un objeto JSON.",
+        "WRONG_COLUMNS": "no tiene las mismas columnas que el encabezado."
+      },
+      "timing": "Espaciado",
+      "timings": {
+        "ORIGINAL": "Tiempos del archivo",
+        "RHYTHM": "Ritmo del stream"
+      },
+      "noTimes": "Sin horas en el archivo: sigue el ritmo del stream",
+      "speed": "Velocidad",
+      "loop": "Repetir al terminar",
+      "noExample": "Elige qué reproducir para ver un evento."
     }
   },
   "inspector": {

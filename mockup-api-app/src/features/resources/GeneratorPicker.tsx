@@ -42,6 +42,30 @@ const FIXED_DEFAULTS: Partial<Record<FieldType, unknown>> = {
 export type SourcePatch = Pick<ResourceField, "type" | "generator" | "args" | "references"> &
   Partial<Pick<ResourceField, "value" | "fields" | "items">>;
 
+/**
+ * A value the field can take from outside the catalog, such as a trait of the source that
+ * sends a stream's event. It is picked as is, with its generator and arguments.
+ */
+export interface LinkOption {
+  id: string;
+  label: string;
+  code: string;
+  example?: string | undefined;
+  type: FieldType;
+  generator: string;
+  args: string[];
+}
+
+const NO_LINKS: readonly LinkOption[] = [];
+
+/** Whether a field takes a link's value. */
+const takes = (field: ResourceField, option: LinkOption) =>
+  field.generator === option.generator &&
+  JSON.stringify(field.args) === JSON.stringify(option.args);
+
+/** Whether a field takes something of the source, which the editor offers as links. */
+const isSourceLink = (field: ResourceField) => field.generator?.startsWith("source.") ?? false;
+
 /** What an object or a list holds, when it is built from fields rather than a value. */
 function useStructureLabel() {
   const { t } = useTranslation();
@@ -59,33 +83,52 @@ function useStructureLabel() {
 export function SourceLabel({
   field,
   siblings,
+  broken = false,
 }: {
   field: ResourceField;
   siblings: ResourceSummary[];
+  /** It takes something its source no longer has. */
+  broken?: boolean;
 }) {
   const { t } = useTranslation();
   const structureLabel = useStructureLabel();
-  const [prefix, body] = field.references
+  const [prefix, body] = isSourceLink(field)
     ? [
-        t("resources.source.ref"),
-        siblings.find((sibling) => sibling.basePath === field.references)?.name ?? field.references,
+        t("resources.source.sourceShort"),
+        typeof field.args[0] === "string"
+          ? field.args[0]
+          : field.generator === "source.status"
+            ? t("resources.source.status")
+            : t("resources.source.sourceId"),
       ]
-    : field.generator === ONE_OF
-      ? [t("resources.source.oneOfShort"), formatArgs(field.args).slice(1, -1)]
-      : field.generator === FIXED
-        ? [t("resources.source.fixedShort"), JSON.stringify(field.value ?? null)]
-        : field.generator && GENERATOR_BY_KEY.get(field.generator)?.category === "stream"
-          ? [
-              t(`resources.generators.${field.generator as GeneratorKey}`),
-              formatArgs(field.args).slice(1, -1),
-            ]
-          : field.generator
-            ? ["faker", `${field.generator}${formatArgs(field.args)}`]
-            : [null, structureLabel(field) ?? t("resources.source.automatic")];
+    : field.references
+      ? [
+          t("resources.source.ref"),
+          siblings.find((sibling) => sibling.basePath === field.references)?.name ??
+            field.references,
+        ]
+      : field.generator === ONE_OF
+        ? [t("resources.source.oneOfShort"), formatArgs(field.args).slice(1, -1)]
+        : field.generator === FIXED
+          ? [t("resources.source.fixedShort"), JSON.stringify(field.value ?? null)]
+          : field.generator && GENERATOR_BY_KEY.get(field.generator)?.category === "stream"
+            ? [
+                t(`resources.generators.${field.generator as GeneratorKey}`),
+                formatArgs(field.args).slice(1, -1),
+              ]
+            : field.generator
+              ? ["faker", `${field.generator}${formatArgs(field.args)}`]
+              : [null, structureLabel(field) ?? t("resources.source.automatic")];
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       {prefix && <span className="shrink-0 text-xs text-fg-subtle">{prefix}</span>}
-      <span className={cn("truncate", prefix ? "font-mono text-[13px]" : "text-sm text-fg-muted")}>
+      <span
+        className={cn(
+          "truncate",
+          prefix ? "font-mono text-[13px]" : "text-sm text-fg-muted",
+          broken && "text-danger line-through",
+        )}
+      >
         {body}
       </span>
     </span>
@@ -97,7 +140,7 @@ interface Option {
   label: string;
   /** Monospaced detail, such as the Faker.js path. */
   code?: string;
-  example?: string;
+  example?: string | undefined;
   selected: boolean;
   patch: SourcePatch;
   /** Opens the field's rules after picking, to fill in what the option needs. */
@@ -116,6 +159,7 @@ export function GeneratorPicker({
   disabled,
   label,
   extra = NO_GENERATORS,
+  links = NO_LINKS,
 }: {
   field: ResourceField;
   siblings: ResourceSummary[];
@@ -124,6 +168,8 @@ export function GeneratorPicker({
   label: string;
   /** Generators offered besides the catalog, listed first, such as a stream's signals. */
   extra?: readonly Generator[];
+  /** Values taken from elsewhere, offered before everything else, such as a stream's source. */
+  links?: readonly LinkOption[];
 }) {
   const { t } = useTranslation();
   const structureLabel = useStructureLabel();
@@ -205,7 +251,21 @@ export function GeneratorPicker({
     groups.set(generator.category, options);
   }
 
+  const linked: Option[] = links
+    .filter((option) => matches(option.label, option.code))
+    .map((option) => ({
+      id: option.id,
+      label: option.label,
+      code: option.code,
+      example: option.example,
+      selected: takes(field, option),
+      patch: { ...emptySource(option.type), generator: option.generator, args: option.args },
+    }));
+  const broken =
+    links.length > 0 && isSourceLink(field) && !links.some((option) => takes(field, option));
+
   const sections: Array<{ title: string; options: Option[] }> = [
+    { title: t("resources.source.fromSource"), options: linked },
     { title: t("resources.source.special"), options: special },
     { title: t("resources.source.relations"), options: relations },
     ...[...groups].map(([category, options]) => ({
@@ -251,9 +311,11 @@ export function GeneratorPicker({
       <Popover.Trigger
         disabled={disabled}
         aria-label={label}
-        className="flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 text-left transition-colors hover:border-line-strong focus-visible:border-brand focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 data-[state=open]:border-brand"
+        aria-invalid={broken || undefined}
+        title={broken ? t("resources.source.missingLink") : undefined}
+        className="flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 text-left transition-colors hover:border-line-strong focus-visible:border-brand focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger data-[state=open]:border-brand"
       >
-        <SourceLabel field={field} siblings={siblings} />
+        <SourceLabel field={field} siblings={siblings} broken={broken} />
         <IconChevronDown className="size-4 shrink-0 text-fg-subtle" aria-hidden />
       </Popover.Trigger>
       <Popover.Portal>
@@ -278,7 +340,7 @@ export function GeneratorPicker({
             ) : (
               sections.map((section) => (
                 <div key={section.title}>
-                  <p className="px-2 pt-1 pb-1 font-mono text-[10px] font-medium tracking-[0.14em] text-fg-subtle uppercase">
+                  <p className="px-2 pt-1 pb-1 text-xs font-medium text-fg-subtle">
                     {section.title}
                   </p>
                   {section.options.map((option) => (

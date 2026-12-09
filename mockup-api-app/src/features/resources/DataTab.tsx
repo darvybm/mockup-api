@@ -461,7 +461,8 @@ export function DataTab({
                 </Button>
                 <Button
                   size="sm"
-                  className="gap-2 bg-danger text-white hover:bg-danger/90"
+                  variant="danger"
+                  className="gap-2"
                   onClick={() => setConfirmDelete([...selected])}
                 >
                   <IconDelete className="size-4" aria-hidden />
@@ -654,7 +655,7 @@ export function DataTab({
                 <Button variant="secondary">{t("common.cancel")}</Button>
               </DialogClose>
               <Button
-                className="bg-danger text-white hover:bg-danger/90"
+                variant="danger"
                 disabled={remove.isPending}
                 onClick={() => {
                   const ids = confirmDelete ?? [];

@@ -193,7 +193,8 @@ export function NewStreamDialog({
     event.preventDefault();
     setSubmitted(true);
     if (!name.trim() || !BASE_PATH.test(basePath) || !rateValid) return;
-    if (!fromResource && !entitiesValid) return;
+    const sources = !fromResource && spec.emitter.enabled;
+    if (sources && !entitiesValid) return;
     if (fromResource && !resource) return;
     create.mutate(
       {
@@ -207,7 +208,7 @@ export function NewStreamDialog({
         resourcePath: fromResource ? (resource?.basePath ?? null) : null,
         resourceMode: fromResource ? mode : null,
         eventsPerMinute,
-        entityCount: fromResource ? 1 : entities,
+        entityCount: sources ? entities : 1,
       },
       {
         onSuccess: (stream) => {
@@ -242,14 +243,6 @@ export function NewStreamDialog({
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-2">
-              <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-                <span aria-hidden className="inline-flex gap-[3px]">
-                  <span className="size-1 rounded-full bg-brand" />
-                  <span className="size-1 rounded-full bg-brand/70" />
-                  <span className="size-1 rounded-full bg-brand/40" />
-                </span>
-                {t("nav.streams")}
-              </span>
               <DialogPrimitive.Title className="text-2xl font-bold tracking-[-0.03em]">
                 {t("streams.create.title")}
               </DialogPrimitive.Title>
@@ -424,7 +417,7 @@ export function NewStreamDialog({
                 )}
               </Field>
 
-              {!fromResource && (
+              {!fromResource && spec.emitter.enabled && (
                 <Field
                   label={t("streams.create.entities")}
                   error={
@@ -452,9 +445,7 @@ export function NewStreamDialog({
               </label>
 
               <div className="flex flex-col gap-2">
-                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-fg-subtle uppercase">
-                  {t("streams.create.preview")}
-                </span>
+                <span className="text-sm font-semibold text-fg">{t("streams.create.preview")}</span>
                 <StreamPreview
                   key={preview.key}
                   values={preview.values}

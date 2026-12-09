@@ -1,30 +1,36 @@
 import { useTranslation } from "react-i18next";
 
-import { NavResources, TabFields } from "@/components/icons";
+import { IconReplay, NavResources, TabFields } from "@/components/icons";
 import type { Schemas } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 
 type Source = Schemas["StreamSource"];
 
-const SOURCES = ["FIELDS", "RESOURCE"] as const satisfies readonly Source[];
-const SOURCE_ICON = { FIELDS: TabFields, RESOURCE: NavResources } as const;
+/** What a new stream can start from; playing back needs the stream to exist. */
+const DEFAULT_SOURCES: readonly Source[] = ["FIELDS", "RESOURCE"];
+const SOURCE_ICON = { FIELDS: TabFields, RESOURCE: NavResources, REPLAY: IconReplay } as const;
 
-/** Where a stream's events come from, as two radio cards: its own fields or a resource. */
+/**
+ * Where a stream's events come from, as radio cards: its own fields, a resource, or events played
+ * back (once the stream exists, as it needs a file or a recording of its own).
+ */
 export function SourceCards({
   value,
   onChange,
   name,
+  sources = DEFAULT_SOURCES,
 }: {
   value: Source;
   onChange: (source: Source) => void;
   name: string;
+  sources?: readonly Source[];
 }) {
   const { t } = useTranslation();
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-medium">{t("streams.create.origin")}</legend>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {SOURCES.map((option) => {
+      <div className={cn("grid gap-2", sources.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+        {sources.map((option) => {
           const Icon = SOURCE_ICON[option];
           const selected = option === value;
           return (

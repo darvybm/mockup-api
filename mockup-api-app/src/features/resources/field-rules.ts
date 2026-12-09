@@ -9,15 +9,24 @@ export const INPUT_CLASS =
 export const UNIQUE_TYPES: readonly FieldType[] = ["STRING", "INTEGER", "NUMBER", "UUID", "DATE"];
 
 /** A field's own rules exist when it has arguments, a list, a fixed value or is unique. */
+/** Whether a field takes a value from elsewhere, such as its stream's source: nothing to set. */
+export const isLinkedField = (field: ResourceField) =>
+  field.generator !== null && GENERATOR_BY_KEY.get(field.generator)?.category === "source";
+
 export const hasRules = (field: ResourceField) =>
-  field.args.length > 0 || field.unique || field.generator === FIXED || field.generator === ONE_OF;
+  (field.args.length > 0 && !isLinkedField(field)) ||
+  field.unique ||
+  field.generator === FIXED ||
+  field.generator === ONE_OF;
 
 /** Whether the panel has anything to show for a field. */
 export const showsRules = (field: ResourceField) =>
   field.type === "ARRAY" ||
   field.generator === FIXED ||
   field.generator === ONE_OF ||
-  (field.generator !== null && (GENERATOR_BY_KEY.get(field.generator)?.params.length ?? 0) > 0) ||
+  (field.generator !== null &&
+    !isLinkedField(field) &&
+    (GENERATOR_BY_KEY.get(field.generator)?.params.length ?? 0) > 0) ||
   (UNIQUE_TYPES.includes(field.type) && field.generator !== FIXED);
 
 /** The value of a field changed by a picker: how it makes values, keeping name and flags. */

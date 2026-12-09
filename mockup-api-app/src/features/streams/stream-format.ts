@@ -7,6 +7,19 @@ import { tickOf } from "./stream-live";
 
 export const NUMBER = new Intl.NumberFormat("es", { maximumFractionDigits: 2 });
 
+/** A time of day as a feed line shows it: "14:03:27", with milliseconds when asked. */
+export const clock = (at: Date, withMs = false) =>
+  at.toLocaleTimeString("es", { hour12: false }) +
+  (withMs ? `.${String(at.getMilliseconds()).padStart(3, "0")}` : "");
+
+/** A value as it reads on a line: short, without quotes. */
+export function brief(value: unknown): string {
+  if (typeof value === "number") return NUMBER.format(value);
+  if (typeof value === "string") return value.length > 18 ? `${value.slice(0, 17)}…` : value;
+  if (value === null || typeof value === "boolean") return String(value);
+  return Array.isArray(value) ? "[…]" : "{…}";
+}
+
 /** "8 ev/s" from 60 events a minute up, "6 ev/min" below. */
 export function rateOf(eventsPerMinute: number, t: TFunction) {
   return eventsPerMinute >= 60

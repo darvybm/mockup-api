@@ -15,6 +15,7 @@ import {
   NavStreams,
   TabFields,
   TabSettings,
+  TabSource,
 } from "@/components/icons";
 import { ICONS, isIconKey } from "@/components/icons/catalog";
 import { Alert } from "@/components/ui/Alert";
@@ -40,6 +41,7 @@ import {
 } from "./api";
 import { LiveTab } from "./LiveTab";
 import { ChaosTab } from "./ChaosTab";
+import { EmitterTab } from "./EmitterTab";
 import { ConnectionTab } from "./ConnectionTab";
 import { RhythmTab } from "./RhythmTab";
 import { SchemaTab } from "./SchemaTab";
@@ -47,13 +49,18 @@ import { SettingsTab } from "./SettingsTab";
 import { settingsProblems } from "./stream-settings";
 import { NUMBER, streamUrl } from "./stream-format";
 import { chaosProblems } from "./stream-chaos";
+import { brokenLinks } from "./source-links";
+import { emitterProblems } from "./stream-emitter";
+import { eventProblems, statesProblems } from "./stream-events";
 import { rhythmProblems } from "./stream-rhythm";
+import { RecordControl } from "./Recordings";
 import { ChannelChip, PauseButton, StatusLabel } from "./StreamParts";
 
-const TABS = ["live", "schema", "rhythm", "chaos", "connection", "settings"] as const;
+const TABS = ["live", "schema", "emitter", "rhythm", "chaos", "connection", "settings"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_ICONS = {
   live: IconPulse,
+  emitter: TabSource,
   schema: TabFields,
   rhythm: IconClock,
   chaos: IconBolt,
@@ -70,10 +77,16 @@ const schemaOf = (stream: StreamDetail): StreamSchema => ({
   path: stream.path,
   channel: stream.channel,
   entityCount: stream.entityCount,
+  emitter: stream.emitter,
   source: stream.source,
   fields: stream.fields,
+  fieldStates: stream.fieldStates,
+  notices: stream.notices,
+  typeField: stream.typeField,
+  eventName: stream.eventName,
   resourcePath: stream.resourcePath,
   resourceMode: stream.resourceMode,
+  replay: stream.replay,
   chartField: stream.chartField,
   unit: stream.unit,
   eventsPerMinute: stream.eventsPerMinute,
@@ -82,8 +95,11 @@ const schemaOf = (stream: StreamDetail): StreamSchema => ({
 });
 
 /** A schema as saved: a stream of its own fields reads no resource. */
-const comparable = (schema: StreamSchema): StreamSchema =>
-  schema.source === "FIELDS" ? { ...schema, resourcePath: null, resourceMode: null } : schema;
+const comparable = (schema: StreamSchema): StreamSchema => ({
+  ...schema,
+  ...(schema.source === "RESOURCE" ? {} : { resourcePath: null, resourceMode: null }),
+  ...(schema.source === "REPLAY" ? {} : { replay: null }),
+});
 
 /** The latest value of something, for listeners set up once. */
 function useLatest<T>(value: T) {
@@ -122,6 +138,82 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
   const dirty = JSON.stringify(comparable(schema)) !== JSON.stringify(comparable(schemaOf(stream)));
   const saving = update.isPending;
 
+  const [params, setParams] = useSearchParams();
+  const tab = pick(params.get("tab"));
+  const showTab = (next: Tab) =>
+    setParams(
+      (current) => {
+        const updated = new URLSearchParams(current);
+        if (next === "live") updated.delete("tab");
+        else updated.set("tab", next);
+        return updated;
+      },
+      { replace: true },
+    );
+
+  // What keeps the stream from being saved, tab by tab, in the order they are checked.
+  const fields = trimFields(schema.fields);
+  const notices = schema.notices.map((notice) => ({
+    ...notice,
+    name: notice.name.trim(),
+    fields: trimFields(notice.fields),
+  }));
+  const ownFields = schema.source === "FIELDS";
+  const checks: Array<{ tab: Tab; failing: boolean; message: string; always?: boolean }> = [
+    {
+      tab: "settings",
+      failing: settingsProblems(schema).size > 0,
+      message: t("streams.settings.fixBeforeSave"),
+    },
+    {
+      tab: "schema",
+      failing: ownFields
+        ? fields.length === 0 || hasFieldErrors(fields)
+        : schema.source === "REPLAY"
+          ? schema.replay === null
+          : schema.resourcePath === null,
+      message: t("streams.schema.fixBeforeSave"),
+    },
+    {
+      tab: "schema",
+      // A link to something the source no longer has shows at once, wherever it was broken.
+      always: true,
+      failing:
+        ownFields &&
+        [fields, ...notices.map((notice) => notice.fields)].some(
+          (list) => brokenLinks(list, schema.emitter).length > 0,
+        ),
+      message: t("streams.schema.brokenLinks"),
+    },
+    {
+      tab: "schema",
+      failing: eventProblems({ ...schema, fields, notices }).any,
+      message: t("streams.notices.fixBeforeSave"),
+    },
+    {
+      tab: "emitter",
+      failing:
+        ownFields &&
+        (emitterProblems(schema.emitter, schema.entityCount).any ||
+          statesProblems(schema.emitter).any),
+      message: t("streams.emitter.fixBeforeSave"),
+    },
+    {
+      tab: "rhythm",
+      failing:
+        rhythmProblems(schema.eventsPerMinute, schema.rhythm, ownFields ? schema.entityCount : 1)
+          .size > 0,
+      message: t("streams.rhythm.fixBeforeSave"),
+    },
+    {
+      tab: "chaos",
+      failing: chaosProblems(schema.chaos).size > 0,
+      message: t("streams.chaos.fixBeforeSave"),
+    },
+  ];
+  const hasProblem = (option: Tab) =>
+    checks.some((check) => check.tab === option && check.failing && (showErrors || check.always));
+
   const save = () => {
     if (!dirty || saving) return;
     if (templateBlocking) {
@@ -129,35 +221,32 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
       return;
     }
     setShowErrors(true);
-    if (settingsProblems(schema).size > 0) {
-      toast.error(t("streams.settings.fixBeforeSave"));
-      return;
-    }
-    const fields = trimFields(schema.fields);
-    const invalid =
-      schema.source === "FIELDS"
-        ? fields.length === 0 || hasFieldErrors(fields)
-        : schema.resourcePath === null;
-    if (invalid) {
-      toast.error(t("streams.schema.fixBeforeSave"));
-      return;
-    }
-    if (
-      rhythmProblems(
-        schema.eventsPerMinute,
-        schema.rhythm,
-        schema.source === "FIELDS" ? schema.entityCount : 1,
-      ).size > 0
-    ) {
-      toast.error(t("streams.rhythm.fixBeforeSave"));
-      return;
-    }
-    if (chaosProblems(schema.chaos).size > 0) {
-      toast.error(t("streams.chaos.fixBeforeSave"));
+    const failed = checks.find((check) => check.failing);
+    if (failed) {
+      toast.error(
+        failed.message,
+        failed.tab === tab ? undefined : (
+          <button
+            type="button"
+            onClick={() => showTab(failed.tab)}
+            className="font-medium text-brand-text hover:underline"
+          >
+            {t("streams.detail.goTo", { tab: t(`streams.detail.tabs.${failed.tab}`) })}
+          </button>
+        ),
+      );
       return;
     }
     update.mutate(
-      { ...schema, name: schema.name.trim(), fields, unit: schema.unit?.trim() || null },
+      {
+        ...schema,
+        name: schema.name.trim(),
+        fields,
+        typeField: schema.typeField.trim(),
+        eventName: schema.eventName.trim(),
+        notices,
+        unit: schema.unit?.trim() || null,
+      },
       {
         onSuccess: (saved) => {
           setSchema(schemaOf(saved));
@@ -209,18 +298,6 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
   const resource = useResources(projectId).data?.find(
     (candidate) => stream.resourcePath && candidate.basePath === stream.resourcePath,
   );
-  const [params, setParams] = useSearchParams();
-  const tab = pick(params.get("tab"));
-  const showTab = (next: Tab) =>
-    setParams(
-      (current) => {
-        const updated = new URLSearchParams(current);
-        if (next === "live") updated.delete("tab");
-        else updated.set("tab", next);
-        return updated;
-      },
-      { replace: true },
-    );
   const publicId = project.data?.publicId ?? "";
   const url = publicId ? streamUrl(publicId, stream) : "";
   const Icon = isIconKey(stream.icon) ? ICONS[stream.icon] : NavStreams;
@@ -229,14 +306,6 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
     <div className="flex flex-col gap-5">
       <div className="sticky top-14 z-20 -mx-4 flex flex-wrap items-end justify-between gap-3 bg-canvas/85 px-4 py-3 backdrop-blur-md lg:-mx-6 lg:px-6">
         <div className="flex min-w-0 flex-col gap-2">
-          <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-            <span aria-hidden className="inline-flex gap-[3px]">
-              <span className="size-1 rounded-full bg-brand" />
-              <span className="size-1 rounded-full bg-brand/70" />
-              <span className="size-1 rounded-full bg-brand/40" />
-            </span>
-            {project.data?.name ?? "…"}
-          </span>
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={listPath}
@@ -259,16 +328,15 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
             <StatusLabel stream={stream} />
           </span>
           <PauseButton stream={stream} projectId={projectId} withLabel />
+          <RecordControl projectId={projectId} stream={stream} />
           <span aria-hidden className="mx-1 h-6 w-px bg-line" />
-          <span
-            className={cn(
-              "flex items-center gap-2 text-sm",
-              dirty ? "text-warning" : "text-fg-subtle",
-            )}
-          >
-            <span className={cn("size-2 rounded-full", dirty ? "bg-warning" : "bg-success")} />
-            {dirty ? t("editor.unsaved") : t("editor.saved")}
-          </span>
+          {/* Only pending changes are worth a status; a saved page needs none. */}
+          {dirty && (
+            <span className="flex items-center gap-2 text-sm text-warning">
+              <span className="size-2 rounded-full bg-warning" />
+              {t("editor.unsaved")}
+            </span>
+          )}
           <Button
             variant="ghost"
             disabled={!dirty || saving}
@@ -341,6 +409,11 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
             >
               <TabIcon className="size-4" aria-hidden />
               {t(`streams.detail.tabs.${option}`)}
+              {hasProblem(option) && (
+                <span className="size-1.5 rounded-full bg-danger">
+                  <span className="sr-only">{t("streams.detail.tabProblem")}</span>
+                </span>
+              )}
               {tab === option && (
                 <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-brand" />
               )}
@@ -349,12 +422,25 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
         })}
       </div>
 
+      {(tab === "emitter" || tab === "schema") && (
+        <p className="-mb-2 max-w-3xl text-sm text-fg-muted">{t(`streams.detail.intro.${tab}`)}</p>
+      )}
+
       {tab === "live" ? (
         <LiveTab stream={stream} onShowClients={() => showTab("connection")} />
       ) : tab === "connection" ? (
         <ConnectionTab projectId={projectId} stream={stream} />
       ) : tab === "chaos" ? (
         <ChaosTab stream={stream} schema={schema} onChange={setSchema} showErrors={showErrors} />
+      ) : tab === "emitter" ? (
+        <EmitterTab
+          onShowEvents={() => showTab("schema")}
+          onBlockingChange={setTemplateBlocking}
+          projectId={projectId}
+          schema={schema}
+          onChange={setSchema}
+          showErrors={showErrors}
+        />
       ) : tab === "rhythm" ? (
         <RhythmTab schema={schema} onChange={setSchema} showErrors={showErrors} />
       ) : tab === "schema" ? (
@@ -387,7 +473,7 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
                 <Button variant="secondary">{t("common.cancel")}</Button>
               </DialogClose>
               <Button
-                className="bg-danger text-white hover:bg-danger/90"
+                variant="danger"
                 disabled={remove.isPending}
                 onClick={() =>
                   remove.mutate(undefined, {
@@ -420,10 +506,7 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
               <Button variant="secondary" onClick={() => blocker.reset?.()}>
                 {t("common.cancel")}
               </Button>
-              <Button
-                className="bg-danger text-white hover:bg-danger/90"
-                onClick={() => blocker.proceed?.()}
-              >
+              <Button variant="danger" onClick={() => blocker.proceed?.()}>
                 {t("resources.detail.leave")}
               </Button>
             </>

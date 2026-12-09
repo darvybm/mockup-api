@@ -35,13 +35,9 @@ const MAX_LENGTHS: Partial<Record<keyof NewEndpointValues, number>> = {
   description: DESCRIPTION_MAX_LENGTH,
 };
 
-/** Small uppercase heading of each column. */
+/** Small heading of each column. */
 function ColumnTitle({ children }: { children: string }) {
-  return (
-    <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-fg-subtle uppercase">
-      {children}
-    </span>
-  );
+  return <span className="text-sm font-semibold text-fg">{children}</span>;
 }
 
 /**
@@ -161,14 +157,6 @@ export function NewEndpointDialog({
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-2">
-              <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-                <span aria-hidden className="inline-flex gap-[3px]">
-                  <span className="size-1 rounded-full bg-brand" />
-                  <span className="size-1 rounded-full bg-brand/70" />
-                  <span className="size-1 rounded-full bg-brand/40" />
-                </span>
-                {t("endpoints.create.label")}
-              </span>
               <DialogPrimitive.Title className="text-2xl font-bold tracking-[-0.03em]">
                 {t("endpoints.create.title")}
               </DialogPrimitive.Title>

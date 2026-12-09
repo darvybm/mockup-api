@@ -11,12 +11,11 @@ import { FrameColumnDivider, FrameDivider } from "./FrameDivider";
 import { InDevelopment } from "./InDevelopment";
 
 /**
- * Feature block: a small mono label with the brand's three dots, a two-tone headline (statement
+ * Feature block: a two-tone headline (statement
  * in full colour, promise in grey) and the description, then a live illustration.
  */
 function ModeCard({
   id,
-  label,
   inDevelopment = false,
   title,
   highlight,
@@ -24,7 +23,6 @@ function ModeCard({
   children,
 }: {
   id: string;
-  label: string;
   inDevelopment?: boolean;
   title: string;
   highlight: string;
@@ -34,17 +32,14 @@ function ModeCard({
   return (
     <article id={id} className="flex scroll-mt-28 flex-col gap-7">
       <header className="flex flex-col gap-4 px-1">
-        <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-          <span aria-hidden className="inline-flex gap-[3px]">
-            <span className="size-1 rounded-full bg-brand" />
-            <span className="size-1 rounded-full bg-brand/70" />
-            <span className="size-1 rounded-full bg-brand/40" />
-          </span>
-          {label}
-          {inDevelopment && <InDevelopment />}
-        </span>
         <h3 className="max-w-md text-[26px] leading-[1.2] font-semibold tracking-[-0.025em] sm:text-[28px]">
           {title} <span className="font-medium text-fg-subtle">{highlight}</span>
+          {inDevelopment && (
+            <>
+              {" "}
+              <InDevelopment />
+            </>
+          )}
         </h3>
         <p className="max-w-md text-[15px] leading-relaxed text-fg-muted">{description}</p>
       </header>
@@ -318,7 +313,6 @@ export function BuildModes() {
         <FrameColumnDivider gapClass="-inset-y-14" />
         <ModeCard
           id="recursos"
-          label={t("landing.modes.resources.label")}
           inDevelopment
           title={t("landing.modes.resources.title")}
           highlight={t("landing.modes.resources.titleHighlight")}
@@ -328,7 +322,6 @@ export function BuildModes() {
         </ModeCard>
         <ModeCard
           id="endpoints"
-          label={t("landing.modes.endpoints.label")}
           title={t("landing.modes.endpoints.title")}
           highlight={t("landing.modes.endpoints.titleHighlight")}
           description={t("landing.modes.endpoints.description")}

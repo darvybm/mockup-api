@@ -188,7 +188,6 @@ export function RealtimeStream() {
       </div>
       <div className="order-1 lg:order-2">
         <BlockHeading
-          label={t("landing.realtime.label")}
           title={t("landing.realtime.title")}
           highlight={t("landing.realtime.titleHighlight")}
           description={t("landing.realtime.description")}

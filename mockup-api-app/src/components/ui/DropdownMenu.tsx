@@ -70,10 +70,7 @@ export function DropdownMenuLabel({
 }: ComponentProps<typeof MenuPrimitive.Label>) {
   return (
     <MenuPrimitive.Label
-      className={cn(
-        "px-2.5 pt-1.5 pb-1 font-mono text-[10px] font-medium tracking-[0.14em] text-fg-subtle uppercase",
-        className,
-      )}
+      className={cn("px-2.5 pt-1.5 pb-1 text-xs font-medium text-fg-subtle", className)}
       {...props}
     />
   );

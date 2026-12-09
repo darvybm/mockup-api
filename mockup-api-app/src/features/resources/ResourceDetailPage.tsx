@@ -155,14 +155,6 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
     <div className="flex flex-col gap-5">
       <div className="sticky top-14 z-20 -mx-4 flex flex-wrap items-end justify-between gap-3 bg-canvas/85 px-4 py-3 backdrop-blur-md lg:-mx-6 lg:px-6">
         <div className="flex min-w-0 flex-col gap-2">
-          <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-            <span aria-hidden className="inline-flex gap-[3px]">
-              <span className="size-1 rounded-full bg-brand" />
-              <span className="size-1 rounded-full bg-brand/70" />
-              <span className="size-1 rounded-full bg-brand/40" />
-            </span>
-            {project.data?.name ?? "…"}
-          </span>
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={base}
@@ -181,15 +173,13 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              "flex items-center gap-2 text-sm",
-              dirty ? "text-warning" : "text-fg-subtle",
-            )}
-          >
-            <span className={cn("size-2 rounded-full", dirty ? "bg-warning" : "bg-success")} />
-            {dirty ? t("editor.unsaved") : t("editor.saved")}
-          </span>
+          {/* Only pending changes are worth a status; a saved page needs none. */}
+          {dirty && (
+            <span className="flex items-center gap-2 text-sm text-warning">
+              <span className="size-2 rounded-full bg-warning" />
+              {t("editor.unsaved")}
+            </span>
+          )}
           <Button
             variant="ghost"
             disabled={!dirty || saving}
@@ -373,7 +363,7 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
                 <Button variant="secondary">{t("common.cancel")}</Button>
               </DialogClose>
               <Button
-                className="bg-danger text-white hover:bg-danger/90"
+                variant="danger"
                 disabled={remove.isPending}
                 onClick={() =>
                   remove.mutate(resource.id, {
@@ -405,10 +395,7 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
               <Button variant="secondary" onClick={() => blocker.reset?.()}>
                 {t("common.cancel")}
               </Button>
-              <Button
-                className="bg-danger text-white hover:bg-danger/90"
-                onClick={() => blocker.proceed?.()}
-              >
+              <Button variant="danger" onClick={() => blocker.proceed?.()}>
                 {t("resources.detail.leave")}
               </Button>
             </>

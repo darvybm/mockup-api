@@ -7,7 +7,7 @@ const STORAGE_KEY = "mockupapi:mock-db";
  * Version of the sample data. Bump it whenever seed.ts changes (new sample projects, new fields):
  * browsers holding an older saved state then start over from the new sample data on their own.
  */
-const SEED_VERSION = 21;
+const SEED_VERSION = 33;
 
 interface SavedState {
   version: number;
@@ -26,13 +26,28 @@ function load(): MockState {
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion
       const parsed = JSON.parse(saved) as Partial<SavedState>;
       if (parsed.version === SEED_VERSION && parsed.state) {
-        return parsed.state;
+        return normalized(parsed.state);
       }
     }
   } catch {
     // Unreadable data falls back to the sample set below.
   }
   return createSeed();
+}
+
+/** Saved data from before streams had event types and states, filled in with their defaults. */
+function normalized(saved: MockState): MockState {
+  for (const stream of saved.streams) {
+    stream.emitter.states ??= [];
+    stream.fieldStates ??= {};
+    for (const state of stream.emitter.states) state.silent ??= false;
+    stream.notices ??= [];
+    stream.typeField ??= "type";
+    stream.eventName ??= "update";
+    stream.noticeSamples ??= {};
+    stream.replay ??= null;
+  }
+  return saved;
 }
 
 let state: MockState = load();

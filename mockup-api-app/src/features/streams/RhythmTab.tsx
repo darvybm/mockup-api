@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -117,6 +118,28 @@ export function RhythmTab({
       hint={perEntity}
     />
   );
+
+  // Played back with the file's own times, the rhythm does not apply; it waits for the switch.
+  const replay = schema.source === "REPLAY" ? schema.replay : null;
+  if (replay?.timing === "ORIGINAL") {
+    return (
+      <section className="flex max-w-lg flex-col items-start gap-3 py-2">
+        <h2 className="text-lg font-semibold tracking-tight text-balance">
+          {t("streams.rhythm.replayTitle", { name: replay.name })}
+        </h2>
+        <p className="text-sm leading-relaxed text-fg-muted">
+          {t("streams.rhythm.replayDetail", { speed: replay.speed })}
+        </p>
+        <Button
+          variant="secondary"
+          className="mt-2 rounded-xl"
+          onClick={() => onChange({ ...schema, replay: { ...replay, timing: "RHYTHM" } })}
+        >
+          {t("streams.rhythm.useRhythm")}
+        </Button>
+      </section>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -276,7 +299,7 @@ export function RhythmTab({
         </section>
 
         <section className="flex flex-col gap-5 rounded-2xl bg-surface p-5 shadow-card">
-          <span className="font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
+          <span className="text-sm font-semibold text-fg">
             {daily ? t("streams.rhythm.day") : t("streams.rhythm.next")}
           </span>
           <div ref={chartRef} className="h-48">

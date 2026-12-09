@@ -56,9 +56,7 @@ function Block({
   return (
     <section className="flex min-w-0 flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="font-mono text-[10px] font-medium tracking-[0.14em] text-fg-subtle uppercase">
-          {title}
-        </h4>
+        <h4 className="text-sm font-semibold text-fg">{title}</h4>
         {aside}
       </div>
       {children}

@@ -267,7 +267,7 @@ export function RulesPanel({
         </>
       )}
 
-      {generator && (
+      {generator && generator.category !== "source" && (
         <ParamInputs
           params={generator.params}
           args={field.args}

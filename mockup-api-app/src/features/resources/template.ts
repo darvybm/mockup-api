@@ -167,7 +167,9 @@ export type TemplateErrorCode =
   | "idMissing"
   | "idType"
   | "empty"
-  | "depth";
+  | "depth"
+  /** A stream source's state template; the detail names the problem. */
+  | "state";
 
 export interface TemplateIssue {
   code: TemplateErrorCode;

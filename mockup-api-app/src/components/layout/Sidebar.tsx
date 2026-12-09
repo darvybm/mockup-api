@@ -47,9 +47,7 @@ function NavGroup({
   return (
     <section className="flex flex-col gap-1.5 border-line not-first:border-t not-first:pt-4">
       <div className={cn("flex items-center justify-between", collapsed && "sr-only")}>
-        <h2 className="px-2.5 font-mono text-[10px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-          {label}
-        </h2>
+        <h2 className="px-2.5 text-xs font-medium text-fg-subtle">{label}</h2>
         {action}
       </div>
       <ul className="flex flex-col gap-0.5">{children}</ul>

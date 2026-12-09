@@ -29,7 +29,8 @@ export interface GeneratorParam {
     | "noise"
     | "spikeEvery"
     | "spike"
-    | "prefix";
+    | "prefix"
+    | "name";
   kind: "number" | "text";
   default: number | string;
 }
@@ -48,7 +49,8 @@ export type GeneratorCategory =
   | "identifier"
   | "media"
   | "other"
-  | "stream";
+  | "stream"
+  | "source";
 
 /** A Faker.js function a field can call; the mock and the server run the same ones. */
 export interface Generator {
@@ -198,13 +200,24 @@ export const STREAM_GENERATORS: readonly Generator[] = [
     { name: "step", kind: "number", default: 2 },
     { name: "noise", kind: "number", default: 1 },
   ]),
-  make("stream.entity", "STRING", "stream", "hum-07", [
-    { name: "prefix", kind: "text", default: "item-" },
-  ]),
+];
+
+/**
+ * Values taken from the source that sends a stream's event: its id, one of its traits, or one of
+ * its state values. The editor offers them one by one, from the stream's source.
+ */
+export const SOURCE_GENERATORS: readonly Generator[] = [
+  make("source.id", "STRING", "source", "hum-07"),
+  make("source.trait", "STRING", "source", "Bodega", [{ name: "name", kind: "text", default: "" }]),
+  make("source.state", "NUMBER", "source", "63,4", [{ name: "name", kind: "text", default: "" }]),
+  make("source.status", "STRING", "source", "charging"),
 ];
 
 export const GENERATOR_BY_KEY: ReadonlyMap<string, Generator> = new Map(
-  [...GENERATORS, ...STREAM_GENERATORS].map((generator) => [generator.key, generator]),
+  [...GENERATORS, ...STREAM_GENERATORS, ...SOURCE_GENERATORS].map((generator) => [
+    generator.key,
+    generator,
+  ]),
 );
 
 /** Pseudo generators: one value picked from a list, and a constant. */

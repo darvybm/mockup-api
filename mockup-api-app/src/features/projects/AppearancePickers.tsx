@@ -104,7 +104,7 @@ function IconCatalog({
         ) : (
           sections.map((section) => (
             <div key={section.key} className="flex flex-col gap-1">
-              <p className="sticky top-0 z-10 bg-surface py-1 font-mono text-[10px] font-medium tracking-[0.14em] text-fg-subtle uppercase">
+              <p className="sticky top-0 z-10 bg-surface py-1 text-xs font-medium text-fg-subtle">
                 {section.title}
               </p>
               <div className="grid grid-cols-8 gap-1">
@@ -128,6 +128,8 @@ function IconCatalog({
                         value={option}
                         checked={selected}
                         onChange={() => onSelect(option)}
+                        // Picking the icon already chosen changes nothing, but still closes.
+                        onClick={selected ? () => onSelect(option) : undefined}
                         className="sr-only"
                       />
                       <Icon className="size-5" aria-hidden />
@@ -295,7 +297,10 @@ export function IconChoice({
             value={value}
             name={`${name}-catalog`}
             selectedClass="bg-subtle text-fg ring-1 ring-fg"
-            onSelect={onChange}
+            onSelect={(icon) => {
+              onChange(icon);
+              setExpanded(false);
+            }}
           />
         </div>
       )}

@@ -21,7 +21,6 @@ import { FilterPills } from "@/components/ui/FilterPills";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useCurrentUser } from "@/features/auth/api";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
 
@@ -64,7 +63,6 @@ const COMPARE: Record<Sort, (a: ProjectSummary, b: ProjectSummary) => number> = 
  */
 export function ProjectsPage() {
   const { t } = useTranslation();
-  const user = useCurrentUser();
   const projects = useProjects();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
@@ -140,14 +138,6 @@ export function ProjectsPage() {
         />
         <div className="relative mb-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-2">
-            <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-              <span aria-hidden className="inline-flex gap-[3px]">
-                <span className="size-1 rounded-full bg-brand" />
-                <span className="size-1 rounded-full bg-brand/70" />
-                <span className="size-1 rounded-full bg-brand/40" />
-              </span>
-              {t("projects.greeting", { name: user.name })}
-            </span>
             <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
               {t("projects.title")}
             </h1>

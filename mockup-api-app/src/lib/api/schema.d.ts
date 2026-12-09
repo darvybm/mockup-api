@@ -297,10 +297,91 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["getStreamClient"];
         put?: never;
         post?: never;
         delete: operations["disconnectStreamClient"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStreamRecordings"];
+        put?: never;
+        post: operations["startStreamRecording"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}/recordings/{recordingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteStreamRecording"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}/recordings/{recordingId}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["stopStreamRecording"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}/recordings/{recordingId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadStreamRecording"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}/replay-files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a file of events to play back; it is read and summed up, not played until saved. */
+        post: operations["uploadStreamReplayFile"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -316,6 +397,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["previewStreamEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["previewStreamSources"];
         delete?: never;
         options?: never;
         head?: never;
@@ -587,7 +684,59 @@ export interface components {
         StreamChannel: "SSE" | "WEBSOCKET";
         StreamStatus: "RUNNING" | "PAUSED";
         /** Where its events come from: fields of its own, or a resource of the project. */
-        StreamSource: "FIELDS" | "RESOURCE";
+        /** Where events come from: fields of its own, a resource's records, or events played back. */
+        StreamSource: "FIELDS" | "RESOURCE" | "REPLAY";
+        /** How played-back events are spaced: as they were, or by the stream's rhythm. */
+        StreamReplayTiming: "ORIGINAL" | "RHYTHM";
+        /** Events a stream plays back, from a file uploaded or one of its recordings. */
+        StreamReplay: {
+            from: "FILE" | "RECORDING";
+            /** The file's or the recording's id. */
+            id: string;
+            /** The file's name, or the recording's start. */
+            name: string;
+            /** Format: int32 */
+            events: number;
+            /**
+             * Format: int32
+             * @description From the first event to the last; null when the events carry no times.
+             */
+            durationSeconds: number | null;
+            /** ORIGINAL needs times. */
+            timing: components["schemas"]["StreamReplayTiming"];
+            /** 1, 2 or 10 times as fast; with ORIGINAL timing. */
+            speed: 1 | 2 | 10;
+            /** Starts over at the end; otherwise the stream pauses there. */
+            loop: boolean;
+        };
+        /**
+         * An uploaded file of events, read: NDJSON (one JSON object per line, or {"at", "event"} as
+         * recordings are) or CSV with a header row. A column or key "at" or "timestamp" gives times.
+         * Up to 10 MB or 50000 events.
+         */
+        StreamReplayFileRequest: {
+            name: string;
+            content: string;
+        };
+        StreamReplayFileResponse: {
+            id: string;
+            name: string;
+            format: "NDJSON" | "CSV";
+            /** Format: int32 */
+            events: number;
+            /** Format: int32 */
+            durationSeconds: number | null;
+            /** Lines that could not be read, left out. */
+            skipped: {
+                /** Format: int32 */
+                line: number;
+                reason: string;
+            }[];
+            /** The first events, as they will be sent. */
+            sample: {
+                [key: string]: unknown;
+            }[];
+        };
         /** For a resource: new records, the changes made to it, or existing records at random. */
         StreamResourceMode: "NEW" | "CHANGES" | "SAMPLE";
         StreamSummaryResponse: {
@@ -604,6 +753,7 @@ export interface components {
             /** Base path of the resource it reads, when the source is a resource. */
             resourcePath: string | null;
             resourceMode: components["schemas"]["StreamResourceMode"] | null;
+            replay: components["schemas"]["StreamReplay"] | null;
             /**
              * Format: int32
              * @description Events sent per minute: 480 is 8 per second.
@@ -634,6 +784,18 @@ export interface components {
             /** One event as it is sent, for previews. */
             sample: {
                 [key: string]: unknown;
+            };
+            fieldStates: {
+                [field: string]: string[];
+            };
+            notices: components["schemas"]["StreamNotice"][];
+            typeField: string;
+            eventName: string;
+            /** One event of each notice as it is sent, by notice name. */
+            noticeSamples: {
+                [notice: string]: {
+                    [key: string]: unknown;
+                };
             };
             /**
              * Format: int64
@@ -667,6 +829,7 @@ export interface components {
         };
         /** A stream with the fields of its events. */
         StreamDetailResponse: components["schemas"]["StreamSummaryResponse"] & {
+            emitter: components["schemas"]["StreamEmitter"];
             /** Its own fields; kept while it reads a resource, so switching back restores them. */
             fields: components["schemas"]["ResourceFieldDto"][];
             rhythm: components["schemas"]["StreamRhythm"];
@@ -717,6 +880,123 @@ export interface components {
          */
         StreamRhythmMode: "CONSTANT" | "RANDOM" | "BURSTS" | "DAILY";
         /** Every mode's settings are kept, so switching modes and back loses nothing. */
+        /**
+         * How a state value moves over time: it stays, swings like a wave, drifts at random, goes
+         * down or up steadily, or goes up and starts over at its ceiling.
+         */
+        StreamStateChange: "STEADY" | "WAVE" | "DRIFT" | "DOWN" | "UP" | "CYCLE";
+        /** A number each source keeps and changes over time, such as a temperature or a battery. */
+        StreamStateValue: {
+            name: string;
+            /**
+             * Each source starts at a value between these two; null for both starts it anywhere in
+             * its range.
+             */
+            startMin: number | null;
+            startMax: number | null;
+            change: components["schemas"]["StreamStateChange"];
+            /**
+             * WAVE: how far it swings either way; DRIFT: the most it moves a minute; DOWN, UP and
+             * CYCLE: how much it moves an hour. Ignored when STEADY.
+             */
+            amount: number;
+            /** WAVE: minutes from one peak to the next. Format: int32 */
+            periodMinutes: number;
+            /** Its range: it never goes below or above these; CYCLE starts over at the floor. */
+            floor: number;
+            ceiling: number;
+            /** Format: int32 */
+            decimals: number;
+            unit: string | null;
+        };
+        /**
+         * What sends a stream's events, such as a thermometer: what each one is, which never
+         * changes, and what it keeps and changes over time. The stream simulates entityCount of them.
+         */
+        StreamEmitter: {
+            /**
+             * Whether the stream uses sources. Without them each event is made on its own, and the
+             * stream sends as a single source.
+             */
+            enabled: boolean;
+            /** What one of them is called, such as "Termómetro". */
+            name: string;
+            icon: string | null;
+            /** Their ids are this and a number: "therm-" gives therm-01, therm-02… */
+            idPrefix: string;
+            /** Made once for each source and kept, such as its model or location. */
+            traits: components["schemas"]["ResourceFieldDto"][];
+            state: components["schemas"]["StreamStateValue"][];
+            /** States its sources move between; empty for none. */
+            states: components["schemas"]["StreamSourceState"][];
+            /** Which draw the sources take: another seed gives every source other values. Format: int32 */
+            seed: number;
+            /**
+             * Values set by hand for some sources, by their number from 1: a trait's value, or where
+             * a live value starts. They win over the draw.
+             */
+            pinned: {
+                [source: string]: {
+                    [name: string]: unknown;
+                };
+            };
+        };
+        /**
+         * A state a source can be in, such as "charging" or "offline". Each source is in one at a
+         * time, stays in it a while and then moves to another.
+         */
+        StreamSourceState: {
+            name: string;
+            /** Share of the sources that start in it, 0 to 100; all states add up to 100. Format: int32 */
+            startPercent: number;
+            /** It stays between these many minutes before moving on. Format: int32 */
+            minMinutes: number;
+            /** Format: int32 */
+            maxMinutes: number;
+            /** Where it can go next, each with a weight; empty stays in it for good. */
+            next: {
+                to: string;
+                /** Format: int32 */
+                weight: number;
+            }[];
+            /** Sends nothing while in it, not even notices, such as a device offline. */
+            silent: boolean;
+            /** Live values held at a number while in it, such as a speed of 0 while parked. */
+            hold: {
+                value: string;
+                to: number;
+            }[];
+        };
+        StreamConditionOperator: "LT" | "LTE" | "GT" | "GTE" | "EQ" | "NEQ";
+        /** A live value compared with a number, such as battery below 10. */
+        StreamCondition: {
+            value: string;
+            operator: components["schemas"]["StreamConditionOperator"];
+            number: number;
+        };
+        /**
+         * When a notice is sent: once on entering or leaving a state, once each time a live value
+         * meets a condition, or every so many seconds.
+         */
+        StreamNoticeKind: "ENTER" | "EXIT" | "WHEN" | "EVERY";
+        StreamNoticeTrigger: {
+            kind: components["schemas"]["StreamNoticeKind"];
+            /** ENTER and EXIT: the states it follows. */
+            states: string[];
+            /** WHEN: sent once each time it becomes true. */
+            condition: components["schemas"]["StreamCondition"] | null;
+            /** EVERY: seconds between two, for each source. Format: int32 */
+            everySeconds: number;
+        };
+        /**
+         * An event sent at a moment besides the regular ones, such as "order.delivered": the
+         * common fields, its name in the type field, and fields of its own.
+         */
+        StreamNotice: {
+            name: string;
+            fields: components["schemas"]["ResourceFieldDto"][];
+            trigger: components["schemas"]["StreamNoticeTrigger"];
+        };
         /** Whether the rates are for the whole stream or for each of its entities. */
         StreamRateScope: "TOTAL" | "PER_ENTITY";
         StreamRhythm: {
@@ -749,11 +1029,27 @@ export interface components {
              * @description Ignored while the source is a resource, which sends as one entity.
              */
             entityCount: number;
+            emitter: components["schemas"]["StreamEmitter"];
             source: components["schemas"]["StreamSource"];
             fields: components["schemas"]["ResourceFieldDto"][];
+            /**
+             * The states in which a field of the first level has a value, by field name; out of
+             * them it is sent as null. A field not listed always has one.
+             */
+            fieldStates: {
+                [field: string]: string[];
+            };
+            /** Events sent at moments besides the regular ones; empty for none. */
+            notices: components["schemas"]["StreamNotice"][];
+            /** With notices, the field that tells events apart, such as "type". */
+            typeField: string;
+            /** With notices, what the type field says on regular events, such as "location". */
+            eventName: string;
             /** Required when the source is RESOURCE. */
             resourcePath: string | null;
             resourceMode: components["schemas"]["StreamResourceMode"] | null;
+            /** Required when the source is REPLAY. */
+            replay: components["schemas"]["StreamReplay"] | null;
             /** A numeric field the chart follows; null charts how many events arrive. */
             chartField: string | null;
             unit: string | null;
@@ -774,10 +1070,88 @@ export interface components {
             /** Format: int64 */
             eventsReceived: number;
         };
+        /** Something that happened to a client's connection. */
+        StreamClientEventKind:
+            "CONNECTED" | "SUBSCRIBED" | "PAUSED" | "RESUMED" | "DROPPED" | "RECONNECTED";
+        /** A client with what it asked for, what happened to its connection and what it got last. */
+        StreamClientDetailResponse: components["schemas"]["StreamClientResponse"] & {
+            /** WebSocket: the sources and event types it subscribed to, empty for all; null on SSE. */
+            subscription: {
+                sources: string[];
+                types: string[];
+            } | null;
+            /** Newest first. */
+            history: {
+                /** Format: date-time */
+                at: string;
+                kind: components["schemas"]["StreamClientEventKind"];
+                /** The chaos that dropped it, if any. */
+                chaos: components["schemas"]["StreamChaosKind"] | null;
+            }[];
+            /** The last events it received, newest first; up to 50. */
+            recent: {
+                /** Format: date-time */
+                at: string;
+                event: {
+                    [key: string]: unknown;
+                };
+            }[];
+        };
+        StreamRecordingStatus: "RECORDING" | "DONE";
+        /**
+         * Minutes of a stream's events kept on request, to download. One records at a time, for up
+         * to 5 minutes or 10000 events; the server keeps the last 10 and drops the oldest.
+         */
+        StreamRecording: {
+            id: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** Format: int32 */
+            events: number;
+            status: components["schemas"]["StreamRecordingStatus"];
+            /** Why it ended: stopped by hand, or a limit reached. */
+            stoppedBy: "USER" | "LIMIT" | null;
+        };
         StreamPreviewRequest: {
+            /** Asks for the same example again: a source's traits keep their values. Format: int32 */
+            seed?: number;
             fields: components["schemas"]["ResourceFieldDto"][];
             /** Format: int32 */
             entityCount: number;
+            /** The source whose id, traits and state fields linked to it take. */
+            emitter?: components["schemas"]["StreamEmitter"];
+            /** Fields with a value only in some states; null in the rest. */
+            fieldStates?: {
+                [field: string]: string[];
+            };
+        };
+        /** A page of a stream's sources, as the stream would make them. */
+        StreamSourcesRequest: {
+            emitter: components["schemas"]["StreamEmitter"];
+            /** Format: int32 */
+            entityCount: number;
+            /** Only sources whose id has this. */
+            query?: string;
+            /** From 0. Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
+        StreamSourceRow: {
+            /** Its number, from 1. Format: int32 */
+            number: number;
+            id: string;
+            /** Each trait's value and where each live value starts. */
+            values: {
+                [name: string]: unknown;
+            };
+        };
+        StreamSourcesPage: {
+            content: components["schemas"]["StreamSourceRow"][];
+            /** Format: int32 */
+            totalElements: number;
         };
         StreamPreviewResponse: {
             event: {
@@ -1391,6 +1765,31 @@ export interface operations {
             };
         };
     };
+    previewStreamSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StreamSourcesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamSourcesPage"];
+                };
+            };
+        };
+    };
     listStreamClients: {
         parameters: {
             query?: never;
@@ -1409,6 +1808,176 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StreamClientResponse"][];
+                };
+            };
+        };
+    };
+    getStreamClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamClientDetailResponse"];
+                };
+            };
+        };
+    };
+    listStreamRecordings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamRecording"][];
+                };
+            };
+        };
+    };
+    startStreamRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamRecording"];
+                };
+            };
+        };
+    };
+    stopStreamRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                recordingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamRecording"];
+                };
+            };
+        };
+    };
+    deleteStreamRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                recordingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    downloadStreamRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                recordingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /** One line per event: {"at": "...", "event": {...}}. */
+                    "application/x-ndjson": string;
+                };
+            };
+        };
+    };
+    uploadStreamReplayFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StreamReplayFileRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamReplayFileResponse"];
+                };
+            };
+            /** Not NDJSON or CSV, too large, or no event could be read. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
         };

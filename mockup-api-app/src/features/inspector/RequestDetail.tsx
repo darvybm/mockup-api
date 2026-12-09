@@ -45,7 +45,7 @@ function consoleRequest(log: RequestLog): ConsoleRequest | null {
 function Pairs({ title, pairs }: { title: string; pairs: { name: string; value: string }[] }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-xs font-medium tracking-wide text-fg-subtle uppercase">
+      <h3 className="text-sm font-semibold text-fg">
         {title} <span className="tabular-nums">{pairs.length}</span>
       </h3>
       {pairs.length > 0 && (
@@ -66,7 +66,7 @@ function Body({ body, truncated }: { body: string | null; truncated: boolean }) 
   const { t } = useTranslation();
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="flex items-center gap-2 text-xs font-medium tracking-wide text-fg-subtle uppercase">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-fg">
         {t("inspector.body")}
         {truncated && (
           <span className="rounded-md bg-warning/10 px-1.5 py-0.5 text-[10px] text-warning normal-case">

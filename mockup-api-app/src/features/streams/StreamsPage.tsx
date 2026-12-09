@@ -10,7 +10,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterPills } from "@/components/ui/FilterPills";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useProject } from "@/features/projects/api";
 import { useResources } from "@/features/resources/api";
 
 import { useStreams, type StreamSummary } from "./api";
@@ -30,7 +29,6 @@ const normalize = (text: string) =>
 export function StreamsPage() {
   const { t } = useTranslation();
   const { projectId = "" } = useParams();
-  const project = useProject(projectId);
   const [params, setParams] = useSearchParams();
   // The "new stream" dialog lives in the URL (?new=1), like the resources one.
   const creating = params.get("new") === "1";
@@ -131,14 +129,6 @@ export function StreamsPage() {
         />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
-            <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-              <span aria-hidden className="inline-flex gap-[3px]">
-                <span className="size-1 rounded-full bg-brand" />
-                <span className="size-1 rounded-full bg-brand/70" />
-                <span className="size-1 rounded-full bg-brand/40" />
-              </span>
-              {project.data?.name ?? "…"}
-            </span>
             <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
               {t("nav.streams")}
             </h1>

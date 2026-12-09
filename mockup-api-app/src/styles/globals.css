@@ -20,6 +20,14 @@
   --animate-roll-out: roll-out 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-ticker: ticker 14s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
+  --animate-dash-flow: dash-flow 1.4s linear infinite;
+
+  /* Dashes that run along a line, toward where it ends. */
+  @keyframes dash-flow {
+    to {
+      stroke-dashoffset: -16;
+    }
+  }
 
   /* Gentle drift for decorative floating elements. */
   @keyframes float {
@@ -246,6 +254,12 @@
     cursor:
       url("/cursors/text.svg") 8 12,
       text;
+  }
+
+  /* Edge adds its own show-password eye; our fields already have one. */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
   }
 
   input:disabled,

@@ -10,7 +10,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { METHOD_SOFT } from "@/features/endpoints/endpoint-styles";
-import { useProject } from "@/features/projects/api";
 import { cn } from "@/lib/cn";
 
 import { useResources, type ResourceSummary } from "./api";
@@ -86,7 +85,6 @@ function ResourceCard({
 export function ResourcesPage() {
   const { t } = useTranslation();
   const { projectId = "" } = useParams();
-  const project = useProject(projectId);
   const resources = useResources(projectId);
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
@@ -132,14 +130,6 @@ export function ResourcesPage() {
         />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
-            <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-              <span aria-hidden className="inline-flex gap-[3px]">
-                <span className="size-1 rounded-full bg-brand" />
-                <span className="size-1 rounded-full bg-brand/70" />
-                <span className="size-1 rounded-full bg-brand/40" />
-              </span>
-              {project.data?.name ?? "…"}
-            </span>
             <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
               {t("nav.resources")}
             </h1>

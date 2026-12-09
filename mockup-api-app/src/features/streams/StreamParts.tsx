@@ -92,7 +92,19 @@ export function PauseButton({
       onClick={() =>
         setStatus.mutate(
           { id: stream.id, status: running ? "PAUSED" : "RUNNING" },
-          { onError: () => toast.error(t("streams.statusError")) },
+          {
+            onSuccess: () =>
+              running
+                ? toast.info(
+                    t("streams.pausedToast", { name: stream.name }),
+                    t("streams.pausedToastDetail"),
+                  )
+                : toast.success(
+                    t("streams.resumedToast", { name: stream.name }),
+                    t("streams.resumedToastDetail"),
+                  ),
+            onError: () => toast.error(t("streams.statusError")),
+          },
         )
       }
       aria-label={withLabel ? undefined : label}

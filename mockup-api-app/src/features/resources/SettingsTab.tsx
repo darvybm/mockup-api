@@ -325,7 +325,7 @@ export function SettingsTab({
                 <Button variant="secondary">{t("common.cancel")}</Button>
               </DialogClose>
               <Button
-                className="bg-danger text-white hover:bg-danger/90"
+                variant="danger"
                 disabled={replace.isPending}
                 onClick={() =>
                   replace.mutate([], {

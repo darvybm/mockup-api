@@ -19,7 +19,6 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/toast";
 import { useProject } from "@/features/projects/api";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
-import { cn } from "@/lib/cn";
 
 import { useCreateEndpoint, useEndpoint, useUpdateEndpoint } from "../api";
 import type { SnippetAuth } from "../request-snippet";
@@ -88,7 +87,6 @@ export function EndpointEditorPage() {
       projectId={projectId}
       endpointId={endpointId}
       publicId={project.data.publicId}
-      projectName={project.data.name}
       projectAuth={project.data.auth}
       projectSettings={project.data.settings}
       initial={initial}
@@ -100,7 +98,6 @@ function EndpointForm({
   projectId,
   endpointId,
   publicId,
-  projectName,
   projectAuth,
   projectSettings,
   initial,
@@ -108,7 +105,6 @@ function EndpointForm({
   projectId: string;
   endpointId: string | undefined;
   publicId: string;
-  projectName: string;
   projectAuth: SnippetAuth;
   projectSettings: { errorFormat: "PROBLEM_DETAILS" | "SIMPLE"; defaultDelayMs: number };
   initial: EndpointFormValues;
@@ -256,14 +252,6 @@ function EndpointForm({
       <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-5">
         <div className="sticky top-14 z-20 -mx-4 flex flex-wrap items-end justify-between gap-3 bg-canvas/85 px-4 py-3 backdrop-blur-md lg:-mx-6 lg:px-6">
           <div className="flex min-w-0 flex-col gap-2">
-            <span className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-              <span aria-hidden className="inline-flex gap-[3px]">
-                <span className="size-1 rounded-full bg-brand" />
-                <span className="size-1 rounded-full bg-brand/70" />
-                <span className="size-1 rounded-full bg-brand/40" />
-              </span>
-              {projectName}
-            </span>
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to={base}
@@ -284,15 +272,13 @@ function EndpointForm({
           </div>
           {/* Save actions, kept at hand: this row stays on top while scrolling. */}
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={cn(
-                "flex items-center gap-2 text-sm",
-                isDirty ? "text-warning" : "text-fg-subtle",
-              )}
-            >
-              <span className={cn("size-2 rounded-full", isDirty ? "bg-warning" : "bg-success")} />
-              {isDirty ? t("editor.unsaved") : t("editor.saved")}
-            </span>
+            {/* Only pending changes are worth a status; a saved page needs none. */}
+            {isDirty && (
+              <span className="flex items-center gap-2 text-sm text-warning">
+                <span className="size-2 rounded-full bg-warning" />
+                {t("editor.unsaved")}
+              </span>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="ghost"
@@ -420,10 +406,7 @@ function EndpointForm({
               <Button variant="secondary" onClick={() => blocker.reset?.()}>
                 {t("editor.leave.stay")}
               </Button>
-              <Button
-                className="bg-danger text-white hover:bg-danger/90"
-                onClick={() => blocker.proceed?.()}
-              >
+              <Button variant="danger" onClick={() => blocker.proceed?.()}>
                 {t("editor.leave.leave")}
               </Button>
             </>

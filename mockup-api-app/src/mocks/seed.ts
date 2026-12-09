@@ -2,8 +2,9 @@ import { fakerES_MX as faker } from "@faker-js/faker";
 
 import { newField } from "@/features/resources/resource-fields";
 import { NO_CHAOS } from "@/features/streams/stream-chaos";
+import { DEFAULT_EMITTER, type StreamEmitter } from "@/features/streams/stream-emitter";
 import { defaultRhythm } from "@/features/streams/stream-rhythm";
-import { STREAM_TEMPLATES, streamField } from "@/features/streams/stream-templates";
+import { state, STREAM_TEMPLATES, streamField } from "@/features/streams/stream-templates";
 
 import { pokedexResponses } from "./pokedex";
 import { generateRecords } from "./resource-data";
@@ -200,6 +201,18 @@ export function createSeed(): MockState {
     ["POST", "/teams", "Crear equipo"],
     ["PATCH", "/teams/{id}", "Actualizar equipo"],
   ]);
+  addProject(
+    "Ciudad Conectada",
+    "Sensores, medidores y transporte de una ciudad inteligente, en tiempo real.",
+    [
+      ["GET", "/stations", "Listar estaciones de bici"],
+      ["GET", "/stations/{id}", "Obtener una estación"],
+      ["GET", "/incidents", "Listar incidentes"],
+      ["POST", "/incidents", "Reportar incidente"],
+      ["PATCH", "/incidents/{id}", "Actualizar incidente"],
+      ["GET", "/trips", "Listar viajes"],
+    ],
+  );
 
   // Folder icon and color picked for each sample project (the mock stores them; see types.ts).
   const appearance: Record<string, Pick<StoredProject, "icon" | "color">> = {
@@ -209,6 +222,7 @@ export function createSeed(): MockState {
     "Clínica Salud+": { icon: "health", color: "GREEN" },
     "Logística Express": { icon: "logistics", color: "ORANGE" },
     Pokédex: { icon: "games", color: "RED" },
+    "Ciudad Conectada": { icon: "city", color: "TEAL" },
   };
   for (const project of projects) {
     Object.assign(project, appearance[project.name]);
@@ -492,6 +506,55 @@ export function createSeed(): MockState {
     2500,
   );
 
+  // The smart city: bike stations, the trips between them and the incidents people report.
+  const DISTRICTS = ["Centro", "Norte", "Sur", "Poniente", "Oriente"];
+  addResource(
+    "Ciudad Conectada",
+    "Estaciones",
+    "/stations",
+    [
+      field("id", "INTEGER"),
+      field("name", "STRING", "location.streetAddress"),
+      field("district", "STRING", "oneOf", { args: DISTRICTS }),
+      field("capacity", "INTEGER", "number.int", { args: [12, 40] }),
+      field("lat", "NUMBER", "location.latitude", { args: [19.3, 19.5, 5] }),
+      field("lng", "NUMBER", "location.longitude", { args: [-99.2, -99, 5] }),
+      field("active", "BOOLEAN", "datatype.boolean", { args: [0.95] }),
+    ],
+    45,
+  );
+  addResource(
+    "Ciudad Conectada",
+    "Viajes",
+    "/trips",
+    [
+      field("id", "UUID"),
+      field("fromStationId", "INTEGER", null, { references: "/stations" }),
+      field("toStationId", "INTEGER", null, { references: "/stations" }),
+      field("minutes", "INTEGER", "number.int", { args: [3, 55] }),
+      field("electric", "BOOLEAN", "datatype.boolean", { args: [0.4] }),
+      field("startedAt", "DATE", "date.recent", { args: [7] }),
+    ],
+    1800,
+  );
+  addResource(
+    "Ciudad Conectada",
+    "Incidentes",
+    "/incidents",
+    [
+      field("id", "UUID"),
+      field("kind", "STRING", "oneOf", {
+        args: ["bache", "fuga de agua", "luminaria apagada", "choque", "semáforo dañado"],
+      }),
+      field("district", "STRING", "oneOf", { args: DISTRICTS }),
+      field("severity", "STRING", "oneOf", { args: ["baja", "media", "alta"] }),
+      field("status", "STRING", "oneOf", { args: ["abierto", "en atención", "resuelto"] }),
+      field("reportedBy", "STRING", "person.fullName"),
+      field("reportedAt", "DATE", "date.recent", { args: [30] }),
+    ],
+    320,
+  );
+
   // Icon picked for some sample resources; the rest keep the database.
   const resourceAppearance: Record<string, Pick<StoredResource, "icon">> = {
     Entrenadores: { icon: "people" },
@@ -501,6 +564,9 @@ export function createSeed(): MockState {
     Libros: { icon: "education" },
     Clientes: { icon: "people" },
     Pokémon: { icon: "games" },
+    Estaciones: { icon: "cycling" },
+    Viajes: { icon: "route" },
+    Incidentes: { icon: "risk" },
   };
   for (const resource of resources) {
     Object.assign(resource, resourceAppearance[resource.name]);
@@ -510,7 +576,29 @@ export function createSeed(): MockState {
   const streams: StoredStream[] = [];
   const addStream = (
     projectName: string,
-    stream: Omit<StoredStream, "id" | "projectId" | "recent" | "updatedAt" | "rhythm" | "chaos">,
+    stream: Omit<
+      StoredStream,
+      | "id"
+      | "projectId"
+      | "recent"
+      | "updatedAt"
+      | "rhythm"
+      | "chaos"
+      | "emitter"
+      | "typeField"
+      | "fieldStates"
+      | "notices"
+      | "eventName"
+      | "noticeSamples"
+      | "replay"
+    > & {
+      emitter?: StreamEmitter;
+      typeField?: string;
+      fieldStates?: StoredStream["fieldStates"];
+      notices?: StoredStream["notices"];
+      eventName?: string;
+      noticeSamples?: StoredStream["noticeSamples"];
+    },
     signal: Signal,
     rhythm: Partial<StoredStream["rhythm"]> = {},
     chaos: Partial<StoredStream["chaos"]> = {},
@@ -524,6 +612,18 @@ export function createSeed(): MockState {
       projectId: project.id,
       recent: seriesOf(signal, STREAM_POINTS),
       rhythm: { ...defaultRhythm(stream.eventsPerMinute), ...rhythm },
+      typeField: stream.typeField ?? "type",
+      fieldStates: stream.fieldStates ?? {},
+      notices: stream.notices ?? [],
+      eventName: stream.eventName ?? "update",
+      noticeSamples: stream.noticeSamples ?? {},
+      replay: null,
+      // The source of the template its fields come from.
+      emitter:
+        stream.emitter ??
+        Object.values(STREAM_TEMPLATES).find((template) => template.fields === stream.fields)
+          ?.emitter ??
+        DEFAULT_EMITTER,
       chaos: { ...NO_CHAOS, ...chaos },
       updatedAt: daysAgo(faker.number.int({ min: 0, max: 12 })),
     });
@@ -568,13 +668,13 @@ export function createSeed(): MockState {
       fields: STREAM_TEMPLATES.STOCKS.fields,
       unit: "USD",
       eventsToday: 98214,
-      sample: { ticker: "ACME", price: 184.22, change: 0.42, volume: 1200, exchange: "NYSE" },
+      sample: { ticker: "ACME", price: 184.22, change: 0.42, volume: 1200, feedId: "feed-01" },
       icon: "trading",
       path: "/bolsa",
       channel: "WEBSOCKET",
       status: "RUNNING",
       eventsPerMinute: 120,
-      entityCount: 50,
+      entityCount: 2,
       clients: 1,
       chartField: "price",
     },
@@ -614,7 +714,9 @@ export function createSeed(): MockState {
       eventsToday: 254100,
       sample: {
         id: "tx-8241",
-        accountId: "acc-1029",
+        terminalId: "pos-03",
+        city: "Monterrey",
+        accountId: "102938",
         type: "transferencia",
         amount: 850.5,
         currency: "MXN",
@@ -625,7 +727,7 @@ export function createSeed(): MockState {
       channel: "SSE",
       status: "PAUSED",
       eventsPerMinute: 1200,
-      entityCount: 1,
+      entityCount: 12,
       clients: 0,
       chartField: "amount",
     },
@@ -659,7 +761,7 @@ export function createSeed(): MockState {
       ...fields,
       name: "Pagos en tiempo real",
       fields: [
-        streamField.entity("paymentId", "pay-"),
+        streamField.faker("paymentId", "STRING", "string.numeric", [6]),
         streamField.oneOf("method", ["tarjeta", "transferencia", "efectivo"]),
         streamField.wave("amount", [120, 40, 35]),
         streamField.fixed("currency", "USD"),
@@ -668,7 +770,7 @@ export function createSeed(): MockState {
       unit: "USD",
       eventsToday: 61480,
       sample: {
-        paymentId: "pay-311",
+        paymentId: "311804",
         method: "tarjeta",
         amount: 120,
         currency: "USD",
@@ -685,6 +787,818 @@ export function createSeed(): MockState {
     },
     { base: 120, swing: 40, noise: 35 },
     { mode: "DAILY", peakHour: 19, peakFactor: 3 },
+  );
+
+  // Ciudad Conectada shows every part of a stream: kinds of sources with traits and state,
+  // each rhythm, both channels, streams of a resource, chaos, and a paused one.
+  addStream(
+    "Ciudad Conectada",
+    {
+      ...fields,
+      name: "Calidad del aire",
+      fields: [
+        streamField.id("stationId"),
+        streamField.trait("district"),
+        streamField.state("pm25"),
+        streamField.state("no2"),
+        streamField.faker("aqi", "INTEGER", "number.int", [20, 160]),
+      ],
+      unit: "µg/m³",
+      eventsToday: 172800,
+      sample: { stationId: "aire-04", district: "Centro", pm25: 18.6, no2: 40.2, aqi: 64 },
+      icon: "wind",
+      path: "/aire",
+      channel: "SSE",
+      status: "RUNNING",
+      eventsPerMinute: 120,
+      entityCount: 24,
+      clients: 5,
+      chartField: "pm25",
+      emitter: {
+        enabled: true,
+        name: "Estación de calidad del aire",
+        icon: "wind",
+        idPrefix: "aire-",
+        states: [],
+        seed: 0,
+        // A station near a busy avenue, and one whose battery is about to run out.
+        pinned: { "3": { district: "Centro", pm25: 48 }, "7": { battery: 9 } },
+        traits: [
+          streamField.oneOf("district", DISTRICTS),
+          streamField.oneOf("model", ["AQ-3", "AQ-5 Pro"]),
+          streamField.fixed("firmware", "3.4.1"),
+        ],
+        state: [
+          state("pm25", "WAVE", [0, 300], [12, 24], 9, {
+            periodMinutes: 180,
+            unit: "µg/m³",
+          }),
+          state("no2", "DRIFT", [0, 200], [30, 50], 0.4, { unit: "ppb" }),
+          state("battery", "DOWN", [0, 100], [55, 100], 0.8, { decimals: 0, unit: "%" }),
+        ],
+      },
+    },
+    { base: 18, swing: 9, noise: 2.5, spikeEvery: 23, spike: 30 },
+  );
+  addStream(
+    "Ciudad Conectada",
+    {
+      ...fields,
+      name: "Tráfico en avenidas",
+      fields: [
+        streamField.id("sensorId"),
+        streamField.trait("avenue"),
+        streamField.state("vehiclesPerMin", "INTEGER"),
+        streamField.state("avgSpeed"),
+        streamField.oneOf("direction", ["norte", "sur", "oriente", "poniente"]),
+      ],
+      unit: "veh/min",
+      eventsToday: 2_903_114,
+      sample: {
+        sensorId: "via-31",
+        avenue: "Insurgentes",
+        vehiclesPerMin: 36,
+        avgSpeed: 41.5,
+        direction: "sur",
+      },
+      icon: "traffic",
+      path: "/trafico",
+      channel: "WEBSOCKET",
+      status: "RUNNING",
+      eventsPerMinute: 2400,
+      entityCount: 80,
+      clients: 3,
+      chartField: "vehiclesPerMin",
+      emitter: {
+        enabled: true,
+        name: "Sensor de tráfico",
+        icon: "traffic",
+        idPrefix: "via-",
+        states: [],
+        seed: 0,
+        pinned: {},
+        traits: [
+          streamField.oneOf("avenue", [
+            "Reforma",
+            "Insurgentes",
+            "Periférico",
+            "Tlalpan",
+            "Viaducto",
+          ]),
+          streamField.oneOf("lanes", [2, 3, 4], "INTEGER"),
+        ],
+        state: [
+          state("vehiclesPerMin", "WAVE", [0, 120], [20, 45], 14, {
+            periodMinutes: 90,
+            decimals: 0,
+          }),
+          state("avgSpeed", "WAVE", [5, 80], [30, 50], 12, {
+            periodMinutes: 90,
+            unit: "km/h",
+          }),
+        ],
+      },
+    },
+    { base: 34, swing: 14, noise: 5 },
+    { mode: "DAILY", peakHour: 18, peakFactor: 4 },
+    { active: ["OUT_OF_ORDER", "DUPLICATES"], outOfOrderPercent: 4, duplicatePercent: 1 },
+  );
+  addStream(
+    "Ciudad Conectada",
+    {
+      ...fields,
+      name: "Medidores eléctricos",
+      fields: [
+        streamField.id("meterId"),
+        streamField.state("kwh"),
+        streamField.state("voltage"),
+        streamField.wave("watts", [850, 400, 120, 19, 2600]),
+        streamField.trait("tariff"),
+      ],
+      unit: "W",
+      eventsToday: 1_440_000,
+      sample: { meterId: "med-212", kwh: 2140.6, voltage: 126.8, watts: 912, tariff: "doméstica" },
+      icon: "bolt",
+      path: "/medidores",
+      channel: "SSE",
+      status: "RUNNING",
+      eventsPerMinute: 2,
+      entityCount: 500,
+      clients: 2,
+      chartField: "watts",
+      emitter: {
+        enabled: true,
+        name: "Medidor inteligente",
+        icon: "bolt",
+        idPrefix: "med-",
+        states: [],
+        seed: 0,
+        pinned: {},
+        traits: [
+          streamField.oneOf("tariff", ["doméstica", "comercial", "industrial"]),
+          streamField.oneOf("district", DISTRICTS),
+          streamField.faker("installedYear", "INTEGER", "number.int", [2015, 2025]),
+        ],
+        state: [
+          state("kwh", "UP", [0, 100000], [800, 9000], 0.9, { decimals: 2, unit: "kWh" }),
+          state("voltage", "WAVE", [110, 135], [125, 129], 3, {
+            periodMinutes: 45,
+            unit: "V",
+          }),
+        ],
+      },
+    },
+    { base: 850, swing: 400, noise: 120, spikeEvery: 19, spike: 2600, integer: true },
+    { scope: "PER_ENTITY" },
+    {
+      active: ["MISSING_FIELDS", "WRONG_TYPES", "SCHEMA_DRIFT"],
+      missingPercent: 2,
+      wrongTypePercent: 1,
+      driftEveryMinutes: 90,
+    },
+  );
+  addStream(
+    "Ciudad Conectada",
+    {
+      ...fields,
+      name: "Contenedores de basura",
+      fields: [
+        streamField.id("containerId"),
+        streamField.state("fillPercent", "INTEGER"),
+        streamField.state("temperature"),
+        streamField.trait("kind"),
+        streamField.trait("district"),
+      ],
+      unit: "%",
+      eventsToday: 86400,
+      sample: {
+        containerId: "cont-087",
+        fillPercent: 62,
+        temperature: 25.3,
+        kind: "reciclable",
+        district: "Norte",
+      },
+      icon: "cleaning",
+      path: "/contenedores",
+      channel: "WEBSOCKET",
+      status: "RUNNING",
+      eventsPerMinute: 60,
+      entityCount: 150,
+      clients: 2,
+      chartField: "fillPercent",
+      emitter: {
+        enabled: true,
+        name: "Contenedor inteligente",
+        icon: "cleaning",
+        idPrefix: "cont-",
+        states: [],
+        seed: 0,
+        pinned: {},
+        traits: [
+          streamField.oneOf("kind", ["orgánico", "inorgánico", "reciclable"]),
+          streamField.oneOf("district", DISTRICTS),
+          streamField.oneOf("liters", [240, 360, 1100], "INTEGER"),
+        ],
+        state: [
+          state("fillPercent", "CYCLE", [0, 100], [0, 90], 6, {
+            decimals: 0,
+            unit: "%",
+          }),
+          state("temperature", "DRIFT", [-10, 50], [20, 28], 0.05, { unit: "°C" }),
+          state("battery", "DOWN", [0, 100], [40, 100], 0.3, { decimals: 0, unit: "%" }),
+        ],
+      },
+    },
+    { base: 55, swing: 30, noise: 6, integer: true },
+    { mode: "RANDOM", minPerMinute: 30, maxPerMinute: 90 },
+    {
+      active: ["DISCONNECTS", "SLOW_CONSUMER", "REJECT_CONNECTIONS"],
+      disconnectEveryMinutes: 20,
+      disconnectSeconds: 10,
+      stallEveryMinutes: 15,
+      stallSeconds: 8,
+      rejectPercent: 5,
+      rejectStatus: 503,
+    },
+  );
+  addStream(
+    "Ciudad Conectada",
+    {
+      ...fields,
+      name: "Estacionamientos",
+      fields: [
+        streamField.id("lotId"),
+        streamField.state("freeSpots", "INTEGER"),
+        streamField.trait("district"),
+        streamField.faker("pricePerHour", "INTEGER", "number.int", [15, 40]),
+      ],
+      unit: "lugares",
+      eventsToday: 21600,
+      sample: { lotId: "park-09", freeSpots: 52, district: "Poniente", pricePerHour: 25 },
+      icon: "parking",
+      path: "/estacionamientos",
+      channel: "SSE",
+      status: "PAUSED",
+      eventsPerMinute: 30,
+      entityCount: 30,
+      clients: 0,
+      chartField: "freeSpots",
+      emitter: {
+        enabled: true,
+        name: "Sensor de estacionamiento",
+        icon: "parking",
+        idPrefix: "park-",
+        states: [],
+        seed: 0,
+        pinned: {},
+        traits: [
+          streamField.oneOf("district", DISTRICTS),
+          streamField.oneOf("capacity", [60, 120, 250], "INTEGER"),
+        ],
+        state: [
+          state("freeSpots", "WAVE", [0, 150], null, 30, {
+            periodMinutes: 240,
+            decimals: 0,
+          }),
+        ],
+      },
+    },
+    { base: 48, swing: 30, noise: 4, integer: true },
+    { mode: "DAILY", peakHour: 13, peakFactor: 2 },
+    { active: ["TOKEN_EXPIRY", "SLOW_HANDSHAKE"], tokenMinutes: 15, handshakeSeconds: 4 },
+  );
+  addStream(
+    "Ciudad Conectada",
+    {
+      name: "Viajes en bici",
+      fields: [],
+      unit: null,
+      eventsToday: 9120,
+      sample: {
+        id: "8d1f2c40-5b8e-4f8e-9a51-0c2f5b9e7a13",
+        fromStationId: 12,
+        toStationId: 31,
+        minutes: 14,
+        electric: true,
+        startedAt: "2026-12-08T08:42:10Z",
+      },
+      icon: "cycling",
+      path: "/viajes",
+      channel: "WEBSOCKET",
+      status: "RUNNING",
+      source: "RESOURCE",
+      resourcePath: "/trips",
+      resourceMode: "NEW",
+      eventsPerMinute: 25,
+      entityCount: 1,
+      clients: 1,
+      chartField: null,
+    },
+    { base: 25, swing: 10, noise: 4, integer: true },
+    { mode: "BURSTS", burstEverySeconds: 120, burstSeconds: 20, burstPerMinute: 180 },
+  );
+  addStream(
+    "Ciudad Conectada",
+    {
+      name: "Incidentes reportados",
+      fields: [],
+      unit: null,
+      eventsToday: 1240,
+      sample: {
+        op: "updated",
+        id: "b7a4c3e1-2f6d-4c8a-9e10-5d7f3a2b1c9e",
+        kind: "bache",
+        district: "Sur",
+        severity: "media",
+        status: "en atención",
+      },
+      icon: "risk",
+      path: "/incidentes",
+      channel: "SSE",
+      status: "RUNNING",
+      source: "RESOURCE",
+      resourcePath: "/incidents",
+      resourceMode: "CHANGES",
+      eventsPerMinute: 4,
+      entityCount: 1,
+      clients: 3,
+      chartField: null,
+    },
+    { base: 4, swing: 2, noise: 2, integer: true },
+    { mode: "RANDOM", minPerMinute: 1, maxPerMinute: 12 },
+    { active: ["MASS_DISCONNECT", "BROKEN_JSON"], massEveryMinutes: 60, brokenJsonPercent: 1 },
+  );
+
+  // Source states and notices. Chargers move between free, charging and failing; the car's charge
+  // goes only while charging, and notices tell sessions, faults, overheating and a heartbeat.
+  const on = (patch: Partial<StoredStream["notices"][number]["trigger"]>) => ({
+    kind: "ENTER" as const,
+    states: [],
+    condition: null,
+    everySeconds: 60,
+    ...patch,
+  });
+  const charger = { chargerId: "carga-07", station: "Polanco" };
+  const chargerNow = { powerKw: 46.8, temperature: 41.2, energyKwh: 18.4, vehicleSoc: 62 };
+  addStream(
+    "Ciudad Conectada",
+    {
+      ...fields,
+      name: "Cargadores eléctricos",
+      fields: [
+        streamField.id("chargerId"),
+        streamField.trait("station"),
+        streamField.status("status"),
+        streamField.state("powerKw"),
+        streamField.state("temperature"),
+        streamField.state("energyKwh"),
+        streamField.faker("vehicleSoc", "INTEGER", "number.int", [5, 100]),
+      ],
+      // A car's charge is known only while one is plugged in.
+      fieldStates: { vehicleSoc: ["charging"] },
+      typeField: "event",
+      eventName: "telemetry",
+      notices: [
+        {
+          name: "session.started",
+          trigger: on({ kind: "ENTER", states: ["charging"] }),
+          fields: [
+            streamField.oneOf("connector", ["CCS2", "Tipo 2", "CHAdeMO"]),
+            streamField.faker("sessionId", "STRING", "string.numeric", [8]),
+          ],
+        },
+        {
+          name: "session.ended",
+          trigger: on({ kind: "EXIT", states: ["charging"] }),
+          fields: [streamField.faker("totalKwh", "NUMBER", "number.float", [5, 60, 1])],
+        },
+        {
+          name: "fault",
+          trigger: on({ kind: "ENTER", states: ["fault"] }),
+          fields: [streamField.oneOf("code", ["E-GROUND", "E-COMM", "E-RCD", "E-CONTACTOR"])],
+        },
+        {
+          name: "overheat",
+          trigger: on({
+            kind: "WHEN",
+            condition: { value: "temperature", operator: "GT", number: 65 },
+          }),
+          fields: [streamField.fixed("severity", "alta")],
+        },
+        { name: "heartbeat", trigger: on({ kind: "EVERY", everySeconds: 60 }), fields: [] },
+      ],
+      noticeSamples: {
+        "session.started": {
+          event: "session.started",
+          ...charger,
+          status: "charging",
+          ...chargerNow,
+          powerKw: 3.1,
+          energyKwh: 0.2,
+          connector: "CCS2",
+          sessionId: "40918273",
+        },
+        "session.ended": {
+          event: "session.ended",
+          ...charger,
+          status: "available",
+          powerKw: 0,
+          temperature: 44.1,
+          energyKwh: 0,
+          vehicleSoc: null,
+          totalKwh: 31.7,
+        },
+        fault: {
+          event: "fault",
+          ...charger,
+          status: "fault",
+          powerKw: 0,
+          temperature: 52.3,
+          energyKwh: 0,
+          vehicleSoc: null,
+          code: "E-GROUND",
+        },
+        overheat: {
+          event: "overheat",
+          ...charger,
+          status: "charging",
+          ...chargerNow,
+          temperature: 67.4,
+          severity: "alta",
+        },
+        heartbeat: {
+          event: "heartbeat",
+          ...charger,
+          status: "available",
+          powerKw: 0,
+          temperature: 27.9,
+          energyKwh: 0,
+          vehicleSoc: null,
+        },
+      },
+      unit: "kW",
+      eventsToday: 88_214,
+      sample: { event: "telemetry", ...charger, status: "charging", ...chargerNow },
+      icon: "bolt",
+      path: "/cargadores",
+      channel: "WEBSOCKET",
+      status: "RUNNING",
+      eventsPerMinute: 240,
+      entityCount: 16,
+      clients: 2,
+      chartField: "powerKw",
+      emitter: {
+        enabled: true,
+        name: "Cargador",
+        icon: "bolt",
+        idPrefix: "carga-",
+        seed: 0,
+        pinned: {},
+        traits: [
+          streamField.oneOf("station", ["Polanco", "Roma", "Coyoacán", "Santa Fe"]),
+          streamField.oneOf("maxKw", [22, 50, 150], "INTEGER"),
+        ],
+        state: [
+          state("powerKw", "WAVE", [0, 150], [30, 60], 12, { periodMinutes: 20, unit: "kW" }),
+          state("temperature", "DRIFT", [15, 90], [25, 45], 1.5, { unit: "°C" }),
+          state("energyKwh", "UP", [0, 120], [0, 5], 40, { unit: "kWh" }),
+        ],
+        states: [
+          {
+            name: "available",
+            startPercent: 55,
+            minMinutes: 5,
+            maxMinutes: 40,
+            next: [
+              { to: "charging", weight: 9 },
+              { to: "fault", weight: 1 },
+            ],
+            silent: false,
+            hold: [
+              { value: "powerKw", to: 0 },
+              { value: "energyKwh", to: 0 },
+            ],
+          },
+          {
+            name: "charging",
+            startPercent: 40,
+            minMinutes: 20,
+            maxMinutes: 90,
+            next: [
+              { to: "available", weight: 19 },
+              { to: "fault", weight: 1 },
+            ],
+            silent: false,
+            hold: [],
+          },
+          {
+            name: "fault",
+            startPercent: 5,
+            minMinutes: 10,
+            maxMinutes: 45,
+            next: [{ to: "available", weight: 1 }],
+            silent: false,
+            hold: [
+              { value: "powerKw", to: 0 },
+              { value: "energyKwh", to: 0 },
+            ],
+          },
+        ],
+      },
+    },
+    { base: 45, swing: 15, noise: 4 },
+  );
+
+  // A delivery fleet: couriers wait, go to pick up and deliver. Their position and order go only
+  // while on an order, null otherwise; notices tell each step of the order.
+  const courier = { courierId: "rep-04", zone: "Roma", vehicle: "moto" };
+  const onOrder = { orderId: "5820417", lat: 19.41872, lng: -99.16243, speed: 28 };
+  const noOrder = { orderId: null, lat: null, lng: null, speed: null };
+  const working = ["to_pickup", "delivering"];
+  addStream(
+    "Logística Express",
+    {
+      ...fields,
+      name: "Repartidores",
+      fields: [
+        streamField.id("courierId"),
+        streamField.trait("zone"),
+        streamField.trait("vehicle"),
+        streamField.status("status"),
+        streamField.state("battery", "INTEGER"),
+        streamField.faker("orderId", "STRING", "string.numeric", [7]),
+        streamField.faker("lat", "NUMBER", "location.latitude", [19.3, 19.5, 5]),
+        streamField.faker("lng", "NUMBER", "location.longitude", [-99.2, -99, 5]),
+        streamField.state("speed", "INTEGER"),
+      ],
+      fieldStates: { orderId: working, lat: working, lng: working, speed: working },
+      typeField: "type",
+      eventName: "location",
+      notices: [
+        {
+          name: "order.assigned",
+          trigger: on({ kind: "ENTER", states: ["to_pickup"] }),
+          fields: [
+            streamField.oneOf("store", ["Farmacia Central", "Tacos El Güero", "Súper Norte"]),
+          ],
+        },
+        {
+          name: "order.picked_up",
+          trigger: on({ kind: "ENTER", states: ["delivering"] }),
+          fields: [],
+        },
+        {
+          name: "order.delivered",
+          trigger: on({ kind: "EXIT", states: ["delivering"] }),
+          fields: [streamField.faker("minutes", "INTEGER", "number.int", [12, 48])],
+        },
+        {
+          name: "battery.low",
+          trigger: on({
+            kind: "WHEN",
+            condition: { value: "battery", operator: "LT", number: 15 },
+          }),
+          fields: [],
+        },
+        { name: "ping", trigger: on({ kind: "EVERY", everySeconds: 120 }), fields: [] },
+      ],
+      noticeSamples: {
+        "order.assigned": {
+          type: "order.assigned",
+          ...courier,
+          status: "to_pickup",
+          battery: 71,
+          ...onOrder,
+          store: "Tacos El Güero",
+        },
+        "order.picked_up": {
+          type: "order.picked_up",
+          ...courier,
+          status: "delivering",
+          battery: 69,
+          ...onOrder,
+        },
+        "order.delivered": {
+          type: "order.delivered",
+          ...courier,
+          status: "idle",
+          battery: 63,
+          ...noOrder,
+          minutes: 27,
+        },
+        "battery.low": {
+          type: "battery.low",
+          ...courier,
+          status: "to_pickup",
+          battery: 14,
+          ...onOrder,
+        },
+        ping: { type: "ping", ...courier, status: "idle", battery: 80, ...noOrder },
+      },
+      unit: "%",
+      eventsToday: 41_930,
+      sample: { type: "location", ...courier, status: "delivering", battery: 64, ...onOrder },
+      icon: "truck",
+      path: "/repartidores",
+      channel: "WEBSOCKET",
+      status: "RUNNING",
+      eventsPerMinute: 180,
+      entityCount: 30,
+      clients: 3,
+      chartField: "battery",
+      emitter: {
+        enabled: true,
+        name: "Repartidor",
+        icon: "truck",
+        idPrefix: "rep-",
+        seed: 0,
+        pinned: {},
+        traits: [
+          streamField.oneOf("zone", ["Roma", "Condesa", "Narvarte", "Del Valle", "Centro"]),
+          streamField.oneOf("vehicle", ["moto", "bici", "auto"]),
+        ],
+        state: [
+          state("battery", "DOWN", [0, 100], [40, 100], 6, { decimals: 0, unit: "%" }),
+          state("speed", "DRIFT", [0, 60], [15, 35], 4, { decimals: 0, unit: "km/h" }),
+        ],
+        states: [
+          {
+            name: "idle",
+            startPercent: 40,
+            minMinutes: 2,
+            maxMinutes: 15,
+            next: [
+              { to: "to_pickup", weight: 6 },
+              { to: "offline", weight: 1 },
+            ],
+            silent: false,
+            hold: [],
+          },
+          {
+            name: "to_pickup",
+            startPercent: 20,
+            minMinutes: 5,
+            maxMinutes: 15,
+            next: [{ to: "delivering", weight: 1 }],
+            silent: false,
+            hold: [],
+          },
+          {
+            name: "delivering",
+            startPercent: 30,
+            minMinutes: 10,
+            maxMinutes: 35,
+            next: [{ to: "idle", weight: 1 }],
+            silent: false,
+            hold: [],
+          },
+          {
+            name: "offline",
+            startPercent: 10,
+            minMinutes: 30,
+            maxMinutes: 120,
+            next: [{ to: "idle", weight: 1 }],
+            silent: true,
+            hold: [],
+          },
+        ],
+      },
+    },
+    { base: 62, swing: 10, noise: 3, integer: true },
+  );
+
+  // Bedside monitors: patients drift between stable, watch and critical. Vital signs go with the
+  // rhythm in every state; notices for alarms raised and cleared, and for low oxygen.
+  const bed = { monitorId: "cama-12", ward: "UCI" };
+  addStream(
+    "Clínica Salud+",
+    {
+      ...fields,
+      name: "Monitores de pacientes",
+      fields: [
+        streamField.id("monitorId"),
+        streamField.trait("ward"),
+        streamField.status("condition"),
+        streamField.state("heartRate", "INTEGER"),
+        streamField.state("spo2", "INTEGER"),
+        streamField.state("temperature"),
+      ],
+      typeField: "kind",
+      eventName: "vitals",
+      notices: [
+        {
+          name: "alarm.raised",
+          trigger: on({ kind: "ENTER", states: ["critical"] }),
+          fields: [streamField.fixed("priority", "alta")],
+        },
+        {
+          name: "alarm.cleared",
+          trigger: on({ kind: "EXIT", states: ["critical"] }),
+          fields: [],
+        },
+        {
+          name: "spo2.low",
+          trigger: on({ kind: "WHEN", condition: { value: "spo2", operator: "LT", number: 90 } }),
+          fields: [],
+        },
+      ],
+      noticeSamples: {
+        "alarm.raised": {
+          kind: "alarm.raised",
+          ...bed,
+          condition: "critical",
+          heartRate: 134,
+          spo2: 86,
+          temperature: 38.4,
+          priority: "alta",
+        },
+        "alarm.cleared": {
+          kind: "alarm.cleared",
+          ...bed,
+          condition: "watch",
+          heartRate: 102,
+          spo2: 93,
+          temperature: 37.9,
+        },
+        "spo2.low": {
+          kind: "spo2.low",
+          ...bed,
+          condition: "watch",
+          heartRate: 96,
+          spo2: 89,
+          temperature: 37.6,
+        },
+      },
+      unit: null,
+      eventsToday: 345_600,
+      sample: {
+        kind: "vitals",
+        ...bed,
+        condition: "stable",
+        heartRate: 78,
+        spo2: 97,
+        temperature: 36.8,
+      },
+      icon: "health",
+      path: "/monitores",
+      channel: "SSE",
+      status: "RUNNING",
+      eventsPerMinute: 240,
+      entityCount: 12,
+      clients: 2,
+      chartField: null,
+      emitter: {
+        enabled: true,
+        name: "Monitor de cama",
+        icon: "health",
+        idPrefix: "cama-",
+        seed: 0,
+        pinned: {},
+        traits: [streamField.oneOf("ward", ["UCI", "Urgencias", "Piso 3"])],
+        state: [
+          state("heartRate", "WAVE", [40, 180], [65, 90], 8, {
+            periodMinutes: 15,
+            decimals: 0,
+            unit: "lpm",
+          }),
+          state("spo2", "DRIFT", [80, 100], [94, 99], 0.5, { decimals: 0, unit: "%" }),
+          state("temperature", "DRIFT", [35, 41], [36.4, 37.2], 0.05, { unit: "°C" }),
+        ],
+        states: [
+          {
+            name: "stable",
+            startPercent: 75,
+            minMinutes: 30,
+            maxMinutes: 240,
+            next: [{ to: "watch", weight: 1 }],
+            silent: false,
+            hold: [],
+          },
+          {
+            name: "watch",
+            startPercent: 20,
+            minMinutes: 10,
+            maxMinutes: 60,
+            next: [
+              { to: "stable", weight: 3 },
+              { to: "critical", weight: 1 },
+            ],
+            silent: false,
+            hold: [],
+          },
+          {
+            name: "critical",
+            startPercent: 5,
+            minMinutes: 5,
+            maxMinutes: 20,
+            next: [{ to: "watch", weight: 1 }],
+            silent: false,
+            hold: [],
+          },
+        ],
+      },
+    },
+    { base: 25, swing: 5, noise: 3, integer: true },
   );
 
   return { users, projects, endpoints, resources, streams, sessionUserId: null };

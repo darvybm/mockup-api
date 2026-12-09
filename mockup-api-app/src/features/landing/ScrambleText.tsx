@@ -12,6 +12,8 @@ interface ScrambleTextProps {
   value: string;
   /** Waits this long before decoding, to cascade several values. */
   delayMs?: number;
+  /** Also decodes the first value, starting from random characters, instead of showing it as is. */
+  decodeOnMount?: boolean;
   className?: string;
 }
 
@@ -19,18 +21,25 @@ interface ScrambleTextProps {
  * Text that "decodes" into its new value: when `value` changes, random characters settle into
  * the new ones from left to right. Shows the value directly when motion is reduced.
  */
-export function ScrambleText({ value, delayMs = 0, className }: ScrambleTextProps) {
+export function ScrambleText({
+  value,
+  delayMs = 0,
+  decodeOnMount = false,
+  className,
+}: ScrambleTextProps) {
   const reducedMotion = useReducedMotion();
-  const [frame, setFrame] = useState<string | null>(null);
-  const shown = useRef(value);
+  const [frame, setFrame] = useState<string | null>(() => (decodeOnMount ? scramble(value) : null));
+  const shown = useRef(decodeOnMount ? "" : value);
 
   useEffect(() => {
     if (reducedMotion || shown.current === value) {
       return undefined;
     }
-    shown.current = value;
     let animation = 0;
     const timer = setTimeout(() => {
+      // Marked as shown only once it starts, so an effect cancelled before then (as React's strict
+      // mode does in development) runs again instead of leaving the scramble frozen.
+      shown.current = value;
       const start = performance.now();
       const tick = (now: number) => {
         const progress = Math.min(1, (now - start) / DURATION_MS);
@@ -57,5 +66,14 @@ export function ScrambleText({ value, delayMs = 0, className }: ScrambleTextProp
     };
   }, [delayMs, reducedMotion, value]);
 
-  return <span className={className}>{frame ?? value}</span>;
+  return <span className={className}>{reducedMotion ? value : (frame ?? value)}</span>;
+}
+
+/** The value with every changeable character replaced by a random glyph. */
+function scramble(value: string): string {
+  return Array.from(value)
+    .map((char) =>
+      STABLE.has(char) ? char : (GLYPHS[Math.floor(Math.random() * GLYPHS.length)] ?? char),
+    )
+    .join("");
 }

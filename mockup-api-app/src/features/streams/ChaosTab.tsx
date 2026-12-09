@@ -204,9 +204,7 @@ export function ChaosTab({
       </div>
 
       <aside className="flex flex-col gap-4 rounded-2xl bg-surface p-5 shadow-card lg:sticky lg:top-36">
-        <span className="font-mono text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">
-          {t("streams.chaos.example")}
-        </span>
+        <span className="text-sm font-semibold text-fg">{t("streams.chaos.example")}</span>
         <ol className="flex flex-col gap-1.5 font-mono text-[11px]">
           {run.map((line, index) =>
             line.kind === "note" ? (

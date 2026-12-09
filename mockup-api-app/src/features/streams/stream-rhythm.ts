@@ -1,5 +1,7 @@
 import type { Schemas } from "@/lib/api/client";
 
+import { seeded } from "./seeded";
+
 export type StreamRhythm = Schemas["StreamRhythm"];
 export type RhythmMode = Schemas["StreamRhythmMode"];
 export type RateScope = Schemas["StreamRateScope"];
@@ -102,17 +104,6 @@ export function rhythmProblems(eventsPerMinute: number, rhythm: StreamRhythm, en
     if (!(factor >= 1 && factor <= MAX_PEAK_FACTOR)) problems.add("peakFactor");
   }
   return problems;
-}
-
-/** A repeatable random sequence, so the preview keeps its shape while nothing changes. */
-function seeded(seed: number) {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
-  };
 }
 
 /** Points of the preview: every 5 seconds for 10 minutes, or every 15 minutes for a day. */

@@ -1,5 +1,15 @@
+import { IconCode, IconGlobe, IconServer, IconTerminal } from "@/components/icons";
+
 /** What kind of program a client is: a browser, a command-line tool, a library or a service. */
 export type AgentKind = "browser" | "cli" | "library" | "service";
+
+/** The icon of each kind of program. */
+export const AGENT_ICONS = {
+  browser: IconGlobe,
+  cli: IconTerminal,
+  library: IconCode,
+  service: IconServer,
+} as const;
 
 export interface Agent {
   kind: AgentKind;
