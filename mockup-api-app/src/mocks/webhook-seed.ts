@@ -310,8 +310,13 @@ function attemptsOf(
     });
     const fails = faker.number.float() < sample.failing;
     // A failing event takes some attempts, and maybe gets through in the end.
-    const tries = fails ? faker.number.int({ min: 2, max: retries.maxAttempts }) : 1;
+    // An event that is given up on used every attempt; one that got through, some of them.
     const gaveUp = fails && faker.datatype.boolean();
+    const tries = !fails
+      ? 1
+      : gaveUp
+        ? retries.maxAttempts
+        : faker.number.int({ min: 2, max: retries.maxAttempts });
     let wait = retries.initialDelaySeconds * 1000;
     let attemptAt = eventAt.getTime();
     const chain: StoredWebhookDelivery[] = [];

@@ -132,16 +132,21 @@ export function useSendWebhook(projectId: string, id: string) {
 export function useWebhookDeliveries(
   projectId: string,
   id: string,
-  { page, size, outcome }: { page: number; size: number; outcome: WebhookDeliveryOutcome | null },
+  {
+    page,
+    size,
+    outcome,
+    q,
+  }: { page: number; size: number; outcome: WebhookDeliveryOutcome | null; q: string },
 ) {
   return useQuery({
-    queryKey: [...webhookKeys.deliveries(projectId, id), page, size, outcome] as const,
+    queryKey: [...webhookKeys.deliveries(projectId, id), page, size, outcome, q] as const,
     queryFn: () =>
       request(
         api.GET("/api/projects/{projectId}/webhooks/{id}/deliveries", {
           params: {
             path: { projectId, id },
-            query: { page, size, ...(outcome ? { outcome } : {}) },
+            query: { page, size, ...(outcome ? { outcome } : {}), ...(q ? { q } : {}) },
           },
         }),
       ),

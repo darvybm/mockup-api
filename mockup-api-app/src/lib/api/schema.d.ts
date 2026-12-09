@@ -2099,12 +2099,17 @@ export interface components {
             /** Format: date-time */
             nextAttemptAt: string | null;
         };
+        /** One entry per event, newest first: its latest attempt. */
         PageWebhookDeliveryResponse: {
             content: components["schemas"]["WebhookDeliveryResponse"][];
             /** Format: int64 */
             totalElements: number;
             /** Format: int32 */
             totalPages: number;
+            /** Events by outcome, whatever the outcome filter, for the filter's counts. */
+            outcomes: {
+                [K in components["schemas"]["WebhookDeliveryOutcome"]]: number;
+            };
         };
         WebhookRequest: {
             name: string;
@@ -4773,6 +4778,8 @@ export interface operations {
                 page?: number;
                 size?: number;
                 outcome?: components["schemas"]["WebhookDeliveryOutcome"];
+                /** Part of the event id or type. */
+                q?: string;
             };
             header?: never;
             path: {

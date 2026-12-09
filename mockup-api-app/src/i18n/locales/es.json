@@ -2786,6 +2786,52 @@
         "header": "Solo letras, números y guiones.",
         "fix": "Revisa los campos marcados en Entrega."
       }
+    },
+    "deliveries": {
+      "search": "Buscar por evento o id",
+      "filter": "Resultado",
+      "all": "Todas",
+      "outcomes": {
+        "OK": "Bien",
+        "FAILED": "Fallida",
+        "RETRYING": "Reintentando"
+      },
+      "manual": "A mano",
+      "chaos": {
+        "DUPLICATES": "Duplicado",
+        "OUT_OF_ORDER": "Desordenado",
+        "DELAY": "Retrasado",
+        "INVALID_SIGNATURE": "Firma inválida",
+        "BROKEN_JSON": "JSON roto",
+        "MISSING_FIELDS": "Faltan campos",
+        "BURST": "Ráfaga"
+      },
+      "attempts_one": "{{count}} intento",
+      "attempts_other": "{{count}} intentos",
+      "attemptsTitle_one": "{{count}} intento",
+      "attemptsTitle_other": "{{count}} intentos",
+      "attempt": "Intento {{number}}",
+      "after": "{{time}} después",
+      "nextAt": "Siguiente intento: {{time}}",
+      "copyId": "Copiar el id del evento",
+      "redeliver": "Reenviar",
+      "side": "Qué ver",
+      "request": "Petición",
+      "response": "Respuesta",
+      "headers": "Headers",
+      "body": "Cuerpo",
+      "requestBody": "Cuerpo de la petición",
+      "responseBody": "Cuerpo de la respuesta",
+      "noAnswer": "Tu app no respondió en {{seconds}} s.",
+      "detail": "Detalle de la entrega",
+      "emptyTitle": "Aún no hay entregas",
+      "emptyDescription": "Cuando el webhook envíe un evento, aquí verás qué recibió tu app y qué respondió.",
+      "noMatches": "Ninguna entrega coincide con la búsqueda.",
+      "filters": {
+        "OK": "Bien",
+        "FAILED": "Fallidas",
+        "RETRYING": "Reintentando"
+      }
     }
   }
 }

@@ -41,6 +41,7 @@ import {
   type WebhookSchema,
 } from "./api";
 import { ContentTab } from "./ContentTab";
+import { DeliveriesTab } from "./DeliveriesTab";
 import { DeliveryTab } from "./DeliveryTab";
 import { contentProblems } from "./webhook-content";
 import { deliveryProblems } from "./webhook-delivery";
@@ -56,8 +57,7 @@ const TAB_ICONS = {
   settings: TabSettings,
 };
 /** Each tab's phase of the design, while it is being built. */
-const PHASES: Record<Exclude<Tab, "content" | "delivery">, number> = {
-  deliveries: 3,
+const PHASES: Record<Exclude<Tab, "deliveries" | "content" | "delivery">, number> = {
   chaos: 4,
   settings: 5,
 };
@@ -381,7 +381,14 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
         })}
       </div>
 
-      {tab === "content" ? (
+      {tab === "deliveries" ? (
+        <DeliveriesTab
+          projectId={projectId}
+          webhookId={webhook.id}
+          timeoutMs={webhook.delivery.timeoutMs}
+          sendAction={<SendButton webhook={webhook} projectId={projectId} onSent={() => {}} />}
+        />
+      ) : tab === "content" ? (
         <ContentTab
           content={schema.content}
           onChange={(content) => setSchema((current) => ({ ...current, content }))}

@@ -145,7 +145,13 @@ function record(webhook: StoredWebhook, attempt: StoredWebhookDelivery) {
 }
 
 /** An attempt sent by hand, answered at once by the stand-in app. */
-function sendNow(webhook: StoredWebhook, eventId = newEventId(), attempt = 1) {
+function sendNow(
+  webhook: StoredWebhook,
+  eventId = newEventId(),
+  attempt = 1,
+  /** A redelivery sends the same event as before. */
+  again?: { type: string; body: string },
+) {
   const at = new Date();
   const id = newId();
   const data = dataOf(
@@ -155,7 +161,7 @@ function sendNow(webhook: StoredWebhook, eventId = newEventId(), attempt = 1) {
     db.state.resources,
     webhook.content.manualData,
   );
-  const { type, body } = previewOf(webhook.content, { id: eventId, at, data });
+  const { type, body } = again ?? previewOf(webhook.content, { id: eventId, at, data });
   const ok = faker.number.float() > 0.1;
   const statusCode = ok ? 200 : 500;
   const delivery: StoredWebhookDelivery = {
@@ -360,14 +366,34 @@ export const webhookHandlers = [
     const page = Math.max(0, Number(query.get("page") ?? 0) || 0);
     const size = Math.min(100, Math.max(1, Number(query.get("size") ?? 20) || 20));
     const outcome = query.get("outcome");
-    const all = db.state.webhookDeliveries
-      .filter((delivery) => delivery.webhookId === webhook.id)
-      .filter((delivery) => !outcome || !OUTCOMES.has(outcome) || delivery.outcome === outcome)
+    const q = (query.get("q") ?? "").trim().toLowerCase();
+    // The latest attempt of each event stands for it.
+    const latest = new Map<string, StoredWebhookDelivery>();
+    for (const delivery of db.state.webhookDeliveries) {
+      if (delivery.webhookId !== webhook.id) continue;
+      const current = latest.get(delivery.eventId);
+      if (!current || Date.parse(delivery.at) > Date.parse(current.at)) {
+        latest.set(delivery.eventId, delivery);
+      }
+    }
+    const events = [...latest.values()]
+      .filter(
+        (delivery) =>
+          !q ||
+          delivery.eventId.toLowerCase().includes(q) ||
+          delivery.eventType.toLowerCase().includes(q),
+      )
       .toSorted((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    const outcomes = { OK: 0, FAILED: 0, RETRYING: 0 };
+    for (const delivery of events) outcomes[delivery.outcome] += 1;
+    const all = events.filter(
+      (delivery) => !outcome || !OUTCOMES.has(outcome) || delivery.outcome === outcome,
+    );
     return HttpResponse.json({
       content: all.slice(page * size, page * size + size).map(attemptOf),
       totalElements: all.length,
       totalPages: Math.ceil(all.length / size),
+      outcomes,
     });
   }),
 
@@ -399,7 +425,10 @@ export const webhookHandlers = [
     const attempts = db.state.webhookDeliveries.filter(
       (candidate) => candidate.eventId === delivery.eventId,
     ).length;
-    const sent = sendNow(webhook, delivery.eventId, attempts + 1);
+    const sent = sendNow(webhook, delivery.eventId, attempts + 1, {
+      type: delivery.eventType,
+      body: delivery.request.body,
+    });
     db.commit();
     return HttpResponse.json(attemptOf(sent), { status: 202 });
   }),
