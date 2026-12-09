@@ -81,7 +81,7 @@ const schemaOf = (webhook: WebhookDetail): WebhookSchema => ({
 const focusProblem = () =>
   requestAnimationFrame(() =>
     document
-      .querySelector<HTMLElement>('main [aria-invalid="true"]')
+      .querySelector<HTMLElement>('main [aria-invalid="true"], main [data-invalid]')
       ?.scrollIntoView({ block: "center", behavior: "smooth" }),
   );
 

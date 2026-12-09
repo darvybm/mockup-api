@@ -17,7 +17,7 @@ export const DELIVERY_LIMITS = {
 export const SIGNATURE_STYLES: readonly SignatureStyle[] = ["TIMESTAMPED", "PREFIXED", "PLAIN"];
 
 /** The header the signature goes in unless told otherwise. */
-export const DEFAULT_SIGNATURE_HEADER = "X-Mockup-Signature";
+const DEFAULT_SIGNATURE_HEADER = "X-Mockup-Signature";
 
 /** What the signature header looks like for each style. */
 export const STYLE_SHAPES: Record<SignatureStyle, string> = {

@@ -115,7 +115,7 @@ export function ChaosTab({
   ] as const;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="flex flex-col gap-6">
         {sections.map((section) => (
           <section key={section.key} className="flex flex-col gap-2">

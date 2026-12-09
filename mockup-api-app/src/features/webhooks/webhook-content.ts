@@ -32,7 +32,7 @@ export function ruleHolds(rule: WebhookRule, data: unknown): boolean {
 }
 
 /** Whether a variant's rules hold (all or any); one without rules never does. */
-export function variantMatches(variant: WebhookVariant, data: unknown): boolean {
+function variantMatches(variant: WebhookVariant, data: unknown): boolean {
   if (variant.rules.length === 0) return false;
   return variant.matchMode === "ALL"
     ? variant.rules.every((rule) => ruleHolds(rule, data))

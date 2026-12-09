@@ -126,9 +126,14 @@ export function TriggerEditor({
   const { t } = useTranslation();
   const resources = useResources(projectId).data ?? [];
   const streams = useStreams(projectId).data ?? [];
-  const [unit, setUnit] = useState<Unit>(() =>
+  const [chosenUnit, setUnit] = useState<Unit>(() =>
     value.kind === "SCHEDULE" ? unitOf(value.everySeconds) : "hours",
   );
+  // A time that no longer fits the chosen unit (after discarding, say) shows in one it fits.
+  const unit =
+    value.kind !== "SCHEDULE" || value.everySeconds % UNIT_SECONDS[chosenUnit] === 0
+      ? chosenUnit
+      : unitOf(value.everySeconds);
   const problem = showErrors ? triggerProblem(value) : null;
 
   return (
@@ -147,7 +152,12 @@ export function TriggerEditor({
 
       {value.kind === "RESOURCE" &&
         (resources.length === 0 ? (
-          <p className="text-sm text-fg-muted">{t("webhooks.create.noResources")}</p>
+          <p
+            data-invalid={problem === "resource" || undefined}
+            className={cn("text-sm", problem === "resource" ? "text-danger" : "text-fg-muted")}
+          >
+            {t("webhooks.create.noResources")}
+          </p>
         ) : (
           <div className="flex flex-col gap-5">
             <Field label={t("webhooks.create.resource")}>
@@ -208,7 +218,12 @@ export function TriggerEditor({
 
       {value.kind === "STREAM" &&
         (streams.length === 0 ? (
-          <p className="text-sm text-fg-muted">{t("webhooks.create.noStreams")}</p>
+          <p
+            data-invalid={problem === "stream" || undefined}
+            className={cn("text-sm", problem === "stream" ? "text-danger" : "text-fg-muted")}
+          >
+            {t("webhooks.create.noStreams")}
+          </p>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label={t("webhooks.create.stream")}>
