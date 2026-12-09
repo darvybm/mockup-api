@@ -1441,7 +1441,8 @@
       "type": "Tipo de evento",
       "allTypes": "Todos los tipos",
       "search": "Buscar en los eventos",
-      "noMatches": "Ningún evento coincide con la búsqueda."
+      "noMatches": "Ningún evento coincide con la búsqueda.",
+      "manual": "manual"
     },
     "create": {
       "title": "Nuevo stream",
@@ -2068,6 +2069,62 @@
       "speed": "Velocidad",
       "loop": "Repetir al terminar",
       "noExample": "Elige qué reproducir para ver un evento."
+    },
+    "playback": {
+      "event": "Evento {{value}} de {{total}}",
+      "ended": "Terminó",
+      "pass": "vuelta {{value}}",
+      "progress": "Progreso de la reproducción",
+      "fromStart": "Desde el principio",
+      "again": "Reproducir de nuevo"
+    },
+    "control": {
+      "open": "Controlar",
+      "title": "Controlar el stream",
+      "description": "Envía un evento ahora, pon una fuente en un estado o empieza de nuevo, como lo haría una prueba.",
+      "send": "Enviar un evento ahora",
+      "startFrom": "Partir de",
+      "regular": "Evento normal ({{name}})",
+      "invalidJson": "JSON inválido",
+      "reset": "Volver al ejemplo",
+      "sendNow": "Enviar",
+      "sent_one": "Evento enviado a {{value}} cliente",
+      "sent_other": "Evento enviado a {{value}} clientes",
+      "sendFailed": "No se pudo enviar el evento",
+      "force": "Cambiar el estado de una fuente",
+      "source": "Fuente",
+      "state": "Estado",
+      "apply": "Aplicar",
+      "forced": "{{source}} pasó a {{state}}",
+      "forceFailed": "No se pudo cambiar el estado",
+      "restart": "Empezar de nuevo",
+      "restartSeed": "Vuelve a enviar exactamente los mismos eventos, en el mismo orden, desde el principio.",
+      "restartReplay": "La reproducción vuelve al primer evento del archivo.",
+      "restartNow": "Reiniciar",
+      "restarted": "El stream empezó de nuevo",
+      "restartFailed": "No se pudo reiniciar el stream",
+      "fromTests": "Hacer esto desde tus pruebas"
+    },
+    "controlApi": {
+      "title": "Controlar desde tus pruebas",
+      "help": "Tus pruebas automáticas pueden pedirle al stream que haga algo en el momento justo: enviar un evento, cambiar el estado de una fuente, pausar, reanudar o empezar de nuevo. Cada llamada lleva la clave de control en el encabezado X-Control-Key.",
+      "key": "Clave de control",
+      "keyPlaceholder": "<clave de control>",
+      "show": "Mostrar clave",
+      "hide": "Ocultar clave",
+      "copyKey": "Copiar clave",
+      "rotate": "Generar otra",
+      "rotated": "Clave de control nueva",
+      "rotatedDetail": "Las pruebas que usaban la anterior dejan de funcionar.",
+      "anyJson": "cualquier objeto JSON",
+      "example": "Enviar un evento",
+      "endpoints": {
+        "events": "Envía el JSON del cuerpo como evento, ahora.",
+        "state": "Pone esa fuente en ese estado.",
+        "pause": "Pausa el stream sin desconectar a nadie.",
+        "resume": "Lo reanuda.",
+        "restart": "Empieza de nuevo: los mismos eventos, o la reproducción desde el principio."
+      }
     }
   },
   "inspector": {

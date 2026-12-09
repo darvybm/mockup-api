@@ -9,6 +9,7 @@ import { LiveBars } from "@/components/ui/LiveBars";
 import { cn } from "@/lib/cn";
 
 import type { StreamSummary } from "./api";
+import { onSent } from "./stream-bus";
 import { brief, clock, NUMBER } from "./stream-format";
 import { prefersLessMotion } from "./stream-live";
 
@@ -42,6 +43,8 @@ interface FeedEvent {
   /** Its type's name; null when the stream has one kind of event. */
   type: string | null;
   body: Record<string, unknown>;
+  /** Sent by hand, from the control panel. */
+  manual?: boolean;
 }
 
 /** The field that names the entity, such as "sensorId": a text ending in a number like "hum-07". */
@@ -176,6 +179,27 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
     }, MAKE_EVERY_MS);
     return () => clearInterval(timer);
   }, [running, followingKey, eventsPerMinute]);
+
+  // An event sent by hand shows on top at once, whatever is waiting.
+  const { id: streamId, typeField } = stream;
+  useEffect(
+    () =>
+      onSent(streamId, (body) => {
+        lastSeq.current += 1;
+        const sentEntity = entityField ? body[entityField] : undefined;
+        const type = body[typeField];
+        const sent: FeedEvent = {
+          seq: lastSeq.current,
+          at: new Date(),
+          entity: typeof sentEntity === "string" ? sentEntity : null,
+          type: typeof type === "string" ? type : null,
+          body,
+          manual: true,
+        };
+        setList((current) => [sent, ...current].slice(0, LIST_LENGTH));
+      }),
+    [streamId, typeField, entityField],
+  );
 
   // Shows the newest waiting event once a second, unless stopped.
   useEffect(() => {
@@ -364,6 +388,11 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
                   {event.entity && <span className="shrink-0 text-brand-text">{event.entity}</span>}
                   {event.type && (
                     <span className="shrink-0 font-semibold text-fg">{event.type}</span>
+                  )}
+                  {event.manual && (
+                    <span className="shrink-0 rounded bg-brand-soft px-1 text-[10px] font-medium text-brand-soft-fg">
+                      {t("streams.feed.manual")}
+                    </span>
                   )}
                   <span className="flex min-w-0 gap-3 overflow-hidden text-fg-muted">
                     {lineFields(event).map(([name, value]) => (

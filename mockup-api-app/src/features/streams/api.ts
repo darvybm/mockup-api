@@ -175,6 +175,53 @@ export function useRecordingActions(projectId: string, id: string) {
   return { start, stop, remove };
 }
 
+/** Sends an event now to every client connected. */
+export function useSendEvent(projectId: string, id: string) {
+  return useMutation({
+    mutationFn: (event: Record<string, unknown>) =>
+      request(
+        api.POST("/api/projects/{projectId}/streams/{id}/events", {
+          params: { path: { projectId, id } },
+          body: { event },
+        }),
+      ),
+  });
+}
+
+/** Puts one source in a state now. */
+export function useForceState(projectId: string, id: string) {
+  return useMutation({
+    mutationFn: ({ sourceId, state }: { sourceId: string; state: string }) =>
+      request(
+        api.POST("/api/projects/{projectId}/streams/{id}/sources/{sourceId}/state", {
+          params: { path: { projectId, id, sourceId } },
+          body: { state },
+        }),
+      ),
+  });
+}
+
+/** Starts the stream over, or makes a new control key; the page shows the stream as answered. */
+export function useStreamAction(projectId: string, id: string, action: "restart" | "control-key") {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      request(
+        action === "restart"
+          ? api.POST("/api/projects/{projectId}/streams/{id}/restart", {
+              params: { path: { projectId, id } },
+            })
+          : api.POST("/api/projects/{projectId}/streams/{id}/control-key", {
+              params: { path: { projectId, id } },
+            }),
+      ),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(streamKeys.detail(projectId, id), saved);
+      return queryClient.invalidateQueries({ queryKey: streamKeys.list(projectId), exact: true });
+    },
+  });
+}
+
 /** Most a file of events may weigh to play back. */
 export const REPLAY_MAX_BYTES = 10 * 1024 * 1024;
 

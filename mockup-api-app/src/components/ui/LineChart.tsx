@@ -82,8 +82,8 @@ export function LineChart({
       >
         <defs>
           <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.06" />
+            <stop offset="80%" stopColor="currentColor" stopOpacity="0" />
           </linearGradient>
         </defs>
 

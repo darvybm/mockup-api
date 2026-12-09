@@ -6,7 +6,8 @@ import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 
 import { useSetStreamStatus, type StreamSummary } from "./api";
-import { rateOf } from "./stream-format";
+import { minutesOf, NUMBER, rateOf } from "./stream-format";
+import { usePlayback } from "./use-playback";
 
 /** The channel clients connect through, as a small mono chip. */
 export function ChannelChip({ stream }: { stream: StreamSummary }) {
@@ -46,6 +47,63 @@ export function MiniBars({
           )}
         />
       ))}
+    </span>
+  );
+}
+
+const RING = 2 * Math.PI * 6;
+
+/**
+ * Where a replay goes, for a stream's footer: a small ring that fills as the pass goes and the
+ * time into it against the whole, with the event it is on in a tooltip.
+ */
+export function PlaybackStatus({
+  stream,
+  playback,
+}: {
+  stream: StreamSummary;
+  playback: NonNullable<StreamSummary["playback"]>;
+}) {
+  const { t } = useTranslation();
+  const { running, finished, pass, events, seconds, share, event } = usePlayback(stream, playback);
+  return (
+    <span
+      className="inline-flex items-center gap-2"
+      title={t("streams.playback.event", {
+        value: NUMBER.format(event),
+        total: NUMBER.format(events),
+      })}
+    >
+      <svg aria-hidden viewBox="0 0 16 16" className="size-4 -rotate-90">
+        <circle cx="8" cy="8" r="6" fill="none" stroke="var(--color-line)" strokeWidth="2" />
+        <circle
+          cx="8"
+          cy="8"
+          r="6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray={RING}
+          strokeDashoffset={RING * (1 - share)}
+          className={cn(
+            "transition-[stroke-dashoffset] duration-1000 ease-linear",
+            running ? "text-brand" : "text-fg-subtle",
+          )}
+        />
+      </svg>
+      {finished ? (
+        t("streams.playback.ended")
+      ) : (
+        <span className="font-mono text-xs">
+          <span className="text-fg">{minutesOf(seconds)}</span> / {minutesOf(playback.passSeconds)}
+          {pass > 1 && (
+            <span className="ml-2 font-sans text-sm">
+              {t("streams.playback.pass", { value: pass })}
+            </span>
+          )}
+        </span>
+      )}
     </span>
   );
 }

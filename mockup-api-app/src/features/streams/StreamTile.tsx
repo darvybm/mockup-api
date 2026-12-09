@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import type { StreamSummary } from "./api";
 import { agoLabels, NUMBER } from "./stream-format";
 import { useLiveSeries, useWidth } from "./stream-live";
-import { ChannelChip, PauseButton, StatusLabel } from "./StreamParts";
+import { ChannelChip, PauseButton, PlaybackStatus, StatusLabel } from "./StreamParts";
 
 /**
  * A stream as a monitor tile: the latest value in large type, a chart across the whole width and
@@ -85,6 +85,9 @@ export function StreamTile({
 
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-sm text-fg-muted tabular-nums">
         <StatusLabel stream={stream} />
+        {stream.source === "REPLAY" && stream.playback && (
+          <PlaybackStatus stream={stream} playback={stream.playback} />
+        )}
         {stream.entityCount > 1 && (
           <span>{t("streams.entities", { count: stream.entityCount })}</span>
         )}

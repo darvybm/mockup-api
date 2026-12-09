@@ -591,6 +591,8 @@ export function createSeed(): MockState {
       | "eventName"
       | "noticeSamples"
       | "replay"
+      | "playback"
+      | "controlKey"
     > & {
       emitter?: StreamEmitter;
       typeField?: string;
@@ -618,6 +620,8 @@ export function createSeed(): MockState {
       eventName: stream.eventName ?? "update",
       noticeSamples: stream.noticeSamples ?? {},
       replay: null,
+      playback: null,
+      controlKey: `ck_${faker.string.alphanumeric(24)}`,
       // The source of the template its fields come from.
       emitter:
         stream.emitter ??

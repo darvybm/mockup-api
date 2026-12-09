@@ -25,6 +25,7 @@ import { Dialog, DialogClose, DialogContent } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/toast";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { useProject } from "@/features/projects/api";
 import { useResources } from "@/features/resources/api";
 import { hasFieldErrors, trimFields } from "@/features/resources/resource-fields";
@@ -54,6 +55,8 @@ import { emitterProblems } from "./stream-emitter";
 import { eventProblems, statesProblems } from "./stream-events";
 import { rhythmProblems } from "./stream-rhythm";
 import { RecordControl } from "./Recordings";
+import { ReplayPlayer } from "./ReplayPlayer";
+import { ControlButton } from "./TestControl";
 import { ChannelChip, PauseButton, StatusLabel } from "./StreamParts";
 
 const TABS = ["live", "schema", "emitter", "rhythm", "chaos", "connection", "settings"] as const;
@@ -329,25 +332,48 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
           </span>
           <PauseButton stream={stream} projectId={projectId} withLabel />
           <RecordControl projectId={projectId} stream={stream} />
+          <ControlButton
+            projectId={projectId}
+            stream={stream}
+            onShowApi={() => {
+              showTab("connection");
+              // Once the panel has closed and freed the page scroll, down to the control endpoints.
+              setTimeout(
+                () =>
+                  document.getElementById("control-api")?.scrollIntoView({ behavior: "smooth" }),
+                350,
+              );
+            }}
+          />
           <span aria-hidden className="mx-1 h-6 w-px bg-line" />
           {/* Only pending changes are worth a status; a saved page needs none. */}
           {dirty && (
-            <span className="flex items-center gap-2 text-sm text-warning">
-              <span className="size-2 rounded-full bg-warning" />
-              {t("editor.unsaved")}
-            </span>
+            <Tooltip content={t("editor.unsaved")} side="bottom">
+              <output
+                aria-live="polite"
+                aria-label={t("editor.unsaved")}
+                // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the tooltip needs focus to be read
+                tabIndex={0}
+                className="grid size-6 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-warning/40"
+              >
+                <span className="size-2 rounded-full bg-warning" />
+              </output>
+            </Tooltip>
           )}
-          <Button
-            variant="ghost"
-            disabled={!dirty || saving}
-            onClick={() => {
-              setSchema(schemaOf(stream));
-              setShowErrors(false);
-            }}
-            className="rounded-xl"
-          >
-            {t("editor.discard")}
-          </Button>
+          {/* Nothing to throw away until something changes. */}
+          {dirty && (
+            <Button
+              variant="ghost"
+              disabled={saving}
+              onClick={() => {
+                setSchema(schemaOf(stream));
+                setShowErrors(false);
+              }}
+              className="rounded-xl"
+            >
+              {t("editor.discard")}
+            </Button>
+          )}
           <button
             type="button"
             onClick={save}
@@ -387,11 +413,15 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
         )}
       </div>
 
+      {stream.source === "REPLAY" && stream.playback && (
+        <ReplayPlayer projectId={projectId} stream={stream} playback={stream.playback} />
+      )}
+
       {generalError && <Alert tone="danger">{generalError}</Alert>}
 
       <div
         role="tablist"
-        className="scrollbar-none flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line"
+        className="relative scrollbar-none flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line"
       >
         {TABS.map((option) => {
           const TabIcon = TAB_ICONS[option];

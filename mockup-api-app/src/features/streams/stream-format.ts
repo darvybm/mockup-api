@@ -5,6 +5,10 @@ import { mockBaseUrl } from "@/features/projects/api";
 import type { StreamSummary } from "./api";
 import { tickOf } from "./stream-live";
 
+/** "3:07": minutes and seconds. */
+export const minutesOf = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
 export const NUMBER = new Intl.NumberFormat("es", { maximumFractionDigits: 2 });
 
 /** A time of day as a feed line shows it: "14:03:27", with milliseconds when asked. */

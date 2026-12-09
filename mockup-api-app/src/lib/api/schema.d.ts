@@ -387,6 +387,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/streams/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send an event now to every client */
+        post: operations["sendStreamEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}/sources/{sourceId}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put a source in a state now */
+        post: operations["forceStreamSourceState"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}/restart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start over: the same events again from the seed, or the replay from its first event */
+        post: operations["restartStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{id}/control-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make a new control key; the old one stops working */
+        post: operations["rotateStreamControlKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{projectId}/streams/preview": {
         parameters: {
             query?: never;
@@ -686,6 +754,41 @@ export interface components {
         /** Where its events come from: fields of its own, or a resource of the project. */
         /** Where events come from: fields of its own, a resource's records, or events played back. */
         StreamSource: "FIELDS" | "RESOURCE" | "REPLAY";
+        /**
+         * The replay's place: the pass it is on and when that pass began, to count forward from.
+         * Without loop it ends at the last event and the stream pauses.
+         */
+        StreamPlayback: {
+            /** Format: date-time */
+            passStartedAt: string;
+            /**
+             * Format: int32
+             * @description 1 on the first pass.
+             */
+            pass: number;
+            /**
+             * Format: double
+             * @description Seconds a whole pass takes at the speed chosen.
+             */
+            passSeconds: number;
+            finished: boolean;
+        };
+        /** An event sent at once, outside the rhythm, to every client connected. */
+        StreamSendEventRequest: {
+            event: {
+                [key: string]: unknown;
+            };
+        };
+        StreamSendEventResponse: {
+            /** Format: int32 */
+            clients: number;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        /** A source enters a state now and goes on with its usual changes from there. */
+        StreamForceStateRequest: {
+            state: string;
+        };
         /** How played-back events are spaced: as they were, or by the stream's rhythm. */
         StreamReplayTiming: "ORIGINAL" | "RHYTHM";
         /** Events a stream plays back, from a file uploaded or one of its recordings. */
@@ -754,6 +857,13 @@ export interface components {
             resourcePath: string | null;
             resourceMode: components["schemas"]["StreamResourceMode"] | null;
             replay: components["schemas"]["StreamReplay"] | null;
+            /** Where the replay goes now; null unless the source is REPLAY. */
+            playback: components["schemas"]["StreamPlayback"] | null;
+            /**
+             * Secret for the control endpoints tests call on the mock server, in the X-Control-Key
+             * header: send an event, force a source's state, pause, resume, restart.
+             */
+            controlKey: string;
             /**
              * Format: int32
              * @description Events sent per minute: 480 is 8 per second.
@@ -1978,6 +2088,101 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    sendStreamEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StreamSendEventRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamSendEventResponse"];
+                };
+            };
+        };
+    };
+    forceStreamSourceState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+                sourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StreamForceStateRequest"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    restartStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamDetailResponse"];
+                };
+            };
+        };
+    };
+    rotateStreamControlKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamDetailResponse"];
                 };
             };
         };

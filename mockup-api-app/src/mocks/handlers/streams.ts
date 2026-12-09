@@ -94,13 +94,53 @@ function context(projectId: string | readonly string[] | undefined) {
 }
 
 /** What the list returns: the stored stream without its project and fields. */
-function summaryOf({ projectId: _projectId, fields: _fields, ...stream }: StoredStream) {
+function summaryOf(stored: StoredStream) {
+  const { projectId: _projectId, fields: _fields, ...stream } = advanced(stored);
   return { ...stream, totalPerMinute: totalOf(stream) };
 }
 
 /** What a stream's page gets: everything but its project. */
-function detailOf({ projectId: _projectId, ...stream }: StoredStream) {
+function detailOf(stored: StoredStream) {
+  const { projectId: _projectId, ...stream } = advanced(stored);
   return { ...stream, totalPerMinute: totalOf(stream) };
+}
+
+/** A secret for the control endpoints, such as "ck_9f2c…". */
+const newControlKey = () => `ck_${crypto.randomUUID().replaceAll("-", "").slice(0, 24)}`;
+
+/** A replay from its first event: how long a pass takes at its speed or the stream's rate. */
+function playbackOf(stream: StoredStream): StoredStream["playback"] {
+  const { replay } = stream;
+  if (stream.source !== "REPLAY" || !replay) return null;
+  const perMinute = Math.max(totalOf(stream), 0.1);
+  const passSeconds =
+    replay.timing === "ORIGINAL" && replay.durationSeconds
+      ? replay.durationSeconds / replay.speed
+      : (replay.events / perMinute) * 60;
+  return { passStartedAt: nowIso(), pass: 1, passSeconds, finished: false };
+}
+
+/**
+ * Brings a replay up to now: on to the next pass when one ends, or, without loop, finished at the
+ * last event with the stream paused, as the server would leave it.
+ */
+function advanced(stream: StoredStream): StoredStream {
+  const { playback, replay } = stream;
+  if (!playback || !replay || playback.finished || stream.status !== "RUNNING") return stream;
+  const elapsed = (Date.now() - Date.parse(playback.passStartedAt)) / 1000;
+  if (elapsed < playback.passSeconds) return stream;
+  if (replay.loop) {
+    const passes = Math.floor(elapsed / playback.passSeconds);
+    playback.pass += passes;
+    playback.passStartedAt = new Date(
+      Date.parse(playback.passStartedAt) + passes * playback.passSeconds * 1000,
+    ).toISOString();
+  } else {
+    playback.finished = true;
+    stream.status = "PAUSED";
+  }
+  db.commit();
+  return stream;
 }
 
 /**
@@ -423,6 +463,65 @@ export const streamHandlers = [
     return client ? HttpResponse.json(clientDetailOf(stream, client)) : notFound("Client");
   }),
 
+  // Sends an event now to every client, outside the rhythm.
+  http.post(`${PATH}/:id/events`, async ({ params, request }) => {
+    const stream = streamOf(params);
+    if (stream instanceof Response) return stream;
+    const body = await readJson<Partial<Schemas["StreamSendEventRequest"]>>(request);
+    if (body instanceof Response) return body;
+    const invalid = new Validator()
+      .check(
+        "event",
+        typeof body.event === "object" && body.event !== null && !Array.isArray(body.event),
+        "must be a JSON object",
+      )
+      .response();
+    if (invalid) return invalid;
+    return HttpResponse.json({ clients: stream.clients, sentAt: nowIso() }, { status: 202 });
+  }),
+
+  // Puts a source in a state now; it goes on with its usual changes from there.
+  http.post(`${PATH}/:id/sources/:sourceId/state`, async ({ params, request }) => {
+    const stream = streamOf(params);
+    if (stream instanceof Response) return stream;
+    const body = await readJson<Partial<Schemas["StreamForceStateRequest"]>>(request);
+    if (body instanceof Response) return body;
+    const known = Array.from({ length: stream.entityCount }, (_, index) =>
+      sourceId(stream.emitter, index),
+    );
+    if (stream.source !== "FIELDS" || !known.includes(String(params.sourceId))) {
+      return notFound("Source");
+    }
+    const invalid = new Validator()
+      .check(
+        "state",
+        stream.emitter.states.some((state) => state.name === body.state),
+        "must be one of the source's states",
+      )
+      .response();
+    if (invalid) return invalid;
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  // Starts over: the same events again from the seed, or the replay from its first event.
+  http.post(`${PATH}/:id/restart`, ({ params }) => {
+    const stream = streamOf(params);
+    if (stream instanceof Response) return stream;
+    stream.playback = playbackOf(stream);
+    stream.status = "RUNNING";
+    db.commit();
+    return HttpResponse.json(detailOf(stream));
+  }),
+
+  // A new control key; the old one stops working at once.
+  http.post(`${PATH}/:id/control-key`, ({ params }) => {
+    const stream = streamOf(params);
+    if (stream instanceof Response) return stream;
+    stream.controlKey = newControlKey();
+    db.commit();
+    return HttpResponse.json(detailOf(stream));
+  }),
+
   // Reads a file of events to play back; nothing plays until the stream is saved with it.
   http.post(`${PATH}/:id/replay-files`, async ({ params, request }) => {
     const stream = streamOf(params);
@@ -627,6 +726,8 @@ export const streamHandlers = [
       eventName: "update",
       noticeSamples: {},
       replay: null,
+      playback: null,
+      controlKey: newControlKey(),
       chartField: template ? template.chartField : null,
       unit: template ? template.unit : null,
       recent: seriesOf(template ? template.signal : COUNT_SIGNAL, CHART_POINTS),
@@ -878,6 +979,7 @@ export const streamHandlers = [
     stream.eventName = body.eventName?.trim() || "update";
     stream.resourcePath = resource ? resource.basePath : null;
     stream.resourceMode = resource ? (body.resourceMode ?? "NEW") : null;
+    const replayChanged = JSON.stringify(stream.replay) !== JSON.stringify(replay ?? null);
     stream.replay = replay ?? null;
     stream.chartField = charted ? charted.name : null;
     // A unit goes with a charted field; a count of events has none.
@@ -927,6 +1029,7 @@ export const streamHandlers = [
         CHART_POINTS,
       );
     }
+    if (replayChanged || stream.source !== "REPLAY") stream.playback = playbackOf(stream);
     stream.updatedAt = nowIso();
     db.commit();
     return HttpResponse.json(detailOf(stream));
@@ -964,6 +1067,9 @@ export const streamHandlers = [
       )
       .response();
     if (invalid || !body.status) return invalid;
+    // Resuming a replay that ended plays it again from its first event.
+    if (body.status === "RUNNING" && stream.playback?.finished)
+      stream.playback = playbackOf(stream);
     stream.status = body.status;
     stream.updatedAt = nowIso();
     db.commit();

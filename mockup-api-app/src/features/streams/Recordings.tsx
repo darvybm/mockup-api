@@ -17,7 +17,7 @@ import {
   type StreamRecording,
 } from "./api";
 import { lasted } from "./client-agent";
-import { NUMBER } from "./stream-format";
+import { minutesOf, NUMBER } from "./stream-format";
 import { useNow } from "./stream-live";
 
 /** When a recording started: "8 dic, 14:03:27". */
@@ -31,9 +31,6 @@ export const STARTED = new Intl.DateTimeFormat("es", {
 });
 
 /** "3:07": minutes and seconds. */
-const minutesOf = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
-
 /** Two digits: 7 reads as "07". */
 const two = (value: number) => String(value).padStart(2, "0");
 

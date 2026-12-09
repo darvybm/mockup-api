@@ -1,9 +1,9 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import { cn } from "@/lib/cn";
 
 /**
- * A small trend line, one series: a 2px line with a faint area under it and a dot on the last
+ * A small trend line, one series: a 2px line and a dot on the last
  * value. Hovering shows a guide and a tooltip with that point's label and value.
  */
 export function Sparkline({
@@ -31,7 +31,6 @@ export function Sparkline({
   muted?: boolean;
   className?: string;
 }) {
-  const gradient = useId();
   const [hover, setHover] = useState<number | null>(null);
   if (values.length < 2) return null;
 
@@ -47,7 +46,6 @@ export function Sparkline({
   const line = points
     .map(([x, y], index) => `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`)
     .join(" ");
-  const area = `${line} L${points.at(-1)![0].toFixed(1)},${height} L${pad},${height} Z`;
   const active = hover ?? values.length - 1;
   const [activeX, activeY] = points[active]!;
 
@@ -64,13 +62,6 @@ export function Sparkline({
         height={height}
         className={cn("overflow-visible", muted ? "text-fg-subtle" : "text-brand")}
       >
-        <defs>
-          <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d={area} fill={`url(#${gradient})`} />
         <path
           d={line}
           fill="none"

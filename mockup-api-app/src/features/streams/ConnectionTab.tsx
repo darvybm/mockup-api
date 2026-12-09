@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 
 import { useDisconnectClient, useStreamClients, type StreamClient, type StreamDetail } from "./api";
 import { ClientDrawer } from "./ClientDrawer";
+import { ControlApi } from "./ControlApi";
 import { AGENT_ICONS, describeAgent, lasted } from "./client-agent";
 import { NUMBER, rateOf, streamUrl } from "./stream-format";
 import { ratesAround, useLiveSeries, useNow } from "./stream-live";
@@ -288,6 +289,10 @@ export function ConnectionTab({ projectId, stream }: { projectId: string; stream
             ))}
           </ul>
         </section>
+
+        <div id="control-api" className="scroll-mt-36">
+          <ControlApi projectId={projectId} stream={stream} />
+        </div>
       </div>
 
       <Clients projectId={projectId} stream={stream} />
