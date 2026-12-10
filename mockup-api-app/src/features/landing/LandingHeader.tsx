@@ -83,7 +83,7 @@ export function LandingHeader() {
       <FrameLines />
       <Popover.Root open={menuOpen} onOpenChange={setMenuOpen}>
         <Popover.Anchor asChild>
-          <header className="relative mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 py-4 sm:px-14">
+          <header className="relative mx-auto flex max-w-frame items-center justify-between gap-4 px-4 py-4 sm:px-14">
             <Link to="/" aria-label="MockupAPI" className="flex shrink-0">
               <Logo className="h-6 sm:h-[26px]" />
             </Link>

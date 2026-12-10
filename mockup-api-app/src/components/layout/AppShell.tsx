@@ -77,7 +77,7 @@ export function AppShell() {
         <span className="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-fg-subtle/60" />
       </span>
 
-      <main className="mx-auto w-full max-w-[1400px] px-4 py-6 lg:px-6">
+      <main className="mx-auto w-full max-w-[1400px] px-4 py-6 lg:px-6 3xl:max-w-[1600px]">
         <Outlet />
       </main>
     </div>

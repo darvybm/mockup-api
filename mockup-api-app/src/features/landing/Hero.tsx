@@ -38,12 +38,12 @@ export function Hero() {
       />
       <FrameLines />
       {/* Same frame as every landing section: the page guide lines run along its padding. */}
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
-        <div className="relative flex flex-col gap-14 pt-14 pb-14 sm:px-8 sm:pb-20 lg:min-h-[620px] lg:flex-row lg:items-center lg:gap-10 lg:pt-[72px] lg:pb-24">
+      <div className="mx-auto max-w-frame px-4 sm:px-6">
+        <div className="relative flex flex-col gap-14 pt-14 pb-14 sm:px-8 sm:pb-20 lg:min-h-[620px] lg:flex-row lg:items-center lg:gap-10 lg:pt-[72px] lg:pb-24 3xl:min-h-[700px] 3xl:gap-16">
           <BackgroundStroke />
 
-          <div className="relative z-10 flex min-w-0 flex-col gap-6 lg:max-w-[520px] lg:flex-[0_1_520px]">
-            <h1 className="relative pb-[78px] text-[clamp(44px,5vw,72px)] leading-[0.94] font-extrabold tracking-[-0.045em] lg:pb-[56px]">
+          <div className="relative z-10 flex min-w-0 flex-col gap-6 lg:max-w-[520px] lg:flex-[0_1_520px] 3xl:max-w-[600px] 3xl:flex-[0_1_600px]">
+            <h1 className="relative pb-[78px] text-[clamp(44px,5vw,72px)] leading-[0.94] font-extrabold tracking-[-0.045em] lg:pb-[56px] 3xl:text-[84px]">
               <span className="inline-block whitespace-pre-line">
                 {t("landing.hero.titleStart")}{" "}
                 {/*
@@ -76,7 +76,7 @@ export function Hero() {
             </h1>
 
             {/* The promise leads the paragraph; it and the key phrase are a shade darker than the rest. */}
-            <p className="max-w-[500px] text-[17px] leading-relaxed text-pretty text-fg-muted sm:text-lg">
+            <p className="max-w-[500px] text-[17px] leading-relaxed text-pretty text-fg-muted sm:text-lg 3xl:max-w-[580px] 3xl:text-xl">
               <span className="font-medium text-fg">{t("landing.hero.tagline")}</span>{" "}
               <Trans
                 i18nKey="landing.hero.description"
@@ -87,7 +87,7 @@ export function Hero() {
             {/* The headline features, so the first seconds already show what sets it apart. */}
             <ul
               aria-label={t("landing.hero.highlights.label")}
-              className="flex max-w-[520px] flex-wrap gap-2"
+              className="flex max-w-[520px] flex-wrap gap-2 3xl:max-w-[600px]"
             >
               {HIGHLIGHTS.map(({ key, href, inDevelopment }) => (
                 <li key={key}>
@@ -133,7 +133,7 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="relative h-[530px] min-w-0 sm:h-[600px] lg:h-[560px] lg:flex-[1_1_400px]">
+          <div className="relative h-[530px] min-w-0 sm:h-[600px] lg:h-[560px] lg:flex-[1_1_400px] 3xl:h-[620px]">
             <HeroPreview />
           </div>
         </div>

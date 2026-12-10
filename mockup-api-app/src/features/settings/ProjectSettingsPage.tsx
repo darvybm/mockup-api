@@ -45,7 +45,7 @@ export function ProjectSettingsPage() {
       <div className="relative">
         <div
           aria-hidden
-          className="pointer-events-none absolute -inset-x-6 -top-6 -z-10 h-48 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px]"
+          className="pointer-events-none absolute -inset-x-4 -top-6 -z-10 h-48 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px] lg:-inset-x-6"
         />
         <div className="relative flex flex-col gap-2">
           <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
@@ -55,7 +55,7 @@ export function ProjectSettingsPage() {
       </div>
 
       {project.isPending ? (
-        <div className="grid gap-8 lg:grid-cols-[208px_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[208px_minmax(0,1fr)]">
           <Skeleton className="hidden h-64 rounded-2xl lg:block" />
           <div className="flex flex-col gap-5">
             <Skeleton className="h-36 rounded-2xl" />
@@ -73,7 +73,7 @@ export function ProjectSettingsPage() {
           </span>
         </Alert>
       ) : (
-        <div className="grid items-start gap-8 lg:grid-cols-[208px_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[208px_minmax(0,1fr)]">
           <SettingsIndex
             className="top-20"
             entries={SECTIONS.map(({ id, icon }) => ({

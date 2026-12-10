@@ -40,7 +40,7 @@ export function LandingPage() {
           </div>
 
           <FrameLines />
-          <div className="relative mx-auto max-w-[1240px] px-4 sm:px-6">
+          <div className="relative mx-auto max-w-frame px-4 sm:px-6">
             <div className="relative flex flex-col gap-12 pt-14 pb-16 sm:px-8 lg:gap-14 lg:pt-16 lg:pb-20">
               <BuildModes />
               <FrameDivider />
@@ -58,7 +58,7 @@ export function LandingPage() {
 
         <section className="relative overflow-x-clip">
           <FrameLines />
-          <div className="mx-auto flex max-w-[1240px] flex-col gap-20 px-4 pt-16 sm:px-6 lg:pt-24">
+          <div className="mx-auto flex max-w-frame flex-col gap-20 px-4 pt-16 sm:px-6 lg:pt-24">
             <div className="sm:px-8">
               <TryIt />
             </div>

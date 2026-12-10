@@ -838,7 +838,7 @@ export function EmitterTab({
   const broken = brokenLinks(schema.fields, emitter);
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="flex flex-col gap-8">
         {broken.length > 0 && (
           <div

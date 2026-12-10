@@ -5,6 +5,10 @@
 
 /* Entrance animations for overlays (dialogs, menus, tooltips), driven by Radix data-state. */
 @theme {
+  /* The landing's frame: every section, the header and the guide lines share it. */
+  --container-frame: 1240px;
+  /* Large monitors: the landing widens from here. */
+  --breakpoint-3xl: 100rem;
   --animate-fade-in: fade-in 150ms ease-out;
   --animate-pop-in: pop-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-slide-in-left: slide-in-left 220ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -281,5 +285,17 @@
   pre,
   samp {
     @apply font-mono;
+  }
+}
+
+/* Large monitors get a wider frame, so the landing keeps a margin instead of a gulf. */
+@media (min-width: 100rem) {
+  :root {
+    --container-frame: 1440px;
+  }
+}
+@media (min-width: 1860px) {
+  :root {
+    --container-frame: 1600px;
   }
 }

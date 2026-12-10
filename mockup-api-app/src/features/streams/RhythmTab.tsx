@@ -180,7 +180,7 @@ export function RhythmTab({
         </div>
       </fieldset>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <section className="flex flex-col gap-5 rounded-2xl bg-surface p-5 shadow-card">
           {entities > 1 && (
             <div className="flex flex-col gap-2 border-b border-line pb-5">
