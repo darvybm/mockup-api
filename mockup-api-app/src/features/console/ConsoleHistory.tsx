@@ -49,8 +49,8 @@ export function ConsoleHistory({
         : new Date(day).toLocaleDateString(i18n.language, { day: "numeric", month: "short" });
 
   return (
-    <aside className="flex min-h-0 flex-col gap-2 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6.5rem)]">
-      <div className="flex h-8 items-center justify-between px-2">
+    <aside className="flex min-h-0 flex-col gap-1">
+      <div className="flex h-10 items-center justify-between px-2">
         <h2 className="text-sm font-semibold">{t("console.history")}</h2>
         {entries.length > 0 && (
           <button
@@ -65,11 +65,11 @@ export function ConsoleHistory({
       {entries.length === 0 ? (
         <p className="px-2 text-sm text-fg-subtle">{t("console.noHistory")}</p>
       ) : (
-        <div className="scrollbar-none flex min-h-0 flex-col gap-5 overflow-y-auto mask-[linear-gradient(#000,#000_calc(100%-32px),transparent)] pb-6">
+        <div className="scrollbar-none flex max-h-96 min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-3 xl:max-h-none">
           {byDay(entries).map(([day, items]) => (
             <section key={day}>
               <h3 className="px-2 pb-2 text-xs font-medium text-fg-subtle">{dayLabel(day)}</h3>
-              <ul className="divide-y divide-line border-y border-line">
+              <ul className="flex flex-col gap-0.5">
                 {items.map((entry) => {
                   const active = entry.id === current;
                   const when = relativeTime(new Date(entry.at).toISOString(), i18n.language);
@@ -81,10 +81,7 @@ export function ConsoleHistory({
                         aria-current={active ? "true" : undefined}
                         className={cn(
                           "flex w-full flex-col gap-1 rounded-lg px-2 text-left transition-colors",
-                          // Opaque and a pixel taller, so it covers the separators around it.
-                          active
-                            ? "relative z-10 -my-px bg-subtle py-[calc(0.625rem+1px)]"
-                            : "py-2.5 hover:bg-subtle/50",
+                          active ? "bg-subtle py-2.5" : "py-2.5 hover:bg-subtle/50",
                         )}
                       >
                         <span className="flex w-full items-center gap-2">

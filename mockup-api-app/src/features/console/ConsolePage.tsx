@@ -174,16 +174,21 @@ export function ConsolePage() {
         }
       }}
     >
-      <div className="flex flex-col gap-2">
-        <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
+      <div className="relative">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -inset-x-4 -top-6 -z-10 h-48 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px] lg:-inset-x-6"
+        />
+        <h1 className="relative text-[32px] leading-tight font-bold tracking-[-0.03em]">
           {t("nav.console")}
         </h1>
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="flex min-w-0 flex-col gap-5">
+      {/* The request and, below it, the response filling the screen; the history on its own beside. */}
+      <div className="grid gap-6 xl:h-[calc(100dvh-12.5rem)] xl:min-h-[36rem] xl:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="flex min-h-0 min-w-0 flex-col gap-4">
           {/* The request. */}
-          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <section className="flex shrink-0 flex-col gap-3 rounded-2xl bg-surface p-4 pb-3 shadow-card xl:max-h-[55%] xl:overflow-y-auto">
             <div className="flex flex-col gap-2 sm:flex-row">
               <Select
                 value={request.method}
@@ -231,7 +236,10 @@ export function ConsolePage() {
               </button>
             </div>
 
-            <div role="tablist" className="flex gap-1 border-b border-line">
+            <div
+              role="tablist"
+              className="scrollbar-none flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line"
+            >
               {REQUEST_TABS.map((option) => (
                 <button
                   key={option}
@@ -259,7 +267,7 @@ export function ConsolePage() {
               ))}
             </div>
 
-            <div className="min-h-32">
+            <div>
               {tab === "params" && (
                 <RowsEditor
                   rows={request.query}
