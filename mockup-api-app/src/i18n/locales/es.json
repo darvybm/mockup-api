@@ -267,7 +267,6 @@
   },
   "projects": {
     "title": "Proyectos",
-    "greeting": "Hola, {{name}}",
     "endpoints_one": "{{count}} p-endpoint",
     "endpoints_other": "{{count}} p-endpoints",
     "updated": "Actualizado {{time}}",
@@ -3627,6 +3626,7 @@
       "stream": "Stream",
       "webhook": "Webhook",
       "scenario": "Escenario",
+      "sequence": "Secuencia",
       "connection": "Conexión"
     },
     "export": {

@@ -16,13 +16,16 @@ const user = {
 
 const anonymous = () => problem(401, "unauthorized", { title: "Unauthorized" });
 
-describe("protected routes", () => {
+/** The first render loads the lazy routes cold, which takes a few seconds on a busy machine. */
+const COLD = { timeout: 15_000 };
+
+describe("protected routes", COLD, () => {
   it("send anonymous visitors to sign in, remembering where they were going", async () => {
     server.use(http.get("*/api/me", anonymous));
 
     const { router } = renderApp("/app/projects?page=2");
 
-    expect(await screen.findByRole("heading", { name: "Inicia sesión" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Inicia sesión" }, COLD)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/login");
     expect(router.state.location.search).toBe(
       `?next=${encodeURIComponent("/app/projects?page=2")}`,
@@ -34,8 +37,10 @@ describe("protected routes", () => {
 
     renderApp("/app/projects");
 
-    expect(await screen.findByRole("heading", { name: "Proyectos" })).toBeInTheDocument();
-    expect(screen.getByText(/Hola, Ana Torres/)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Proyectos" }, COLD)).toBeInTheDocument();
+    // The signed-in user shows in the account menu of the sidebar.
+    expect(screen.getAllByText("Ana Torres").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("@ana").length).toBeGreaterThan(0);
   });
 });
 

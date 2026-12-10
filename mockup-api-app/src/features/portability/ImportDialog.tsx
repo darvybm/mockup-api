@@ -2,6 +2,7 @@ import { useState, type ComponentType, type SVGProps } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
+  IconRepeat,
   IconServer,
   IconUpload,
   NavEndpoints,
@@ -31,6 +32,7 @@ const KIND_ICONS: Record<PortableKind, ComponentType<SVGProps<SVGSVGElement>>> =
   stream: NavStreams,
   webhook: NavWebhooks,
   scenario: NavScenarios,
+  sequence: IconRepeat,
   connection: IconServer,
 };
 

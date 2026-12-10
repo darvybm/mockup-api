@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import {
   IconDelete,
+  IconDownload,
   IconEdit,
   IconMore,
   IconPlay,
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/DropdownMenu";
 import { HelpHint } from "@/components/ui/HelpHint";
 import { toast } from "@/components/ui/toast";
+import { ExportDialog } from "@/features/portability/ExportDialog";
 import { useNow } from "@/features/streams/stream-live";
 import { cn } from "@/lib/cn";
 
@@ -50,6 +52,7 @@ function SequenceCard({
   updatedAt,
   projectId,
   onEdit,
+  onExport,
   onDelete,
 }: {
   sequence: Sequence;
@@ -57,6 +60,7 @@ function SequenceCard({
   updatedAt: number;
   projectId: string;
   onEdit: () => void;
+  onExport: () => void;
   onDelete: () => void;
 }) {
   const { t } = useTranslation();
@@ -123,6 +127,9 @@ function SequenceCard({
           <DropdownMenuContent align="end">
             <DropdownMenuItem icon={<IconEdit />} onSelect={onEdit}>
               {t("scenarios.sequences.edit")}
+            </DropdownMenuItem>
+            <DropdownMenuItem icon={<IconDownload />} onSelect={onExport}>
+              {t("portability.menuExport")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem icon={<IconDelete />} tone="danger" onSelect={onDelete}>
@@ -195,6 +202,7 @@ export function SequencesSection({
   const remove = useDeleteSequence(projectId);
   const [editing, setEditing] = useState<Sequence | "new" | null>(null);
   const [deleting, setDeleting] = useState<Sequence | null>(null);
+  const [exporting, setExporting] = useState<Sequence | null>(null);
 
   return (
     <section aria-labelledby="scenario-sequences" className="flex flex-col gap-3">
@@ -213,6 +221,7 @@ export function SequencesSection({
             updatedAt={sequences.dataUpdatedAt}
             projectId={projectId}
             onEdit={() => setEditing(sequence)}
+            onExport={() => setExporting(sequence)}
             onDelete={() => setDeleting(sequence)}
           />
         ))}
@@ -238,6 +247,14 @@ export function SequencesSection({
           />
         )}
       </Dialog>
+
+      <ExportDialog
+        projectId={projectId}
+        open={exporting !== null}
+        onOpenChange={(open) => !open && setExporting(null)}
+        title={t("portability.export.title", { name: exporting?.name ?? "" })}
+        items={exporting ? [{ kind: "sequence", id: exporting.id }] : []}
+      />
 
       <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <DialogContent

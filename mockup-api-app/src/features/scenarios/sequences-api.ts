@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { api, request, type Schemas } from "@/lib/api/client";
 
@@ -46,10 +46,11 @@ export function useSequenceSync(projectId: string | undefined) {
   const position = running?.current
     ? `${running.id}:${running.current.round}:${running.current.step}`
     : "";
-  // `position` is the trigger: each new step makes the scenarios worth reading again.
-  // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  const last = useRef(position);
   useEffect(() => {
-    if (!projectId) return;
+    // Each new step makes the scenarios worth reading again.
+    if (!projectId || last.current === position) return;
+    last.current = position;
     void queryClient.invalidateQueries({ queryKey: scenarioKeys.list(projectId) });
   }, [position, projectId, queryClient]);
 }

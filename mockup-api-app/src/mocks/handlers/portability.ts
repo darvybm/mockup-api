@@ -22,6 +22,7 @@ import {
   type ProjectSpec,
   type ResourceSpec,
   type ScenarioSpec,
+  type SequenceSpec,
   type StreamSpec,
   type WebhookSpec,
 } from "@/features/portability/document";
@@ -37,6 +38,7 @@ import type {
   StoredProject,
   StoredResource,
   StoredScenario,
+  StoredSequence,
   StoredStream,
   StoredWebhook,
 } from "../types";
@@ -262,6 +264,19 @@ function connectionItem(connection: StoredConnection, warnings: Warning[]): Port
   return { kind: "connection", spec };
 }
 
+function sequenceItem(sequence: StoredSequence): PortableItem {
+  const slugs = new Map(db.state.scenarios.map((s) => [s.id, s.slug]));
+  const spec: SequenceSpec = {
+    name: sequence.name,
+    loop: sequence.loop,
+    steps: sequence.steps.map((step) => ({
+      scenario: step.scenarioId ? (slugs.get(step.scenarioId) ?? null) : null,
+      seconds: step.seconds,
+    })),
+  };
+  return { kind: "sequence", spec };
+}
+
 /** Every piece of a project, in the order they are created. */
 function projectItems(project: StoredProject, records: boolean, warnings: Warning[]) {
   return [
@@ -271,6 +286,7 @@ function projectItems(project: StoredProject, records: boolean, warnings: Warnin
     ...of(db.state.streams, project.id).map((s) => streamItem(s, warnings)),
     ...of(db.state.webhooks, project.id).map(webhookItem),
     ...of(db.state.scenarios, project.id).map((s) => scenarioItem(s, warnings)),
+    ...of(db.state.sequences, project.id).map(sequenceItem),
   ];
 }
 
@@ -325,6 +341,10 @@ function pieceById(
       const found = find(db.state.scenarios);
       return found ? { item: scenarioItem(found, warnings), name: found.name } : null;
     }
+    case "sequence": {
+      const found = find(db.state.sequences);
+      return found ? { item: sequenceItem(found), name: found.name } : null;
+    }
     case "connection": {
       const found = find(db.state.connections);
       return found ? { item: connectionItem(found, warnings), name: found.name } : null;
@@ -369,13 +389,14 @@ function existing(projectId: string) {
   for (const w of of(db.state.webhooks, projectId)) refs.set(`webhook:${w.name}`, w.id);
   for (const s of of(db.state.scenarios, projectId)) refs.set(`scenario:${s.slug}`, s.id);
   for (const c of of(db.state.connections, projectId)) refs.set(`connection:${c.name}`, c.id);
+  for (const s of of(db.state.sequences, projectId)) refs.set(`sequence:${s.name}`, s.id);
   return refs;
 }
 
 /** A ref no piece uses yet: "/orders" gives "/orders-2", a name "Pagos" gives "Pagos (2)". */
 function freeRef(kind: string, ref: string, taken: Set<string>) {
   const variant = (n: number) => {
-    if (kind === "webhook" || kind === "connection") return `${ref} (${n})`;
+    if (kind === "webhook" || kind === "connection" || kind === "sequence") return `${ref} (${n})`;
     if (kind === "scenario") return `${ref}-${n}`;
     // Paths: the first segment gets the number, so "/pokemon/{id}" gives "/pokemon-2/{id}".
     const [method, path] = kind === "endpoint" ? ref.split(" ", 2) : [null, ref];
@@ -436,6 +457,8 @@ interface Renames {
   webhook: Map<string, string>;
   connection: Map<string, string>;
   endpoint: Map<string, string>;
+  scenario: Map<string, string>;
+  sequence: Map<string, string>;
 }
 
 const renamed = (map: Map<string, string>, ref: string) => map.get(ref) ?? ref;
@@ -698,6 +721,36 @@ async function applyScenario(
   });
 }
 
+async function applySequence(
+  base: string,
+  projectId: string,
+  planned: Planned,
+  spec: SequenceSpec,
+  name: string,
+  renames: Renames,
+  warnings: Warning[],
+) {
+  const steps = spec.steps.map((step) => {
+    if (step.scenario === null) return { scenarioId: null, seconds: step.seconds };
+    const slug = renamed(renames.scenario, step.scenario);
+    const found = of(db.state.scenarios, projectId).find((s) => s.slug === slug);
+    if (!found) {
+      warnings.push({
+        code: "MISSING_REFERENCE",
+        item: `sequence:${name}`,
+        detail: `scenario:${slug}`,
+      });
+    }
+    return { scenarioId: found?.id ?? null, seconds: step.seconds };
+  });
+  const body = { name, loop: spec.loop, steps };
+  if (planned.action === "REPLACE" && planned.existingId) {
+    await call("PUT", `${base}/scenario-sequences/${planned.existingId}`, body);
+  } else {
+    await call("POST", `${base}/scenario-sequences`, body);
+  }
+}
+
 /** Creates, copies or replaces each piece in order; a piece that fails does not stop the rest. */
 async function apply(projectId: string, planned: Planned[], warnings: Warning[]) {
   const base = `/api/projects/${projectId}`;
@@ -708,6 +761,8 @@ async function apply(projectId: string, planned: Planned[], warnings: Warning[])
     webhook: new Map(),
     connection: new Map(),
     endpoint: new Map(),
+    scenario: new Map(),
+    sequence: new Map(),
   };
   for (const piece of planned) {
     const { item } = piece;
@@ -743,10 +798,11 @@ async function apply(projectId: string, planned: Planned[], warnings: Warning[])
         case "scenario":
           await applyScenario(base, projectId, piece, item.spec, ref, renames, warnings);
           break;
+        case "sequence":
+          await applySequence(base, projectId, piece, item.spec, ref, renames, warnings);
+          break;
       }
-      if (piece.action === "COPY") {
-        if (item.kind !== "scenario") renames[item.kind].set(piece.ref, ref);
-      }
+      if (piece.action === "COPY") renames[item.kind].set(piece.ref, ref);
       taken.add(`${item.kind}:${ref}`);
       piece.finalRef = ref;
     } catch (error) {

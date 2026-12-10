@@ -28,6 +28,7 @@ export const PIECE_ORDER: readonly PieceKind[] = [
   "stream",
   "webhook",
   "scenario",
+  "sequence",
 ];
 
 type AuthSettings = Schemas["AuthSettingsRequest"];
@@ -71,6 +72,10 @@ export type ScenarioSpec = Pick<
   streams: (Omit<Schemas["ScenarioStreamOverride"], "streamId"> & { streamPath: string })[];
   webhooks: (Omit<Schemas["ScenarioWebhookOverride"], "webhookId"> & { webhook: string })[];
 };
+/** A sequence's steps point to their scenarios by slug; null is the project as it is. */
+export type SequenceSpec = Pick<Schemas["ScenarioSequenceRequest"], "name" | "loop"> & {
+  steps: { scenario: string | null; seconds: number }[];
+};
 export type ConnectionSpec = Pick<Schemas["ConnectionRequest"], "name" | "kind" | "settings">;
 export type ProjectSpec = Pick<
   Schemas["ProjectRequest"],
@@ -86,6 +91,7 @@ export type PortableItem =
   | { kind: "stream"; spec: StreamSpec }
   | { kind: "webhook"; spec: WebhookSpec }
   | { kind: "scenario"; spec: ScenarioSpec }
+  | { kind: "sequence"; spec: SequenceSpec }
   | { kind: "connection"; spec: ConnectionSpec };
 
 export type PortableDocument = { mockupapi: typeof DOCUMENT_VERSION } & (
@@ -115,6 +121,7 @@ const ITEM = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("stream"), spec: pathed("path") }),
   z.object({ kind: z.literal("webhook"), spec: named }),
   z.object({ kind: z.literal("scenario"), spec: named.extend({ slug: z.string().min(1) }) }),
+  z.object({ kind: z.literal("sequence"), spec: named.extend({ steps: z.array(z.unknown()) }) }),
   z.object({ kind: z.literal("connection"), spec: named.extend({ kind: z.string().min(1) }) }),
 ]);
 

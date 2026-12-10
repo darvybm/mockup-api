@@ -2607,7 +2607,15 @@ export interface components {
          * @description A piece a MockupAPI document carries, or the whole project.
          * @enum {string}
          */
-        PortableKind: "project" | "resource" | "endpoint" | "stream" | "webhook" | "scenario" | "connection";
+        PortableKind:
+            | "project"
+            | "resource"
+            | "endpoint"
+            | "stream"
+            | "webhook"
+            | "scenario"
+            | "sequence"
+            | "connection";
         /** @enum {string} */
         PortableFormat: "JSON" | "YAML";
         ExportRequest: {
