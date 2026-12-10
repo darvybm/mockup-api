@@ -255,15 +255,15 @@
     "seeAllProjects_one": "Ver todos ({{count}})",
     "seeAllProjects_other": "Ver todos ({{count}})"
   },
+  "placeholder": {
+    "title": "Pantalla en diseño",
+    "description": "Esta vista se construye en la fase de diseño, a partir de las referencias aprobadas."
+  },
   "theme": {
     "label": "Tema",
     "light": "Claro",
     "dark": "Oscuro",
     "system": "Sistema"
-  },
-  "placeholder": {
-    "title": "Pantalla en diseño",
-    "description": "Esta vista se construye en la fase de diseño, a partir de las referencias aprobadas."
   },
   "projects": {
     "title": "Proyectos",
@@ -4008,6 +4008,88 @@
       "revokeTitle": "¿Revocar «{{name}}»?",
       "revokeDescription": "Lo que lo use dejará de funcionar al momento. No se puede deshacer.",
       "revoked": "Token revocado"
+    }
+  },
+  "admin": {
+    "title": "Usuarios",
+    "help": "Quién puede entrar a esta instalación de MockupAPI. Los administradores crean cuentas, cambian roles y pueden desactivar o eliminar a cualquiera; los usuarios solo ven sus propios proyectos.",
+    "new": "Nuevo usuario",
+    "search": "Buscar usuarios",
+    "loadError": "No pudimos cargar los usuarios.",
+    "empty": "Aún no hay usuarios",
+    "noResults": "Ningún usuario coincide",
+    "filter": {
+      "legend": "Filtrar usuarios",
+      "all": "Todos",
+      "admins": "Administradores",
+      "disabled": "Desactivados"
+    },
+    "columns": {
+      "user": "Usuario",
+      "email": "Correo",
+      "role": "Rol",
+      "status": "Estado",
+      "since": "Alta",
+      "actions": "Acciones"
+    },
+    "status": {
+      "active": "Activo",
+      "disabled": "Desactivado"
+    },
+    "you": "Tú",
+    "actions": "Acciones de {{name}}",
+    "edit": "Editar",
+    "resetPassword": "Restablecer contraseña",
+    "disable": "Desactivar",
+    "enable": "Activar",
+    "delete": "Eliminar",
+    "form": {
+      "newTitle": "Nuevo usuario",
+      "newDescription": "Le generamos una contraseña; tú se la pasas y la cambia en Mi cuenta.",
+      "editTitle": "Editar a {{name}}",
+      "name": "Nombre",
+      "username": "Usuario",
+      "usernameFixed": "No se puede cambiar.",
+      "email": "Correo",
+      "role": "Rol",
+      "roleHint": {
+        "USER": "Ve y gestiona solo sus proyectos.",
+        "ADMIN": "Además, gestiona los usuarios de la instalación."
+      },
+      "password": "Contraseña",
+      "passwordHint": "Generada al azar. Puedes pedir otra o copiarla.",
+      "create": "Crear usuario"
+    },
+    "created": {
+      "title": "Usuario creado",
+      "description": "Pásale estos datos para que entre.",
+      "onlyOnce": "La contraseña no se vuelve a mostrar. Si se pierde, puedes restablecerla.",
+      "copyBoth": "Copiar acceso",
+      "copied": "Acceso copiado",
+      "both": "Entra en {{url}} con el usuario {{username}} y la contraseña {{password}}. Cámbiala en Mi cuenta.",
+      "done": "Listo"
+    },
+    "password": {
+      "title": "Restablecer la contraseña de {{name}}",
+      "description": "Su contraseña actual deja de valer. Pásale la nueva para que entre.",
+      "submit": "Restablecer",
+      "doneTitle": "Contraseña restablecida",
+      "doneDescription": "{{name}} ya puede entrar con la nueva contraseña.",
+      "regenerate": "Generar otra",
+      "copy": "Copiar la contraseña"
+    },
+    "confirmDelete": {
+      "title": "¿Eliminar a {{name}}?",
+      "description": "Pierde el acceso al momento y se borran sus proyectos. Si solo quieres quitarle el acceso, desactívalo."
+    },
+    "toasts": {
+      "saved": "Usuario guardado",
+      "saveFailed": "No se pudo guardar el usuario.",
+      "taken": "Ya existe un usuario con ese nombre de usuario o correo.",
+      "enabled": "Usuario activado",
+      "disabled": "Usuario desactivado",
+      "deleted": "Usuario eliminado",
+      "resetFailed": "No se pudo restablecer la contraseña."
     }
   }
 }

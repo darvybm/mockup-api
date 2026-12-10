@@ -1,18 +1,10 @@
 import { Navigate, type RouteObject } from "react-router";
 
-import { PagePlaceholder } from "@/components/layout/PagePlaceholder";
 import type { PageHandle } from "@/components/layout/navigation";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { LandingPage } from "@/features/landing/LandingPage";
 
 const page = (titleKey: PageHandle["titleKey"]): PageHandle => ({ titleKey });
-
-/** Screens still in design share one placeholder; each is replaced by its real page. */
-const placeholder = (path: string, titleKey: PageHandle["titleKey"]): RouteObject => ({
-  path,
-  handle: page(titleKey),
-  Component: PagePlaceholder,
-});
 
 /**
  * Public pages live at the root; the console lives under `/app` and requires a session. Console
@@ -180,7 +172,15 @@ export const routes: RouteObject[] = [
             lazy: async () => ({
               Component: (await import("@/features/auth/RequireAdmin")).RequireAdmin,
             }),
-            children: [placeholder("users", "nav.admin")],
+            children: [
+              {
+                path: "users",
+                handle: page("nav.admin"),
+                lazy: async () => ({
+                  Component: (await import("@/features/admin/UsersPage")).UsersPage,
+                }),
+              },
+            ],
           },
           ...(import.meta.env.DEV
             ? [
