@@ -203,6 +203,7 @@
       "accountsNote": "Las cuentas las crea un administrador de tu equipo.",
       "forgot": "¿La olvidaste?",
       "remember": "Mantener la sesión iniciada",
+      "rememberHelp": "Marcada, la sesión dura 7 días aunque cierres el navegador. Sin marcar, termina al cerrarlo; es lo mejor en un equipo compartido.",
       "showPassword": "Mostrar contraseña",
       "hidePassword": "Ocultar contraseña",
       "taglineStart": "Tu",
@@ -214,7 +215,22 @@
       "response": "respuesta",
       "if": "si"
     },
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "forgot": {
+      "title": "¿Olvidaste tu contraseña?",
+      "description": "En MockupAPI las cuentas las gestiona un administrador de tu equipo. Él puede darte una nueva en un momento.",
+      "steps": {
+        "ask": "Envía este mensaje a un administrador de tu equipo.",
+        "reset": "Desde Administración, pulsa Restablecer contraseña en tu usuario y te pasa la nueva.",
+        "change": "Entra con ella y cámbiala por una tuya en Mi cuenta."
+      },
+      "messageLabel": "Mensaje para el administrador",
+      "copy": "Copiar el mensaje",
+      "message": "Hola, olvidé mi contraseña de MockupAPI ({{url}}). ¿Puedes restablecerla desde Administración > Usuarios? Gracias.",
+      "messageNamed": "Hola, olvidé mi contraseña de MockupAPI ({{url}}). Mi usuario es {{username}}. ¿Puedes restablecerla desde Administración > Usuarios? Gracias.",
+      "why": "Así nadie puede cambiar tu contraseña sin pasar por tu equipo, y la instalación no necesita un servidor de correo.",
+      "done": "Entendido"
+    }
   },
   "nav": {
     "main": "Navegación principal",

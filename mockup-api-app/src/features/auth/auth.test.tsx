@@ -97,7 +97,28 @@ describe("login page", () => {
 
     expect(await screen.findByRole("heading", { name: "Proyectos" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/app/projects");
-    expect(body).toEqual({ username: "ana", password: "correct-password" });
+    expect(body).toEqual({ username: "ana", password: "correct-password", rememberMe: false });
+  });
+
+  it("asks to keep the session when the box is ticked", async () => {
+    let body: unknown;
+    server.use(
+      http.get("*/api/me", anonymous),
+      http.post("*/api/auth/login", async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(user);
+      }),
+    );
+    const { user: actor } = renderApp("/login");
+
+    await actor.type(await screen.findByLabelText("Usuario"), "ana");
+    await actor.type(screen.getByLabelText("Contraseña"), "correct-password");
+    await actor.click(screen.getByRole("checkbox", { name: /Mantener la sesión iniciada/ }));
+    await actor.click(screen.getByRole("button", { name: "Iniciar sesión" }));
+
+    await waitFor(() =>
+      expect(body).toEqual({ username: "ana", password: "correct-password", rememberMe: true }),
+    );
   });
 
   it("ignores redirect targets outside the console", async () => {

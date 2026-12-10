@@ -80,4 +80,6 @@ export interface MockState {
   destinations: StoredDestination[];
   /** Id of the signed-in user, standing in for the server session. */
   sessionUserId: string | null;
+  /** When a remembered session ends; null for one that ends with the browser. */
+  sessionExpiresAt?: string | null;
 }

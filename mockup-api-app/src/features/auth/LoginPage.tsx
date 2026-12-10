@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm, type FieldErrors } from "react-hook-form";
+import { useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router";
 
@@ -17,14 +17,15 @@ import {
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Alert } from "@/components/ui/Alert";
 import { Field } from "@/components/ui/Field";
+import { HelpHint } from "@/components/ui/HelpHint";
 import { Input } from "@/components/ui/Input";
 import { FullPageLoader } from "@/components/ui/Loader";
 import { FrameLines } from "@/features/landing/FrameLines";
-import { InDevelopment } from "@/features/landing/InDevelopment";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
 
 import { useLogin, useSession } from "./api";
+import { ForgotPassword } from "./ForgotPassword";
 import { LoginDecor } from "./LoginDecor";
 import {
   isValidationKey,
@@ -50,10 +51,12 @@ export function LoginPage() {
   const login = useLogin();
 
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { username: "", password: "" },
   });
+  const username = useWatch({ control: form.control, name: "username" });
 
   if (session.isPending) {
     return <FullPageLoader label={t("common.loading")} />;
@@ -64,19 +67,22 @@ export function LoginPage() {
   }
 
   const onSubmit = form.handleSubmit((values) => {
-    login.mutate(values, {
-      onError: (error) => {
-        // Field errors from the server land next to their input; the rest show in the banner.
-        if (error instanceof ApiError) {
-          for (const { field, message } of error.fieldErrors) {
-            if (field === "username" || field === "password") {
-              form.setError(field, { type: "server", message });
+    login.mutate(
+      { ...values, rememberMe: remember },
+      {
+        onError: (error) => {
+          // Field errors from the server land next to their input; the rest show in the banner.
+          if (error instanceof ApiError) {
+            for (const { field, message } of error.fieldErrors) {
+              if (field === "username" || field === "password") {
+                form.setError(field, { type: "server", message });
+              }
             }
           }
-        }
-        form.resetField("password", { keepError: true });
+          form.resetField("password", { keepError: true });
+        },
       },
-    });
+    );
   });
 
   const fieldError = (errors: FieldErrors<LoginValues>, name: keyof LoginValues) => {
@@ -161,12 +167,7 @@ export function LoginPage() {
               <Field
                 label={t("auth.login.password")}
                 error={fieldError(errors, "password")}
-                labelAside={
-                  <span className="inline-flex items-center gap-2 text-sm text-fg-subtle">
-                    <span className="cursor-not-allowed">{t("auth.login.forgot")}</span>
-                    <InDevelopment />
-                  </span>
-                }
+                labelAside={<ForgotPassword username={username} />}
               >
                 {(control) => (
                   <div className="relative">
@@ -200,16 +201,21 @@ export function LoginPage() {
                 )}
               </Field>
 
-              <label className="flex cursor-not-allowed items-center gap-3 text-sm text-fg-subtle">
-                <input type="checkbox" disabled className="size-4 rounded accent-brand" />
+              <label className="flex w-fit cursor-pointer items-center gap-3 text-sm text-fg-muted">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(event) => setRemember(event.target.checked)}
+                  className="size-4 rounded accent-brand"
+                />
                 {t("auth.login.remember")}
-                <InDevelopment />
+                <HelpHint label={t("auth.login.remember")}>{t("auth.login.rememberHelp")}</HelpHint>
               </label>
 
               <button
                 type="submit"
                 disabled={login.isPending}
-                className="mt-1 h-13 w-full rounded-2xl border-[1.5px] border-ink-line bg-brand text-[15px] font-semibold text-brand-fg shadow-[0_4px_0_var(--color-ink-line)] transition-[transform,box-shadow] duration-150 hover:translate-y-0.5 hover:shadow-[0_2px_0_var(--color-ink-line)] disabled:translate-y-0.5 disabled:opacity-80"
+                className="mt-1 h-13 w-full rounded-2xl border-[1.5px] border-press-brand bg-brand text-[15px] font-semibold text-brand-fg shadow-[0_4px_0_var(--color-press-brand)] transition-[transform,box-shadow] duration-150 hover:translate-y-0.5 hover:shadow-[0_2px_0_var(--color-press-brand)] disabled:translate-y-0.5 disabled:opacity-80"
               >
                 {login.isPending ? t("auth.login.submitting") : t("auth.login.submit")}
               </button>

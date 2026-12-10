@@ -2384,6 +2384,11 @@ export interface components {
         LoginRequest: {
             username: string;
             password: string;
+            /**
+             * @description Keeps the session for 7 days, through browser restarts; without it the
+             *     session ends when the browser closes.
+             */
+            rememberMe?: boolean;
         };
         UserCreateRequest: {
             name: string;

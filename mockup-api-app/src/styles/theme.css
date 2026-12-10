@@ -63,6 +63,13 @@
   --mk-dot: light-dark(#e3e6eb, #1f242c);
   --mk-dot-strong: light-dark(#c5cbd3, #3a414c);
   --mk-ink-line: light-dark(#0e1116, #3a414c);
+  /*
+   * The edge and the bottom of the pressable marketing buttons: the black ink outline of the design
+   * in light mode; in dark mode a deeper shade of the button itself, like a solid key.
+   */
+  --mk-press-brand: light-dark(#0e1116, #9c4520);
+  --mk-press-neutral: light-dark(#0e1116, #050608);
+  --mk-press-neutral-edge: light-dark(#0e1116, #3a414c);
 
   /* Elevation */
   --mk-overlay: light-dark(rgb(23 23 23 / 0.4), rgb(0 0 0 / 0.6));
@@ -138,6 +145,9 @@
   --color-dot: var(--mk-dot);
   --color-dot-strong: var(--mk-dot-strong);
   --color-ink-line: var(--mk-ink-line);
+  --color-press-brand: var(--mk-press-brand);
+  --color-press-neutral: var(--mk-press-neutral);
+  --color-press-neutral-edge: var(--mk-press-neutral-edge);
 
   --shadow-card: var(--mk-shadow-card);
   --shadow-overlay: var(--mk-shadow-overlay);

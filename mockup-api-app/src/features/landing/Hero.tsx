@@ -112,7 +112,7 @@ export function Hero() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/app"
-                className={`${pressable} border-ink-line bg-brand pr-5 pl-[22px] text-brand-fg shadow-[0_4px_0_var(--color-ink-line)] hover:shadow-[0_2px_0_var(--color-ink-line)]`}
+                className={`${pressable} border-press-brand bg-brand pr-5 pl-[22px] text-brand-fg shadow-[0_4px_0_var(--color-press-brand)] hover:shadow-[0_2px_0_var(--color-press-brand)]`}
               >
                 {t("landing.hero.openConsole")}
                 <IconArrowRight
@@ -124,7 +124,7 @@ export function Hero() {
                 href={GITHUB_URL}
                 target="_blank"
                 rel="noreferrer"
-                className={`${pressable} border-ink-line bg-surface px-[18px] text-fg shadow-[0_4px_0_var(--color-ink-line)] hover:shadow-[0_2px_0_var(--color-ink-line)]`}
+                className={`${pressable} border-press-neutral-edge bg-surface px-[18px] text-fg shadow-[0_4px_0_var(--color-press-neutral)] hover:shadow-[0_2px_0_var(--color-press-neutral)]`}
               >
                 <IconGithub className="size-[18px]" aria-hidden />
                 {t("landing.hero.viewOnGithub")}

@@ -87,8 +87,32 @@ export async function readJson<T>(request: Request): Promise<T | Response> {
   }
 }
 
+/**
+ * A cookie without an expiry, which the browser drops when it closes: it tells the mock that a
+ * session meant to end with the browser is still open, in every tab.
+ */
+const BROWSER_SESSION_COOKIE = "mockupapi_browser_session";
+
+export function markBrowserSession(open: boolean) {
+  if (typeof document === "undefined") return;
+  document.cookie = open
+    ? `${BROWSER_SESSION_COOKIE}=1; path=/; SameSite=Lax`
+    : `${BROWSER_SESSION_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
+}
+
+const browserSessionOpen = () =>
+  typeof document !== "undefined" &&
+  document.cookie.split("; ").includes(`${BROWSER_SESSION_COOKIE}=1`);
+
 export function sessionUser(): StoredUser | undefined {
-  const { sessionUserId, users } = db.state;
+  const { sessionUserId, sessionExpiresAt, users } = db.state;
+  if (!sessionUserId) return undefined;
+  // A remembered session lasts until its date; the other kind, until the browser closes, which
+  // the mock tells by a session cookie, gone with the browser.
+  const alive = sessionExpiresAt
+    ? Date.parse(sessionExpiresAt) > Date.now()
+    : browserSessionOpen() || sessionExpiresAt === undefined;
+  if (!alive) return undefined;
   return users.find((user) => user.id === sessionUserId && user.enabled);
 }
 
