@@ -62,6 +62,8 @@ export type StoredSequence = Schemas["ScenarioSequenceRequest"] & {
   createdAt: string;
 };
 
+export type StoredToken = Schemas["AccessTokenResponse"] & { userId: string };
+
 export interface MockState {
   users: StoredUser[];
   projects: StoredProject[];
@@ -73,6 +75,7 @@ export interface MockState {
   snapshots: StoredSnapshot[];
   scenarios: StoredScenario[];
   sequences: StoredSequence[];
+  tokens: StoredToken[];
   connections: StoredConnection[];
   destinations: StoredDestination[];
   /** Id of the signed-in user, standing in for the server session. */

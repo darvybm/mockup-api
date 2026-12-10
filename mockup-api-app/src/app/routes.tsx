@@ -168,7 +168,13 @@ export const routes: RouteObject[] = [
               },
             ],
           },
-          placeholder("account", "nav.account"),
+          {
+            path: "account",
+            handle: page("nav.account"),
+            lazy: async () => ({
+              Component: (await import("@/features/account/AccountPage")).AccountPage,
+            }),
+          },
           {
             path: "admin",
             lazy: async () => ({

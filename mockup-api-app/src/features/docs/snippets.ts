@@ -12,6 +12,18 @@ import type { HttpOperation, StreamOperation } from "./docs-model";
 export const LANGUAGES = ["curl", "javascript", "python", "java"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+const LANGUAGE_KEY = "mockupapi:docs-language";
+
+/** The language the code examples start in: the one picked last, cURL at first. */
+export function readLanguage(): Language {
+  const saved = globalThis.localStorage?.getItem(LANGUAGE_KEY);
+  return LANGUAGES.find((language) => language === saved) ?? "curl";
+}
+
+export function saveLanguage(language: Language) {
+  globalThis.localStorage?.setItem(LANGUAGE_KEY, language);
+}
+
 /** The request an operation's examples send: its path with example values and its body. */
 export function requestOf(operation: HttpOperation, baseUrl: string): SnippetRequest {
   const path = operation.path.replaceAll(/\{([^}]+)\}/g, "1");

@@ -1625,6 +1625,7 @@ export function createSeed(): MockState {
     snapshots: [],
     scenarios: [],
     sequences: [],
+    tokens: [],
     connections: [],
     destinations: [],
     sessionUserId: null,

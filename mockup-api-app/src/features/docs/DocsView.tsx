@@ -21,7 +21,15 @@ import {
   type StreamOperation,
   type WebhookOperation,
 } from "./docs-model";
-import { httpSnippet, LANGUAGES, requestOf, streamSnippet, type Language } from "./snippets";
+import {
+  httpSnippet,
+  LANGUAGES,
+  readLanguage,
+  requestOf,
+  saveLanguage,
+  streamSnippet,
+  type Language,
+} from "./snippets";
 
 const SECTION_ICONS = {
   resources: NavResources,
@@ -30,15 +38,9 @@ const SECTION_ICONS = {
   webhooks: NavWebhooks,
 } as const;
 
-const LANGUAGE_KEY = "mockupapi:docs-language";
 const SOFT = new Map<string, string>(Object.entries(METHOD_SOFT));
 const pretty = (value: unknown) =>
   typeof value === "string" ? value : JSON.stringify(value, null, 2);
-
-function readLanguage(): Language {
-  const saved = globalThis.localStorage?.getItem(LANGUAGE_KEY);
-  return LANGUAGES.find((language) => language === saved) ?? "curl";
-}
 
 /** A method or channel tag: GET, POST... in their colors, SSE or WS for streams. */
 function MethodTag({ method }: { method: string }) {
@@ -565,9 +567,10 @@ function ItemSection({
     ),
   );
   if (item.operations.length === 1) {
+    const single = { lead: heading, fields: item.fields };
     return (
       <section id={item.id} aria-labelledby={`${item.id}-title`} className="scroll-mt-20">
-        <SingleItem value={{ lead: heading, fields: item.fields }}>{articles}</SingleItem>
+        <SingleItem value={single}>{articles}</SingleItem>
       </section>
     );
   }
@@ -641,7 +644,7 @@ export function DocsView({ docs, baseUrl }: { docs: Docs; baseUrl: string }) {
   const [language, setLanguage] = useState<Language>(readLanguage);
   const pick = (next: Language) => {
     setLanguage(next);
-    globalThis.localStorage?.setItem(LANGUAGE_KEY, next);
+    saveLanguage(next);
   };
   const auth = docs.project.auth;
 

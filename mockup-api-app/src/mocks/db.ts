@@ -53,6 +53,7 @@ function withSession(seed: MockState, old: Partial<MockState>): MockState {
 function normalized(saved: MockState): MockState {
   saved.snapshots ??= [];
   saved.sequences ??= [];
+  saved.tokens ??= [];
   saved.connections ??= [];
   saved.destinations ??= [];
   // Scenarios saved before they had parts are dropped; a first visit seeds new ones.

@@ -18,7 +18,7 @@ import {
   Validator,
 } from "../http";
 import { currentScenario } from "../scenarios";
-import type { StoredUser } from "../types";
+import type { StoredToken, StoredUser } from "../types";
 import { toUser } from "./auth";
 
 const USERNAME = /^[A-Za-z0-9._-]+$/;
@@ -41,7 +41,113 @@ function findUser(id: string | readonly string[] | undefined) {
   return db.state.users.find((user) => user.id === id);
 }
 
+const TOKEN_NAME_MAX = 60;
+const MAX_TOKENS = 20;
+
+/** A first visit finds one token in use, so the list shows how it looks. */
+function seedTokens(user: StoredUser) {
+  const key = `mockupapi:tokens-seeded-v1:${user.id}`;
+  if (globalThis.localStorage?.getItem(key)) return;
+  globalThis.localStorage?.setItem(key, "1");
+  if (db.state.tokens.some((token) => token.userId === user.id)) return;
+  const now = Date.now();
+  db.state.tokens.push({
+    id: newId(),
+    userId: user.id,
+    name: "CI de GitHub",
+    prefix: "mk_7f3a",
+    createdAt: new Date(now - 40 * 86_400_000).toISOString(),
+    lastUsedAt: new Date(now - 2 * 3_600_000).toISOString(),
+    expiresAt: new Date(now + 50 * 86_400_000).toISOString(),
+  });
+  db.commit();
+}
+
+const toToken = ({ userId: _u, ...token }: StoredToken) => token;
+
 export const userHandlers = [
+  http.put("/api/me", async ({ request }) => {
+    const user = sessionUser();
+    if (!user) return unauthorized();
+    const body = await readJson<Partial<Schemas["ProfileUpdateRequest"]>>(request);
+    if (body instanceof Response) return body;
+    const email = (body.email ?? "").trim().toLowerCase();
+    const invalid = new Validator()
+      .required("name", body.name)
+      .maxLength("name", body.name, 80)
+      .check("email", EMAIL.test(email), "must be a valid email")
+      .response();
+    if (invalid) return invalid;
+    const taken = db.state.users.some(
+      (other) => other.id !== user.id && other.email.toLowerCase() === email,
+    );
+    if (taken) return conflict("Another account uses that email");
+    Object.assign(user, { name: (body.name ?? "").trim(), email, updatedAt: nowIso() });
+    db.commit();
+    return HttpResponse.json(toUser(user));
+  }),
+
+  http.get("/api/me/tokens", () => {
+    const user = sessionUser();
+    if (!user) return unauthorized();
+    seedTokens(user);
+    return HttpResponse.json(
+      db.state.tokens
+        .filter((token) => token.userId === user.id)
+        .toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+        .map(toToken),
+    );
+  }),
+
+  http.post("/api/me/tokens", async ({ request }) => {
+    const user = sessionUser();
+    if (!user) return unauthorized();
+    const body = await readJson<Partial<Schemas["AccessTokenRequest"]>>(request);
+    if (body instanceof Response) return body;
+    const days = body.expiresInDays ?? null;
+    const invalid = new Validator()
+      .required("name", body.name)
+      .maxLength("name", body.name, TOKEN_NAME_MAX)
+      .check(
+        "expiresInDays",
+        days === null || (Number.isInteger(days) && days >= 1 && days <= 365),
+        "must be between 1 and 365, or null for never",
+      )
+      .response();
+    if (invalid) return invalid;
+    if (db.state.tokens.filter((token) => token.userId === user.id).length >= MAX_TOKENS) {
+      return businessRule(`an account keeps at most ${MAX_TOKENS} tokens`);
+    }
+    const secret =
+      crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "");
+    const value = `mk_${secret}`;
+    const now = nowIso();
+    const token: StoredToken = {
+      id: newId(),
+      userId: user.id,
+      name: (body.name ?? "").trim(),
+      prefix: value.slice(0, 7),
+      createdAt: now,
+      lastUsedAt: null,
+      expiresAt: days === null ? null : new Date(Date.now() + days * 86_400_000).toISOString(),
+    };
+    db.state.tokens.push(token);
+    db.commit();
+    return HttpResponse.json({ ...toToken(token), token: value }, { status: 201 });
+  }),
+
+  http.delete("/api/me/tokens/:id", ({ params }) => {
+    const user = sessionUser();
+    if (!user) return unauthorized();
+    const exists = db.state.tokens.some(
+      (token) => token.userId === user.id && token.id === params.id,
+    );
+    if (!exists) return notFound("Token");
+    db.state.tokens = db.state.tokens.filter((token) => token.id !== params.id);
+    db.commit();
+    return noContent();
+  }),
+
   http.put("/api/me/password", async ({ request }) => {
     const user = sessionUser();
     if (!user) {

@@ -3925,5 +3925,89 @@
       "sequenceAction": "Crear una secuencia",
       "help": "Se calculan solas mirando el proyecto: p-endpoints que fallan mucho, streams en pausa, recursos sin stream o sin webhook, documentación sin compartir o escenarios sin probar. Salen las dos más importantes y cambian a medida que las resuelves."
     }
+  },
+  "account": {
+    "roles": {
+      "ADMIN": "Administrador",
+      "USER": "Usuario"
+    },
+    "since": "Miembro desde el {{date}}",
+    "profile": {
+      "title": "Perfil",
+      "description": "Cómo te ven los demás y dónde te escribimos.",
+      "name": "Nombre",
+      "email": "Correo",
+      "username": "Usuario",
+      "managed": "El usuario y el rol los asigna un administrador.",
+      "saved": "Perfil guardado",
+      "saveFailed": "No se pudo guardar el perfil.",
+      "emailTaken": "Otra cuenta ya usa ese correo."
+    },
+    "password": {
+      "title": "Contraseña",
+      "description": "Cámbiala cuando quieras; necesitas la actual para hacerlo.",
+      "current": "Contraseña actual",
+      "new": "Nueva contraseña",
+      "repeat": "Repítela",
+      "rule": "Entre 8 y 72 caracteres, con al menos una letra y un número.",
+      "strength": {
+        "0": "No cumple los requisitos",
+        "1": "Débil",
+        "2": "Aceptable",
+        "3": "Fuerte",
+        "4": "Muy fuerte"
+      },
+      "mismatch": "No coincide con la nueva contraseña.",
+      "submit": "Cambiar contraseña",
+      "changed": "Contraseña cambiada",
+      "wrongCurrent": "La contraseña actual no es correcta.",
+      "failed": "No se pudo cambiar la contraseña."
+    },
+    "preferences": {
+      "title": "Preferencias",
+      "description": "Cómo se ve MockupAPI para ti, en este navegador.",
+      "theme": "Tema",
+      "themes": {
+        "light": "Claro",
+        "dark": "Oscuro",
+        "system": "Sistema"
+      },
+      "language": "Lenguaje de los ejemplos de código"
+    },
+    "tokens": {
+      "title": "Tokens de acceso",
+      "description": "Claves personales para usar la API de MockupAPI desde scripts, CI o la línea de comandos. Tienen tus mismos permisos.",
+      "empty": "Aún no tienes tokens.",
+      "new": "Crear token",
+      "newTitle": "Nuevo token de acceso",
+      "newDescription": "Dale un nombre que diga dónde lo vas a usar.",
+      "name": "Nombre",
+      "nameHint": "Por ejemplo, el repositorio o la máquina.",
+      "namePlaceholder": "CI de GitHub",
+      "expiry": "Caduca",
+      "expiries": {
+        "30": "En 30 días",
+        "90": "En 90 días",
+        "365": "En un año",
+        "never": "Nunca"
+      },
+      "create": "Crear token",
+      "createFailed": "No se pudo crear el token.",
+      "createdTitle": "Token creado",
+      "createdDescription": "Úsalo en la cabecera Authorization de tus peticiones.",
+      "copy": "Copiar el token",
+      "onlyOnce": "Cópialo ahora: por seguridad no se guarda en claro y no podrás verlo de nuevo.",
+      "example": "Ejemplo",
+      "done": "Listo",
+      "used": "Usado {{when}}",
+      "neverUsed": "Sin usar todavía",
+      "expires": "Caduca el {{date}}",
+      "noExpiry": "No caduca",
+      "expired": "Caducado",
+      "revoke": "Revocar",
+      "revokeTitle": "¿Revocar «{{name}}»?",
+      "revokeDescription": "Lo que lo use dejará de funcionar al momento. No se puede deshacer.",
+      "revoked": "Token revocado"
+    }
   }
 }
