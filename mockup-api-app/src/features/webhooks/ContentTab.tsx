@@ -467,7 +467,7 @@ function TemplateEditor({
       </div>
       <div
         className={cn(
-          "flex flex-col overflow-hidden rounded-xl border bg-surface transition-colors focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--color-brand-soft)]",
+          "flex flex-col overflow-hidden rounded-xl border bg-surface transition-colors focus-within:border-line-strong",
           error ? "border-danger" : "border-line-strong hover:border-fg-subtle",
         )}
       >
@@ -579,7 +579,7 @@ function ManualDataCard({
     >
       <div
         className={cn(
-          "flex flex-col overflow-hidden rounded-xl border bg-surface transition-colors focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--color-brand-soft)]",
+          "flex flex-col overflow-hidden rounded-xl border bg-surface transition-colors focus-within:border-line-strong",
           valid ? "border-line-strong hover:border-fg-subtle" : "border-danger",
         )}
       >

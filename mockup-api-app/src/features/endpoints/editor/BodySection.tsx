@@ -115,8 +115,8 @@ export function BodySection({ index, error }: { index: number; error: string | u
       {/* A light editor with a border, so it reads as a field to type in; its toolbar on top. */}
       <div
         className={cn(
-          "flex flex-col overflow-hidden rounded-xl border bg-surface transition-colors focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--color-brand-soft)]",
-          error ? "border-danger" : "border-line-strong hover:border-fg-subtle",
+          "flex flex-col overflow-hidden rounded-xl border bg-surface transition-colors focus-within:border-line-strong",
+          error ? "border-danger" : "border-line hover:border-line-strong",
         )}
       >
         <div className="flex h-10 items-center justify-between gap-3 border-b border-line bg-canvas px-3 text-xs">

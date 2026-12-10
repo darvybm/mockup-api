@@ -65,7 +65,7 @@ export function EndpointEditorPage() {
       <div className="flex flex-col gap-4">
         <Skeleton className="h-12 w-full rounded-xl" />
         <Skeleton className="h-40 w-full rounded-2xl" />
-        <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
           <Skeleton className="h-80 rounded-2xl" />
           <Skeleton className="h-80 rounded-2xl" />
         </div>
@@ -325,18 +325,18 @@ function EndpointForm({
             projectAuthType={projectAuthType}
             fieldError={(path) => errorOf(path)}
           />
-          {endpointId && (
-            <UsageStrip
-              usage={endpointUsage}
-              days={usage.data?.days ?? []}
-              loading={usage.isPending}
-            />
-          )}
         </div>
 
         <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-1.5 px-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1">
             <h2 className="text-sm font-semibold">{t("editor.responses")}</h2>
+            {endpointId && (
+              <UsageStrip
+                usage={endpointUsage}
+                days={usage.data?.days ?? []}
+                loading={usage.isPending}
+              />
+            )}
           </div>
           <ResponseTabs
             responses={responses}

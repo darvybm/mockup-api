@@ -6,8 +6,8 @@ import { share, type EndpointUsage } from "../usage";
 import { UsageTrend } from "../UsageTrend";
 
 /**
- * The endpoint's usage over the last days, at the foot of the route card: the trend, the
- * requests, the share of errors and the average latency.
+ * The endpoint's usage over the last days, beside the responses it splits into: the trend, the
+ * requests, the share of errors and the average latency, in one quiet line.
  */
 export function UsageStrip({
   usage,
@@ -22,21 +22,21 @@ export function UsageStrip({
   const number = new Intl.NumberFormat(i18n.language);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-sm">
-      <span className="text-sm font-semibold text-fg">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-fg-muted">
+      <span className="text-fg-subtle">
         {t("endpoints.usage.lastDays", { days: days.length || 7 })}
       </span>
       {usage ? (
         <>
-          <UsageTrend usage={usage} days={days} width={140} height={30} unit />
-          <span className="border-l border-line pl-4 text-fg-muted">
-            <span className="font-semibold text-fg tabular-nums">
+          <UsageTrend usage={usage} days={days} width={96} height={22} unit quiet />
+          <span className="border-l border-line pl-3">
+            <span className="font-medium text-fg tabular-nums">
               {number.format(share(usage.errors, usage.requests))} %
             </span>{" "}
             {t("endpoints.usage.errors")}
           </span>
-          <span className="border-l border-line pl-4 text-fg-muted">
-            <span className="font-semibold text-fg tabular-nums">
+          <span className="border-l border-line pl-3">
+            <span className="font-medium text-fg tabular-nums">
               {number.format(usage.avgLatencyMs)} ms
             </span>{" "}
             {t("endpoints.usage.latency")}

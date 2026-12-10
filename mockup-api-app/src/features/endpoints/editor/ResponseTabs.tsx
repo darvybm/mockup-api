@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/cn";
 
 import { share, type EndpointUsage } from "../usage";
-import { statusTone } from "./constants";
+import { statusText, statusTone } from "./constants";
 import { LIMITS, pathParams, unreachableResponses, type EndpointFormValues } from "./endpoint-form";
 import {
   RESPONSE_TEMPLATES,
@@ -70,109 +70,111 @@ export function ResponseTabs({
   };
 
   return (
-    <div
-      role="tablist"
-      aria-label={t("editor.responses")}
-      className="flex flex-wrap items-center gap-2"
-    >
-      {responses.fields.map((field, index) => {
-        const response = values[index] ?? field;
-        const isSelected = index === selected;
-        const conditional = !response.defaultResponse;
-        const warn = invalid.has(index) || unreachable.has(index);
-        // Where the dragged tab would land: before this one when moving left, after it when right.
-        const dropHere = dragging !== null && over === index && dragging !== index;
-        return (
-          <button
-            key={field.id}
-            type="button"
-            role="tab"
-            aria-selected={isSelected}
-            draggable={conditional}
-            onDragStart={(event) => {
-              event.dataTransfer.effectAllowed = "move";
-              event.dataTransfer.setData("text/plain", String(index));
-              setDragging(index);
-            }}
-            onDragEnd={endDrag}
-            onDragOver={(event) => {
-              if (!conditional || dragging === null) return;
-              event.preventDefault();
-              event.dataTransfer.dropEffect = "move";
-              if (over !== index) setOver(index);
-            }}
-            onDragLeave={() => over === index && setOver(null)}
-            onDrop={(event) => {
-              event.preventDefault();
-              if (dragging !== null) move(dragging, index);
-              endDrag();
-            }}
-            onClick={() => onSelect(index)}
-            className={cn(
-              "group relative flex h-11 max-w-72 items-center gap-2.5 rounded-xl border pr-3.5 text-sm transition-colors",
-              conditional ? "pl-1.5" : "pl-2",
-              isSelected
-                ? "border-fg bg-fg text-canvas"
-                : "border-line bg-surface text-fg hover:border-line-strong",
-              dragging === index && "opacity-40",
-            )}
-          >
-            {dropHere && (
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute inset-y-1 w-1 rounded-full bg-brand",
-                  dragging > index ? "-left-[7px]" : "-right-[7px]",
-                )}
-              />
-            )}
-            {conditional && (
-              <IconGrip
-                className={cn(
-                  "-mr-1 size-4 shrink-0 cursor-grab transition-colors",
-                  isSelected ? "text-canvas/50" : "text-fg-subtle/60 group-hover:text-fg-subtle",
-                )}
-                aria-label={t("editor.dragHint")}
-              />
-            )}
-            <span
+    <div className="-ml-2 flex items-center gap-4">
+      <div
+        role="tablist"
+        aria-label={t("editor.responses")}
+        className="scrollbar-none flex min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden"
+      >
+        {responses.fields.map((field, index) => {
+          const response = values[index] ?? field;
+          const isSelected = index === selected;
+          const conditional = !response.defaultResponse;
+          const warn = invalid.has(index) || unreachable.has(index);
+          // Where the dragged tab would land: before this one when moving left, after it when right.
+          const dropHere = dragging !== null && over === index && dragging !== index;
+          return (
+            <button
+              key={field.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              draggable={conditional}
+              onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", String(index));
+                setDragging(index);
+              }}
+              onDragEnd={endDrag}
+              onDragOver={(event) => {
+                if (!conditional || dragging === null) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                if (over !== index) setOver(index);
+              }}
+              onDragLeave={() => over === index && setOver(null)}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (dragging !== null) move(dragging, index);
+                endDrag();
+              }}
+              onClick={() => onSelect(index)}
               className={cn(
-                "rounded-md px-1.5 py-0.5 font-mono text-xs font-semibold",
-                isSelected ? "bg-canvas/15 text-canvas" : statusTone(response.statusCode),
+                "group relative flex h-11 max-w-80 shrink-0 items-center gap-2 rounded-t-lg px-3 text-sm whitespace-nowrap transition-colors",
+                isSelected
+                  ? "font-semibold text-fg"
+                  : "text-fg-muted hover:bg-surface hover:text-fg dark:hover:bg-subtle",
+                dragging === index && "opacity-40",
               )}
             >
-              {response.statusCode}
-            </span>
-            <span className="truncate font-medium">{response.name || t("editor.untitled")}</span>
-            <span
-              className={cn(
-                "shrink-0 text-[11px]",
-                conditional && "font-mono",
-                isSelected ? "text-canvas/60" : "text-fg-subtle",
+              {isSelected && (
+                <span
+                  aria-hidden
+                  className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand"
+                />
               )}
-            >
-              {conditional ? `#${index}` : t("editor.default")}
-            </span>
-            {counts.has(response.uid) && (
+              {dropHere && (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute inset-y-1 w-1 rounded-full bg-brand",
+                    dragging > index ? "-left-1" : "-right-1",
+                  )}
+                />
+              )}
+              {conditional && (
+                <IconGrip
+                  className={cn(
+                    "mr-1 size-4 shrink-0 cursor-grab text-fg-subtle/70 transition-colors group-hover:text-fg-muted",
+                  )}
+                  aria-label={t("editor.dragHint")}
+                />
+              )}
               <span
-                title={t("endpoints.usage.shareTitle")}
                 className={cn(
-                  "shrink-0 rounded-md px-1.5 text-[11px] font-medium tabular-nums",
-                  isSelected ? "bg-canvas/15 text-canvas/80" : "bg-subtle text-fg-muted",
+                  "font-mono text-[13px] font-semibold",
+                  statusText(response.statusCode),
                 )}
               >
-                {share(counts.get(response.uid) ?? 0, usage?.requests ?? 0)} %
+                {response.statusCode}
               </span>
-            )}
-            {warn && <IconWarning className="size-4 shrink-0 text-warning" aria-hidden />}
-          </button>
-        );
-      })}
+              <span className="truncate">{response.name || t("editor.untitled")}</span>
+              <span
+                className={cn(
+                  "shrink-0 text-xs font-normal text-fg-subtle",
+                  conditional && "font-mono",
+                )}
+              >
+                {conditional ? `#${index}` : t("editor.default")}
+              </span>
+              {counts.has(response.uid) && (
+                <span
+                  title={t("endpoints.usage.shareTitle")}
+                  className={cn("shrink-0 text-xs font-normal text-fg-subtle tabular-nums")}
+                >
+                  {share(counts.get(response.uid) ?? 0, usage?.requests ?? 0)} %
+                </span>
+              )}
+              {warn && <IconWarning className="size-4 shrink-0 text-warning" aria-hidden />}
+            </button>
+          );
+        })}
+      </div>
 
       <DropdownMenu>
         <DropdownMenuTrigger
           disabled={values.length >= LIMITS.responses}
-          className="flex h-11 items-center gap-2 rounded-xl border-[1.5px] border-dashed border-line-strong px-3.5 text-sm font-medium text-fg-muted transition-colors hover:border-brand hover:text-fg disabled:opacity-50 data-[state=open]:border-brand data-[state=open]:text-fg"
+          className="flex h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-sm whitespace-nowrap text-fg-muted transition-colors hover:bg-subtle hover:text-fg disabled:opacity-50 data-[state=open]:bg-subtle data-[state=open]:text-fg"
         >
           <IconPlus className="size-4" aria-hidden />
           {t("editor.addResponse")}

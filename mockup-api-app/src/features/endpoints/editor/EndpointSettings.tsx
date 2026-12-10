@@ -53,7 +53,7 @@ export function EndpointSettings({
           <span
             key={fact}
             className={cn(
-              index === 0 ? "font-medium text-fg" : "border-l border-line pl-3 text-fg-muted",
+              index === 0 ? "font-medium text-fg" : "border-l border-line pl-3 text-fg-subtle",
             )}
           >
             {fact}

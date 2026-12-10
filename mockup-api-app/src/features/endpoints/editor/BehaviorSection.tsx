@@ -44,32 +44,14 @@ export function BehaviorSection({ index, error }: { index: number; error: string
     <Section title={t("editor.behavior.title")}>
       <div className="grid gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-baseline justify-between gap-3">
             <span className="text-sm font-medium">{t("editor.behavior.latency")}</span>
-            <span className="inline-flex rounded-lg bg-subtle p-0.5 text-xs">
-              {(["fixed", "random"] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={mode === option}
-                  onClick={() => switchMode(option)}
-                  className={cn(
-                    "rounded-md px-2.5 py-1 transition-colors",
-                    mode === option
-                      ? "bg-surface font-medium text-fg shadow-card"
-                      : "text-fg-muted hover:text-fg",
-                  )}
-                >
-                  {t(`editor.behavior.mode.${option}`)}
-                </button>
-              ))}
+            <span className="font-mono text-sm text-brand-text tabular-nums">
+              {mode === "fixed" || min === max
+                ? t("editor.behavior.fixedValue", { ms: min })
+                : t("editor.behavior.rangeValue", { min, max })}
             </span>
           </div>
-          <span className="-mt-1 font-mono text-sm text-brand-text tabular-nums">
-            {mode === "fixed" || min === max
-              ? t("editor.behavior.fixedValue", { ms: min })
-              : t("editor.behavior.rangeValue", { min, max })}
-          </span>
           <div className="relative h-[18px]">
             <span className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-subtle" />
             <span
@@ -119,45 +101,65 @@ export function BehaviorSection({ index, error }: { index: number; error: string
               </>
             )}
           </div>
-          <div className="flex items-center justify-between gap-3 text-xs text-fg-subtle">
-            {mode === "fixed" ? (
-              <label className="flex items-center gap-2">
-                {t("editor.behavior.fixed")}
-                <input
-                  type="number"
-                  min={0}
-                  max={LIMITS.delay}
-                  value={min}
-                  onChange={(event) => setFixed(Number(event.target.value))}
-                  className="h-8 w-24 rounded-lg border border-line bg-canvas px-2 font-mono text-xs text-fg outline-none focus:border-brand"
-                />
-              </label>
-            ) : (
-              <>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
+            <span className="inline-flex h-9 items-center rounded-lg bg-subtle p-0.5 text-xs">
+              {(["fixed", "random"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={mode === option}
+                  onClick={() => switchMode(option)}
+                  className={cn(
+                    "rounded-md px-2.5 py-1 transition-colors",
+                    mode === option
+                      ? "bg-surface font-medium text-fg shadow-card"
+                      : "text-fg-muted hover:text-fg",
+                  )}
+                >
+                  {t(`editor.behavior.mode.${option}`)}
+                </button>
+              ))}
+            </span>
+            <span className="ml-auto flex flex-wrap items-center gap-3">
+              {mode === "fixed" ? (
                 <label className="flex items-center gap-2">
-                  {t("editor.behavior.min")}
+                  {t("editor.behavior.fixed")}
                   <input
                     type="number"
                     min={0}
                     max={LIMITS.delay}
                     value={min}
-                    onChange={(event) => set("delayMinMs", Number(event.target.value))}
-                    className="h-8 w-20 rounded-lg border border-line bg-canvas px-2 font-mono text-xs text-fg outline-none focus:border-brand"
+                    onChange={(event) => setFixed(Number(event.target.value))}
+                    className="h-9 w-24 rounded-lg border border-line bg-canvas px-2.5 font-mono text-sm text-fg outline-none focus:border-brand"
                   />
                 </label>
-                <label className="flex items-center gap-2">
-                  {t("editor.behavior.max")}
-                  <input
-                    type="number"
-                    min={0}
-                    max={LIMITS.delay}
-                    value={max}
-                    onChange={(event) => set("delayMaxMs", Number(event.target.value))}
-                    className="h-8 w-20 rounded-lg border border-line bg-canvas px-2 font-mono text-xs text-fg outline-none focus:border-brand"
-                  />
-                </label>
-              </>
-            )}
+              ) : (
+                <>
+                  <label className="flex items-center gap-2">
+                    {t("editor.behavior.min")}
+                    <input
+                      type="number"
+                      min={0}
+                      max={LIMITS.delay}
+                      value={min}
+                      onChange={(event) => set("delayMinMs", Number(event.target.value))}
+                      className="h-9 w-20 rounded-lg border border-line bg-canvas px-2.5 font-mono text-sm text-fg outline-none focus:border-brand"
+                    />
+                  </label>
+                  <label className="flex items-center gap-2">
+                    {t("editor.behavior.max")}
+                    <input
+                      type="number"
+                      min={0}
+                      max={LIMITS.delay}
+                      value={max}
+                      onChange={(event) => set("delayMaxMs", Number(event.target.value))}
+                      className="h-9 w-20 rounded-lg border border-line bg-canvas px-2.5 font-mono text-sm text-fg outline-none focus:border-brand"
+                    />
+                  </label>
+                </>
+              )}
+            </span>
           </div>
           {error && <p className="text-xs text-danger">{error}</p>}
         </div>

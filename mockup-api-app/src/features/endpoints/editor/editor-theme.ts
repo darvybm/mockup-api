@@ -25,7 +25,8 @@ export const editorTheme = EditorView.theme({
   ".cm-gutters": {
     backgroundColor: "var(--color-canvas)",
     color: "var(--color-fg-subtle)",
-    borderRight: "1px solid var(--color-line)",
+    // The gutter's own background already sets it apart; a line beside it would be one too many.
+    borderRight: "none",
   },
   ".cm-lineNumbers .cm-gutterElement": { padding: "0 8px 0 12px", minWidth: "40px" },
   ".cm-activeLine": {

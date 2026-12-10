@@ -180,6 +180,8 @@ export function ResponseEditor({
           </div>
         </div>
 
+        {isDefault && <p className="text-sm text-fg-subtle">{t("editor.sentWhenDefault")}</p>}
+
         {hiddenBehind !== undefined && (
           <p className="flex items-center gap-2 text-sm text-warning">
             <IconWarning className="size-4 shrink-0" aria-hidden />
@@ -189,29 +191,24 @@ export function ResponseEditor({
       </div>
 
       {/* The rules: when this response is sent, which everything below depends on. */}
-      <section
-        aria-labelledby={`sent-when-${index}`}
-        className="flex flex-col gap-4 rounded-2xl bg-surface p-5 shadow-card"
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <TabRules className="size-[18px] shrink-0 text-fg-muted" aria-hidden />
-          <h3 id={`sent-when-${index}`} className="text-sm font-semibold">
-            {t("editor.rules.title")}
-          </h3>
-          <span className="text-sm text-fg-muted">{t("editor.rules.subtitle")}</span>
-          <HelpHint label={t("editor.howChosenLabel")}>{t("editor.howChosen")}</HelpHint>
-          {!isDefault && (
+      {!isDefault && (
+        <section
+          aria-labelledby={`sent-when-${index}`}
+          className="flex flex-col gap-4 rounded-2xl bg-surface p-5 shadow-card"
+        >
+          <div className="flex w-full flex-wrap items-center gap-2">
+            <TabRules className="size-[18px] shrink-0 text-fg-muted" aria-hidden />
+            <h3 id={`sent-when-${index}`} className="text-sm font-semibold">
+              {t("editor.rules.title")}
+            </h3>
+            <HelpHint label={t("editor.howChosenLabel")}>{t("editor.howChosen")}</HelpHint>
             <span className="ml-auto rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-fg-muted tabular-nums">
               {t("editor.rules.priority", { priority, total: conditionalCount })}
             </span>
-          )}
-        </div>
-        {isDefault ? (
-          <p className="text-sm text-fg-muted">{t("editor.sentWhenDefault")}</p>
-        ) : (
+          </div>
           <RulesSection index={index} errorOf={errorOf} />
-        )}
-      </section>
+        </section>
+      )}
 
       {/* What it sends. */}
       <div className="overflow-hidden rounded-2xl bg-surface shadow-card">

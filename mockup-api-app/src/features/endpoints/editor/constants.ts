@@ -45,5 +45,13 @@ export function statusTone(code: number): string {
   return "bg-success/12 text-success";
 }
 
+/** The color of a status code alone, for places that show it as plain text. */
+export function statusText(code: number): string {
+  if (code >= 500) return "text-danger";
+  if (code >= 400) return "text-warning";
+  if (code >= 300) return "text-fg-muted";
+  return "text-success";
+}
+
 export const reasonOf = (code: number) =>
   STATUS_CODES.find(([candidate]) => candidate === code)?.[1] ?? "";

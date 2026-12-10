@@ -89,6 +89,7 @@ export function CodeViewer({
   label,
   maxHeight = "32rem",
   wrap = false,
+  fill = false,
 }: {
   value: string;
   language: "json" | "text";
@@ -96,6 +97,8 @@ export function CodeViewer({
   maxHeight?: string;
   /** Breaks long lines instead of scrolling sideways. */
   wrap?: boolean;
+  /** Fills the panel it sits in, without a frame of its own. */
+  fill?: boolean;
 }) {
   const extensions: Extension[] = [
     editorTheme,
@@ -111,7 +114,8 @@ export function CodeViewer({
       readOnly
       theme="none"
       extensions={extensions}
-      maxHeight={maxHeight}
+      maxHeight={fill ? undefined : maxHeight}
+      height={fill ? "100%" : undefined}
       basicSetup={{
         autocompletion: false,
         highlightActiveLine: false,
@@ -120,7 +124,11 @@ export function CodeViewer({
         bracketMatching: true,
         searchKeymap: true,
       }}
-      className="min-w-0 flex-1 overflow-hidden rounded-xl border border-line [&_.cm-editor]:rounded-xl"
+      className={
+        fill
+          ? "min-h-0 min-w-0 flex-1 overflow-hidden"
+          : "min-w-0 flex-1 overflow-hidden rounded-xl border border-line [&_.cm-editor]:rounded-xl"
+      }
     />
   );
 }
