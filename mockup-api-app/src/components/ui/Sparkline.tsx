@@ -80,14 +80,7 @@ export function Sparkline({
             strokeWidth="1"
           />
         )}
-        <circle
-          cx={activeX}
-          cy={activeY}
-          r="3"
-          fill="currentColor"
-          stroke="var(--color-surface)"
-          strokeWidth="2"
-        />
+        {hover !== null && <circle cx={activeX} cy={activeY} r="3" fill="currentColor" />}
         {/* Hit areas wider than the marks, one per point. */}
         {points.map(([x], index) => (
           <rect

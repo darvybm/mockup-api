@@ -40,7 +40,7 @@ export function ProjectRow({ project }: { project: ProjectSummary }) {
   return (
     <article
       ref={ref}
-      className="group relative flex overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.05),0_10px_28px_-12px_rgb(0_0_0/0.14)] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_18px_40px_-12px_rgb(0_0_0/0.2)]"
+      className="group relative flex overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.05),0_10px_28px_-12px_rgb(0_0_0/0.14)] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_18px_40px_-12px_rgb(0_0_0/0.2)] dark:shadow-card dark:hover:shadow-card-hover"
     >
       {/* The folder tab, lying on its side. */}
       <span

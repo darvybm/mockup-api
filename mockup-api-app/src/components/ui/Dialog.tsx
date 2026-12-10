@@ -37,7 +37,13 @@ export function DialogContent({
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-4 px-6 pt-5">
+        <div
+          className={cn(
+            "flex items-start justify-between gap-4 px-6 pt-5",
+            // A confirmation (no body) gets its room under the text instead.
+            !children && "pb-5",
+          )}
+        >
           <div className="flex flex-col gap-1">
             <DialogPrimitive.Title className="text-base font-semibold">
               {title}
@@ -59,7 +65,14 @@ export function DialogContent({
         </div>
         {children && <div className="overflow-y-auto px-6 py-4">{children}</div>}
         {footer && (
-          <div className="flex justify-end gap-2 border-t border-line px-6 py-4">{footer}</div>
+          <div
+            className={cn(
+              "flex justify-end gap-2 px-6",
+              children ? "border-t border-line py-4" : "pt-1 pb-5",
+            )}
+          >
+            {footer}
+          </div>
         )}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

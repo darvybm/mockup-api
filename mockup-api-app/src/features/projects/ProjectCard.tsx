@@ -107,7 +107,7 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
       </div>
 
       {/* Front of the folder; it tilts open on hover. */}
-      <div className="relative -mt-5 flex origin-bottom flex-col gap-3 rounded-2xl bg-surface p-5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_36px_-10px_rgb(0_0_0/0.16)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:[transform:rotateX(-9deg)]">
+      <div className="relative -mt-5 flex origin-bottom flex-col gap-3 rounded-2xl bg-surface p-5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_36px_-10px_rgb(0_0_0/0.16)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:[transform:rotateX(-9deg)] dark:shadow-card">
         <header className="flex items-start justify-between gap-3">
           <h2 className="min-w-0 truncate pt-0.5 font-semibold tracking-tight">
             {/* Stretched link: the whole card opens the project. */}
