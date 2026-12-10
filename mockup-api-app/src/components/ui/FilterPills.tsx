@@ -8,14 +8,17 @@ export interface FilterPill<T extends string> {
   count?: number;
 }
 
-/** A single-choice filter of list toolbars, as round pills; the chosen one is filled. */
+/**
+ * The single-choice filter of every list toolbar, as quiet tabs: the chosen one in semibold with
+ * an orange line under it, the counts in gray, no boxes. Inside a FilterBar the line sits on the
+ * bar's own rule; with many options the row scrolls sideways.
+ */
 export function FilterPills<T extends string>({
   legend,
   name,
   value,
   onChange,
   options,
-  size = "md",
 }: {
   legend: string;
   /** Radio group name, unique on the page. */
@@ -23,11 +26,9 @@ export function FilterPills<T extends string>({
   value: T;
   onChange: (value: T) => void;
   options: readonly FilterPill<T>[];
-  /** "sm" is 36px high, for compact toolbars. */
-  size?: "sm" | "md";
 }) {
   return (
-    <fieldset className="flex flex-wrap gap-2">
+    <fieldset className="scrollbar-none flex min-w-0 gap-6 overflow-x-auto overflow-y-hidden">
       <legend className="sr-only">{legend}</legend>
       {options.map((option) => {
         const selected = option.value === value;
@@ -35,12 +36,9 @@ export function FilterPills<T extends string>({
           <label
             key={option.value}
             className={cn(
-              "flex cursor-pointer items-center gap-2 rounded-full border text-sm font-medium transition-colors",
-              size === "sm" ? "h-9 px-3.5" : "h-11 px-4",
+              "relative flex h-10 shrink-0 cursor-pointer items-center gap-1.5 text-sm whitespace-nowrap transition-colors",
               "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
-              selected
-                ? "border-fg bg-fg text-canvas"
-                : "border-line bg-surface text-fg hover:border-line-strong",
+              selected ? "font-semibold text-fg" : "text-fg-muted hover:text-fg",
             )}
           >
             <input
@@ -50,12 +48,18 @@ export function FilterPills<T extends string>({
               onChange={() => onChange(option.value)}
               className="sr-only"
             />
-            {option.dot && <span aria-hidden className={cn("size-2 rounded-full", option.dot)} />}
+            {option.dot && <span aria-hidden className={cn("size-1.5 rounded-full", option.dot)} />}
             {option.label}
             {option.count !== undefined && (
-              <span className={cn("tabular-nums", selected ? "text-canvas/60" : "text-fg-subtle")}>
+              <span className="text-[13px] font-normal text-fg-subtle tabular-nums">
                 {option.count}
               </span>
+            )}
+            {selected && (
+              <span
+                aria-hidden
+                className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-brand"
+              />
             )}
           </label>
         );

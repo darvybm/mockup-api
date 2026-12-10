@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { IconClose, IconRefresh, IllustrationRocket, IllustrationSearch } from "@/components/icons";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { FilterPills } from "@/components/ui/FilterPills";
 import { Pagination } from "@/components/ui/Pagination";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -431,7 +432,28 @@ export function DeliveriesTab({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
+      <FilterBar
+        filters={
+          <FilterPills
+            legend={t("webhooks.deliveries.filter")}
+            name="webhook-deliveries-outcome"
+            value={filter}
+            onChange={(next) => {
+              setFilter(next);
+              setPage(0);
+            }}
+            options={FILTERS.map((option) => ({
+              value: option,
+              label:
+                option === "ALL"
+                  ? t("webhooks.deliveries.all")
+                  : t(`webhooks.deliveries.filters.${option}`),
+              dot: option === "ALL" ? undefined : OUTCOME_DOT[option],
+              count: option === "ALL" ? total : outcomes[option],
+            }))}
+          />
+        }
+      >
         <SearchInput
           value={q}
           onChange={(value) => {
@@ -439,29 +461,9 @@ export function DeliveriesTab({
             setPage(0);
           }}
           label={t("webhooks.deliveries.search")}
-          size="sm"
-          className="w-full sm:w-72"
+          className="min-w-0 flex-1 md:w-64 md:flex-none"
         />
-        <FilterPills
-          size="sm"
-          legend={t("webhooks.deliveries.filter")}
-          name="webhook-deliveries-outcome"
-          value={filter}
-          onChange={(next) => {
-            setFilter(next);
-            setPage(0);
-          }}
-          options={FILTERS.map((option) => ({
-            value: option,
-            label:
-              option === "ALL"
-                ? t("webhooks.deliveries.all")
-                : t(`webhooks.deliveries.filters.${option}`),
-            dot: option === "ALL" ? undefined : OUTCOME_DOT[option],
-            count: option === "ALL" ? total : outcomes[option],
-          }))}
-        />
-      </div>
+      </FilterBar>
 
       {data && data.content.length > 0 ? (
         <>

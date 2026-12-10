@@ -46,8 +46,8 @@ export function SearchInput({
         placeholder={label}
         aria-label={label}
         className={cn(
-          "w-full border border-line bg-surface transition-colors outline-none placeholder:text-fg-subtle hover:border-line-strong focus:border-brand [&::-webkit-search-cancel-button]:appearance-none",
-          size === "sm" ? "h-9 rounded-lg pl-9 text-sm" : "h-11 rounded-xl pl-10 text-[15px]",
+          "w-full border border-transparent bg-subtle transition-colors outline-none placeholder:text-fg-subtle hover:border-line focus:border-brand focus:bg-surface [&::-webkit-search-cancel-button]:appearance-none",
+          size === "sm" ? "h-9 rounded-lg pl-9 text-sm" : "h-10 rounded-xl pl-10 text-sm",
           hint || value ? "pr-10" : "pr-3",
         )}
       />

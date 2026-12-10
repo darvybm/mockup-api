@@ -357,7 +357,6 @@ export function NewStreamDialog({
                     name="stream-template"
                     value={template}
                     onChange={pickTemplate}
-                    size="sm"
                     options={TEMPLATE_KEYS.map((option) => ({
                       value: option,
                       label: t(`streams.create.templates.${option}`),

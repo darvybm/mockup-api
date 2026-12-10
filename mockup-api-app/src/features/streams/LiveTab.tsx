@@ -172,7 +172,7 @@ export function LiveTab({
         </Metric>
       </div>
 
-      <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section className="flex min-w-0 flex-col gap-4 rounded-2xl bg-surface p-5 shadow-card">
           <div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
             <span className="flex items-baseline gap-2">
@@ -186,7 +186,6 @@ export function LiveTab({
                   name="live-entity"
                   value={entity}
                   onChange={setEntity}
-                  size="sm"
                   options={entityOptions}
                 />
               ) : (

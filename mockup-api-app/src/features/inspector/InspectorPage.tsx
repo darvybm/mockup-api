@@ -14,6 +14,7 @@ import {
 } from "@/components/icons";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterChip } from "@/components/ui/FilterChip";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { FilterPills } from "@/components/ui/FilterPills";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
@@ -238,7 +239,11 @@ export function InspectorPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="relative flex flex-wrap items-end justify-between gap-4">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -inset-x-4 -top-6 -z-10 h-48 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px] lg:-inset-x-6"
+        />
         <div className="flex flex-col gap-2">
           <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
             {t("nav.inspector")}
@@ -286,13 +291,27 @@ export function InspectorPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <FilterBar
+        filters={
+          <FilterPills
+            legend={t("inspector.status")}
+            name="inspector-status"
+            value={statusClass}
+            onChange={setStatusClass}
+            options={STATUS_CLASSES.map((option) => ({
+              value: option,
+              label: option === "all" ? t("inspector.allStatuses") : option,
+              dot: option === "all" ? undefined : STATUS_DOT[option],
+              count: shown.filter((item) => inStatusClass(item.status, option)).length,
+            }))}
+          />
+        }
+      >
         <SearchInput
           value={search}
           onChange={setSearch}
           label={t("inspector.search")}
-          size="sm"
-          className="w-full sm:w-72"
+          className="min-w-0 flex-1 md:w-64 md:flex-none"
         />
         <Select
           value={method}
@@ -302,8 +321,7 @@ export function InspectorPage() {
             ...HTTP_METHODS.map((option) => ({ value: option, label: option })),
           ]}
           aria-label={t("inspector.method")}
-          size="sm"
-          className="w-44"
+          variant="ghost"
         />
         <Select
           value={panelFilters.range}
@@ -320,8 +338,7 @@ export function InspectorPage() {
             label: t(`inspector.ranges.${option}`),
           }))}
           aria-label={t("inspector.filters.time")}
-          size="sm"
-          className="w-44"
+          variant="ghost"
         />
         <FiltersPanel
           projectId={projectId}
@@ -330,20 +347,7 @@ export function InspectorPage() {
           open={panelOpen}
           onOpenChange={setPanelOpen}
         />
-        <FilterPills
-          size="sm"
-          legend={t("inspector.status")}
-          name="inspector-status"
-          value={statusClass}
-          onChange={setStatusClass}
-          options={STATUS_CLASSES.map((option) => ({
-            value: option,
-            label: option === "all" ? t("inspector.allStatuses") : option,
-            dot: option === "all" ? undefined : STATUS_DOT[option],
-            count: shown.filter((item) => inStatusClass(item.status, option)).length,
-          }))}
-        />
-      </div>
+      </FilterBar>
 
       {chips.length > 0 && (
         <div className="-mt-3 flex flex-wrap items-center gap-2">

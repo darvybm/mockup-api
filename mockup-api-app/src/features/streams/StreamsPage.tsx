@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { FilterPills } from "@/components/ui/FilterPills";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -76,35 +77,38 @@ export function StreamsPage() {
   );
 
   const toolbar = (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+    <FilterBar
+      filters={
+        <FilterPills
+          legend={t("streams.filter.legend")}
+          name="stream-status"
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: "all", label: t("streams.filter.all"), count: all.length },
+            {
+              value: "running",
+              label: t("streams.filter.running"),
+              dot: "bg-success",
+              count: runningCount,
+            },
+            {
+              value: "paused",
+              label: t("streams.filter.paused"),
+              dot: "bg-fg-subtle",
+              count: all.length - runningCount,
+            },
+          ]}
+        />
+      }
+    >
       <SearchInput
         value={query}
         onChange={setQuery}
         label={t("streams.search")}
-        className="sm:w-80"
+        className="min-w-0 flex-1 md:w-64 md:flex-none"
       />
-      <FilterPills
-        legend={t("streams.filter.legend")}
-        name="stream-status"
-        value={status}
-        onChange={setStatus}
-        options={[
-          { value: "all", label: t("streams.filter.all"), count: all.length },
-          {
-            value: "running",
-            label: t("streams.filter.running"),
-            dot: "bg-success",
-            count: runningCount,
-          },
-          {
-            value: "paused",
-            label: t("streams.filter.paused"),
-            dot: "bg-fg-subtle",
-            count: all.length - runningCount,
-          },
-        ]}
-      />
-    </div>
+    </FilterBar>
   );
 
   const list =
@@ -125,7 +129,7 @@ export function StreamsPage() {
       <div className="relative">
         <div
           aria-hidden
-          className="pointer-events-none absolute -inset-x-6 -top-6 -z-10 h-48 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px]"
+          className="pointer-events-none absolute -inset-x-4 -top-6 -z-10 h-48 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px] lg:-inset-x-6"
         />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 flex-col gap-2">

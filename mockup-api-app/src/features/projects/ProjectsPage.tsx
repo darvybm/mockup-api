@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { Dialog, DialogTrigger } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Kbd } from "@/components/ui/Kbd";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { FilterPills } from "@/components/ui/FilterPills";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
@@ -134,7 +135,7 @@ export function ProjectsPage() {
         {/* Faint dot grid behind the heading, fading out, as in the landing. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -inset-x-6 -top-6 -z-10 h-56 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px]"
+          className="pointer-events-none absolute -inset-x-4 -top-6 -z-10 h-56 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px] lg:-inset-x-6"
         />
         <div className="relative mb-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-2">
@@ -199,82 +200,81 @@ export function ProjectsPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-6">
-          {/* Toolbar: filters on the left; search, sort and view on the right. */}
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <FilterPills
-              legend={t("projects.filters.label")}
-              name="project-filter"
-              value={filter}
-              onChange={(option) => setParam("filter", option, "all")}
-              options={FILTERS.map((option) => ({
-                value: option,
-                label: t(`projects.filters.${option}`),
-                dot:
-                  option === "all"
-                    ? undefined
-                    : option === "active"
-                      ? "bg-success"
-                      : "bg-fg-subtle",
-                count: all.filter(matcher(option, now)).length,
-              }))}
-            />
-
-            <div className="flex flex-wrap items-center gap-2">
-              <SearchInput
-                ref={searchRef}
-                value={query}
-                onChange={setQuery}
-                label={t("projects.search")}
-                hint={<Kbd>/</Kbd>}
-                className="flex-1 sm:w-64 sm:flex-none xl:w-80"
+          {/* Toolbar: filter tabs on the left; search, sort, view and new on the right. */}
+          <FilterBar
+            filters={
+              <FilterPills
+                legend={t("projects.filters.label")}
+                name="project-filter"
+                value={filter}
+                onChange={(option) => setParam("filter", option, "all")}
+                options={FILTERS.map((option) => ({
+                  value: option,
+                  label: t(`projects.filters.${option}`),
+                  dot:
+                    option === "all"
+                      ? undefined
+                      : option === "active"
+                        ? "bg-success"
+                        : "bg-fg-subtle",
+                  count: all.filter(matcher(option, now)).length,
+                }))}
               />
-              <div className="shrink-0">
-                <Select
-                  aria-label={t("projects.sort.label")}
-                  value={sort}
-                  onValueChange={(value) => setParam("sort", value, "recent")}
-                  options={SORTS.map((option) => ({
-                    value: option,
-                    label: t(`projects.sort.${option}`),
-                  }))}
-                  size="lg"
-                  variant="ghost"
-                  leadingIcon={<IconSort className="size-[18px]" aria-hidden />}
-                />
-              </div>
-              <fieldset className="flex h-11 gap-1 rounded-xl bg-subtle p-1">
-                <legend className="sr-only">{t("projects.views.label")}</legend>
-                {VIEWS.map((option) => {
-                  const Icon = option === "grid" ? IconViewGrid : IconViewList;
-                  const selected = option === view;
-                  return (
-                    <label
-                      key={option}
-                      title={t(`projects.views.${option}`)}
-                      className={cn(
-                        "grid w-9 cursor-pointer place-items-center rounded-lg transition-colors",
-                        "has-focus-visible:outline-2 has-focus-visible:outline-brand",
-                        selected
-                          ? "bg-surface text-brand shadow-card"
-                          : "text-fg-subtle hover:text-fg",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="project-view"
-                        checked={selected}
-                        onChange={() => setParam("view", option, "grid")}
-                        className="sr-only"
-                      />
-                      <Icon className="size-[18px]" aria-hidden />
-                      <span className="sr-only">{t(`projects.views.${option}`)}</span>
-                    </label>
-                  );
-                })}
-              </fieldset>
-              {newButton}
+            }
+          >
+            <SearchInput
+              ref={searchRef}
+              value={query}
+              onChange={setQuery}
+              label={t("projects.search")}
+              hint={<Kbd>/</Kbd>}
+              className="min-w-0 flex-1 md:w-64 md:flex-none"
+            />
+            <div className="shrink-0">
+              <Select
+                aria-label={t("projects.sort.label")}
+                value={sort}
+                onValueChange={(value) => setParam("sort", value, "recent")}
+                options={SORTS.map((option) => ({
+                  value: option,
+                  label: t(`projects.sort.${option}`),
+                }))}
+                variant="ghost"
+                leadingIcon={<IconSort className="size-[18px]" aria-hidden />}
+              />
             </div>
-          </div>
+            <fieldset className="flex h-10 gap-1 rounded-xl bg-subtle p-1">
+              <legend className="sr-only">{t("projects.views.label")}</legend>
+              {VIEWS.map((option) => {
+                const Icon = option === "grid" ? IconViewGrid : IconViewList;
+                const selected = option === view;
+                return (
+                  <label
+                    key={option}
+                    title={t(`projects.views.${option}`)}
+                    className={cn(
+                      "grid w-9 cursor-pointer place-items-center rounded-lg transition-colors",
+                      "has-focus-visible:outline-2 has-focus-visible:outline-brand",
+                      selected
+                        ? "bg-surface text-brand shadow-card"
+                        : "text-fg-subtle hover:text-fg",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="project-view"
+                      checked={selected}
+                      onChange={() => setParam("view", option, "grid")}
+                      className="sr-only"
+                    />
+                    <Icon className="size-[18px]" aria-hidden />
+                    <span className="sr-only">{t(`projects.views.${option}`)}</span>
+                  </label>
+                );
+              })}
+            </fieldset>
+            {newButton}
+          </FilterBar>
 
           {visible.length === 0 ? (
             <EmptyState

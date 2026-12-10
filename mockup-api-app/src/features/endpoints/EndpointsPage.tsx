@@ -23,6 +23,7 @@ import {
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { HelpHint } from "@/components/ui/HelpHint";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { FilterPills } from "@/components/ui/FilterPills";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
@@ -122,6 +123,16 @@ export function EndpointsPage() {
     .filter((endpoint) => methods.length === 0 || methods.includes(endpoint.method))
     .filter((endpoint) => normalize(`${endpoint.pathTemplate} ${endpoint.name}`).includes(term))
     .toSorted(COMPARE[sort]);
+  // What each method would show, with the status and the search applied.
+  const methodCounts: Record<HttpMethod, number> = { GET: 0, POST: 0, PUT: 0, PATCH: 0, DELETE: 0 };
+  for (const endpoint of all) {
+    if (
+      matchesStatus(endpoint, status) &&
+      normalize(`${endpoint.pathTemplate} ${endpoint.name}`).includes(term)
+    ) {
+      methodCounts[endpoint.method] += 1;
+    }
+  }
 
   // Grouped by resource when sorted by path; other orders read better as one list.
   const groups: Array<[resource: string, items: EndpointSummary[]]> = [];
@@ -177,7 +188,7 @@ export function EndpointsPage() {
       <div className="relative">
         <div
           aria-hidden
-          className="pointer-events-none absolute -inset-x-6 -top-6 -z-10 h-48 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px]"
+          className="pointer-events-none absolute -inset-x-4 -top-6 -z-10 h-48 bg-[radial-gradient(var(--color-dot-strong)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_100%_at_30%_0%,#000_10%,transparent_70%)] bg-size-[18px_18px] lg:-inset-x-6"
         />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
@@ -235,9 +246,9 @@ export function EndpointsPage() {
         </div>
       ) : (
         <>
-          {/* Toolbar: status filters and search on top; method filters and sort below. */}
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Toolbar: status tabs on the left; search, method and order on the right. */}
+          <FilterBar
+            filters={
               <FilterPills
                 legend={t("endpoints.filters.status")}
                 name="endpoint-status"
@@ -257,32 +268,33 @@ export function EndpointsPage() {
                   count: all.filter((endpoint) => matchesStatus(endpoint, option)).length,
                 }))}
               />
-              <SearchInput
-                value={query}
-                onChange={setQuery}
-                label={t("endpoints.search")}
-                className="lg:w-80"
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <MethodFilter
-                legend={t("endpoints.filters.methods")}
-                selected={methods}
-                onToggle={toggleMethod}
-              />
-              <Select
-                aria-label={t("endpoints.sort.label")}
-                value={sort}
-                onValueChange={(value) => setParam("sort", value, "path")}
-                options={SORTS.map((option) => ({
-                  value: option,
-                  label: t(`endpoints.sort.${option}`),
-                }))}
-                variant="ghost"
-                leadingIcon={<IconSort className="size-[18px]" aria-hidden />}
-              />
-            </div>
-          </div>
+            }
+          >
+            <SearchInput
+              value={query}
+              onChange={setQuery}
+              label={t("endpoints.search")}
+              className="min-w-0 flex-1 md:w-64 md:flex-none"
+            />
+            <MethodFilter
+              legend={t("endpoints.filters.methods")}
+              selected={methods}
+              counts={methodCounts}
+              onToggle={toggleMethod}
+              onClear={() => setParam("method", "", "")}
+            />
+            <Select
+              aria-label={t("endpoints.sort.label")}
+              value={sort}
+              onValueChange={(value) => setParam("sort", value, "path")}
+              options={SORTS.map((option) => ({
+                value: option,
+                label: t(`endpoints.sort.${option}`),
+              }))}
+              variant="ghost"
+              leadingIcon={<IconSort className="size-[18px]" aria-hidden />}
+            />
+          </FilterBar>
 
           {visible.length === 0 ? (
             <EmptyState
