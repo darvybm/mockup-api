@@ -89,7 +89,7 @@ export function Pagination({
           </button>
         </div>
         <Select
-          value={String(size) as (typeof SIZES)[number]}
+          value={SIZES.find((option) => option === String(size)) ?? SIZES[0]}
           onValueChange={(next) => onSizeChange(Number(next))}
           options={SIZES.map((option) => ({
             value: option,

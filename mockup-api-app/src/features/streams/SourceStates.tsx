@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/Switch";
 import { cn } from "@/lib/cn";
 
 import type { StreamSchema } from "./api";
-import { useStateList } from "./Notices";
+import { useStateList } from "./use-state-list";
 import { Group } from "./StreamGroup";
 import {
   MAX_STATES,

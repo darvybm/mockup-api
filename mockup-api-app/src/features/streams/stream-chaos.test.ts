@@ -13,6 +13,8 @@ describe("chaosProblems", () => {
   it("knows the statuses a refusal may answer with", () => {
     const chaos = { ...NO_CHAOS, active: ["REJECT_CONNECTIONS" as const] };
     expect(chaosProblems(chaos).size).toBe(0);
+    // A status the type does not allow, as a hand-edited request could send.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     expect(chaosProblems({ ...chaos, rejectStatus: 500 as never })).toEqual(
       new Set(["rejectStatus"]),
     );

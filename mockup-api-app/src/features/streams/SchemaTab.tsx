@@ -34,9 +34,11 @@ import { STREAM_GENERATORS } from "@/features/resources/generators";
 import { hasFieldErrors, type ResourceField } from "@/features/resources/resource-fields";
 import type { Schemas } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
+import { textOf } from "@/lib/values";
 
 import { useStreamPreview, useStreamSources, type StreamDetail, type StreamSchema } from "./api";
-import { Notices, useOnlyIn } from "./Notices";
+import { Notices } from "./Notices";
+import { useOnlyIn } from "./only-in";
 import { ReplayEditor } from "./Replay";
 import { SourceCards } from "./SourceCards";
 import { fieldOfLink, isLinked, linksOf, type LinkKind, type SourceLink } from "./source-links";
@@ -115,7 +117,7 @@ function useLinkOptions(projectId: string, emitter: StreamEmitter): LinkOption[]
     if (link.kind === "status") return stateAt(emitter, EXAMPLE_SEED, 0)?.name;
     if (link.kind === "trait") {
       const value = link.name === null ? undefined : traits?.[link.name];
-      return value === undefined ? undefined : String(value);
+      return value === undefined ? undefined : textOf(value);
     }
     const state = emitter.state.find((value) => value.name === link.name);
     if (!state) return undefined;

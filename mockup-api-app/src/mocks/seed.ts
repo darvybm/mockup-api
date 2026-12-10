@@ -88,6 +88,15 @@ const field = (
   extra: Partial<StoredResource["fields"][number]> = {},
 ) => newField({ name, type, generator, ...extra });
 
+/** A notice trigger: on entering a state unless the patch says otherwise. */
+const on = (patch: Partial<StoredStream["notices"][number]["trigger"]>) => ({
+  kind: "ENTER" as const,
+  states: [],
+  condition: null,
+  everySeconds: 60,
+  ...patch,
+});
+
 export function createSeed(): MockState {
   faker.seed(SEED);
   const now = Date.now();
@@ -1142,13 +1151,6 @@ export function createSeed(): MockState {
 
   // Source states and notices. Chargers move between free, charging and failing; the car's charge
   // goes only while charging, and notices tell sessions, faults, overheating and a heartbeat.
-  const on = (patch: Partial<StoredStream["notices"][number]["trigger"]>) => ({
-    kind: "ENTER" as const,
-    states: [],
-    condition: null,
-    everySeconds: 60,
-    ...patch,
-  });
   const charger = { chargerId: "carga-07", station: "Polanco" };
   const chargerNow = { powerKw: 46.8, temperature: 41.2, energyKwh: 18.4, vehicleSoc: 62 };
   addStream(

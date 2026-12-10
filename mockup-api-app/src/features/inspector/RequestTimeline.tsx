@@ -30,6 +30,15 @@ interface Bucket {
   total: number;
 }
 
+/** The counts of several buckets added up, per series. */
+function sumCounts(span: readonly { counts: Record<Series, number> }[]) {
+  const total: Record<Series, number> = { ok: 0, client: 0, server: 0 };
+  for (const bucket of span) {
+    for (const series of SERIES) total[series] += bucket.counts[series];
+  }
+  return total;
+}
+
 const seriesOf = (status: number): Series =>
   status >= 500 ? "server" : status >= 400 ? "client" : "ok";
 
@@ -99,12 +108,7 @@ export function RequestTimeline({
     from: data[span[0]]!.start,
     to: data[span[1]]!.start + step,
     center: (span[0] + span[1] + 1) / 2 / data.length,
-    counts: Object.fromEntries(
-      SERIES.map((series) => [
-        series,
-        data.slice(span[0], span[1] + 1).reduce((sum, bucket) => sum + bucket.counts[series], 0),
-      ]),
-    ) as Record<Series, number>,
+    counts: sumCounts(data.slice(span[0], span[1] + 1)),
   };
   const ticks = [0, Math.floor(data.length / 3), Math.floor((2 * data.length) / 3)];
 
@@ -160,7 +164,7 @@ export function RequestTimeline({
         onPointerLeave={() => setHover(null)}
       >
         {data.map((bucket, index) => {
-          const selected = selection && index >= selection[0]! && index <= selection[1]!;
+          const selected = selection && index >= selection[0] && index <= selection[1];
           return (
             <div
               key={bucket.start}

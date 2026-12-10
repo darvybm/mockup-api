@@ -98,7 +98,7 @@ export function RhythmTab({
       ? clock(index * DAY_STEP_MINUTES)
       : t("streams.rhythm.in", { time: minutesSeconds(index * WINDOW_STEP_SECONDS) }),
   );
-  const [chartRef, chartWidth] = useWidth<HTMLDivElement>();
+  const [chartRef, chartWidth] = useWidth();
   // With several entities: how often each one sends, or what the whole stream sends.
   const perEntity =
     entities > 1 && eventsPerMinute > 0

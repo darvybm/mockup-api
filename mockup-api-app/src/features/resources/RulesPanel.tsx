@@ -5,6 +5,7 @@ import { HelpHint } from "@/components/ui/HelpHint";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { cn } from "@/lib/cn";
+import { textOf } from "@/lib/values";
 
 import type { ResourceSummary } from "./api";
 import { applySource, INPUT_CLASS, UNIQUE_TYPES } from "./field-rules";
@@ -194,7 +195,7 @@ function FixedInput({
   const { t } = useTranslation();
   const asText = field.type === "STRING";
   const [text, setText] = useState(() =>
-    asText ? String(field.value ?? "") : JSON.stringify(field.value ?? null),
+    asText ? textOf(field.value) : JSON.stringify(field.value ?? null),
   );
   const [invalid, setInvalid] = useState(false);
   if (field.type === "BOOLEAN") {

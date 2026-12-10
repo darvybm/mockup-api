@@ -13,14 +13,15 @@ import { Input } from "@/components/ui/Input";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { Select } from "@/components/ui/Select";
 import type { ResourceSummary } from "@/features/resources/api";
-import { FieldsEditor, type RowExtras } from "@/features/resources/FieldsEditor";
+import { FieldsEditor } from "@/features/resources/FieldsEditor";
 import type { LinkOption } from "@/features/resources/GeneratorPicker";
 import { STREAM_GENERATORS } from "@/features/resources/generators";
-import { newField, type ResourceField } from "@/features/resources/resource-fields";
+import { newField } from "@/features/resources/resource-fields";
 import { cn } from "@/lib/cn";
 
 import type { StreamSchema } from "./api";
 import { Group } from "./StreamGroup";
+import { useStateList } from "./use-state-list";
 import {
   eventProblems,
   newNotice,
@@ -87,18 +88,6 @@ function Pills({
 /** Up to this many states are shown as pills; more open from a menu with a search. */
 const PILLS_UP_TO = 8;
 const SEARCH_FROM = 12;
-
-/** A list of states that reads short: "a, b, c y 4 más". */
-export function useStateList() {
-  const { t } = useTranslation();
-  return (states: readonly string[], shown = 3) =>
-    states.length <= shown
-      ? states.join(", ")
-      : t("streams.states.andMore", {
-          list: states.slice(0, shown).join(", "),
-          count: states.length - shown,
-        });
-}
 
 /**
  * States to pick from: pills while there are few; with many, a button that names those picked and
@@ -171,102 +160,6 @@ export function StatePills(props: {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
-
-/**
- * Under a field with a value only in some states: a line that names them, which opens into the
- * states to pick from.
- */
-function OnlyInNote({
-  field,
-  states,
-  value,
-  onChange,
-}: {
-  field: string;
-  states: string[];
-  value: string[];
-  onChange: (value: string[] | null) => void;
-}) {
-  const { t } = useTranslation();
-  const [editing, setEditing] = useState(false);
-  const list = useStateList();
-  return (
-    <div className="flex flex-wrap items-center gap-2 px-3 text-xs text-fg-subtle">
-      {editing ? (
-        <>
-          <span>{t("streams.regular.onlyIn")}</span>
-          <StatePills
-            small
-            states={states}
-            value={value}
-            onChange={(next) => onChange(next.length > 0 ? next : null)}
-            label={t("streams.regular.onlyInLabel", { name: field })}
-          />
-          <button
-            type="button"
-            onClick={() => setEditing(false)}
-            className="rounded-md px-1.5 py-0.5 font-medium text-brand-text hover:bg-brand-soft/40"
-          >
-            {t("streams.regular.done")}
-          </button>
-        </>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          className="rounded-md px-1 py-0.5 text-left transition-colors hover:bg-subtle hover:text-fg"
-        >
-          {t("streams.regular.onlyInSummary", { states: list(value) })}
-        </button>
-      )}
-      <button
-        type="button"
-        onClick={() => onChange(null)}
-        aria-label={t("streams.regular.onlyInRemove", { name: field })}
-        className="grid size-6 place-items-center rounded-md transition-colors hover:bg-subtle hover:text-fg"
-      >
-        <IconClose className="size-3.5" aria-hidden />
-      </button>
-    </div>
-  );
-}
-
-/**
- * "Only in" for the common fields: an option in each row's menu, and under a row that has it, the
- * states in which the field has a value. Out of them it is sent as null.
- */
-export function useOnlyIn(
-  schema: StreamSchema,
-  onChange: (schema: StreamSchema) => void,
-): RowExtras | undefined {
-  const { t } = useTranslation();
-  const states = schema.emitter.enabled ? schema.emitter.states.map((state) => state.name) : [];
-  if (states.length === 0) return undefined;
-  const setStates = (field: ResourceField, list: string[] | null) => {
-    const { [field.name]: _gone, ...rest } = schema.fieldStates;
-    onChange({ ...schema, fieldStates: list ? { ...rest, [field.name]: list } : rest });
-  };
-  return {
-    menu: (field) =>
-      field.name && !(field.name in schema.fieldStates) ? (
-        <DropdownMenuItem onSelect={() => setStates(field, [states[0] ?? ""])}>
-          {t("streams.regular.onlyInAdd")}
-        </DropdownMenuItem>
-      ) : null,
-    note: (field) => {
-      const list = schema.fieldStates[field.name];
-      if (!list) return null;
-      return (
-        <OnlyInNote
-          field={field.name}
-          states={states}
-          value={list}
-          onChange={(next) => setStates(field, next)}
-        />
-      );
-    },
-  };
 }
 
 /** When a notice is sent, and what that needs: states, a condition or a period. */
@@ -687,5 +580,64 @@ export function Notices({
         </div>
       )}
     </Group>
+  );
+}
+
+/**
+ * Under a field with a value only in some states: a line that names them, which opens into the
+ * states to pick from.
+ */
+export function OnlyInNote({
+  field,
+  states,
+  value,
+  onChange,
+}: {
+  field: string;
+  states: string[];
+  value: string[];
+  onChange: (value: string[] | null) => void;
+}) {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const list = useStateList();
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-3 text-xs text-fg-subtle">
+      {editing ? (
+        <>
+          <span>{t("streams.regular.onlyIn")}</span>
+          <StatePills
+            small
+            states={states}
+            value={value}
+            onChange={(next) => onChange(next.length > 0 ? next : null)}
+            label={t("streams.regular.onlyInLabel", { name: field })}
+          />
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            className="rounded-md px-1.5 py-0.5 font-medium text-brand-text hover:bg-brand-soft/40"
+          >
+            {t("streams.regular.done")}
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="rounded-md px-1 py-0.5 text-left transition-colors hover:bg-subtle hover:text-fg"
+        >
+          {t("streams.regular.onlyInSummary", { states: list(value) })}
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => onChange(null)}
+        aria-label={t("streams.regular.onlyInRemove", { name: field })}
+        className="grid size-6 place-items-center rounded-md transition-colors hover:bg-subtle hover:text-fg"
+      >
+        <IconClose className="size-3.5" aria-hidden />
+      </button>
+    </div>
   );
 }

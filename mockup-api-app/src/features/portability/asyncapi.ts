@@ -39,6 +39,9 @@ export interface AsyncServer {
   secure: boolean;
 }
 
+/** A resolved part of the document as an object to read, or an empty one when it is not. */
+const asSchema = (value: unknown): JsonSchema => (isRecord(value) ? value : {});
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -199,7 +202,7 @@ function fieldOf(
   required: boolean,
   resolve: (value: unknown) => unknown,
 ): ResourceField {
-  const schema = (resolve(raw) ?? {}) as JsonSchema;
+  const schema = asSchema(resolve(raw));
   if ("const" in schema) {
     const value = schema.const;
     return newField({ name, type: typeOfValue(value), generator: FIXED, value, required });
@@ -282,13 +285,13 @@ function channels3(document: JsonSchema, resolve: (value: unknown) => unknown): 
   const servers = isRecord(document.servers) ? document.servers : {};
   const channels = isRecord(document.channels) ? document.channels : {};
   return Object.entries(channels).map(([key, raw]) => {
-    const channel = (resolve(raw) ?? {}) as JsonSchema;
+    const channel = asSchema(resolve(raw));
     const messages = isRecord(channel.messages) ? Object.values(channel.messages) : [];
-    const message = (resolve(messages[0]) ?? {}) as JsonSchema;
+    const message = asSchema(resolve(messages[0]));
     const examples = Array.isArray(message.examples) ? message.examples : [];
     const firstServer = Array.isArray(channel.servers)
-      ? (resolve(channel.servers[0]) as JsonSchema | undefined)
-      : (Object.values(servers)[0] as JsonSchema | undefined);
+      ? asSchema(resolve(channel.servers[0]))
+      : asSchema(Object.values(servers)[0]);
     return {
       key,
       address: typeof channel.address === "string" ? channel.address : `/${key}`,
@@ -311,10 +314,10 @@ function channels2(document: JsonSchema, resolve: (value: unknown) => unknown): 
     isRecord(servers[0]) && typeof servers[0].protocol === "string" ? servers[0].protocol : null;
   const channels = isRecord(document.channels) ? document.channels : {};
   return Object.entries(channels).map(([address, raw]) => {
-    const channel = (resolve(raw) ?? {}) as JsonSchema;
-    const operation = (resolve(channel.subscribe ?? channel.publish) ?? {}) as JsonSchema;
-    let message = (resolve(operation.message) ?? {}) as JsonSchema;
-    if (Array.isArray(message.oneOf)) message = (resolve(message.oneOf[0]) ?? {}) as JsonSchema;
+    const channel = asSchema(resolve(raw));
+    const operation = asSchema(resolve(channel.subscribe ?? channel.publish));
+    let message = asSchema(resolve(operation.message));
+    if (Array.isArray(message.oneOf)) message = asSchema(resolve(message.oneOf[0]));
     const examples = Array.isArray(message.examples) ? message.examples : [];
     return {
       key: channelKey(address),
@@ -350,7 +353,7 @@ export function fromAsyncApi(document: JsonSchema): PortableDocument {
     : channels3(document, resolve);
   const info = isRecord(document.info) ? document.info : {};
   const items: PortableItem[] = found.map((channel) => {
-    const schema = (resolve(channel.payload) ?? {}) as JsonSchema;
+    const schema = asSchema(resolve(channel.payload));
     const root = fieldOf("", schema, true, resolve);
     const fields =
       root.type === "OBJECT" && root.fields && root.fields.length > 0

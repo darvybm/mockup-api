@@ -2,6 +2,7 @@ import { http, HttpResponse } from "msw";
 
 import { SNAPSHOT_HEADER } from "@/features/snapshots/api";
 import type { Schemas } from "@/lib/api/client";
+import { textOf } from "@/lib/values";
 
 import { db } from "../db";
 import {
@@ -47,7 +48,7 @@ const idsIn =
   };
 
 const keyOf = (resource: StoredResource, record: ResourceRecord) =>
-  String(record[resource.idField] ?? "");
+  textOf(record[resource.idField]);
 
 const isRecord = (value: unknown): value is ResourceRecord =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -222,7 +223,7 @@ export const resourceRecordHandlers = [
     const problem = validList(resource, body);
     if (problem) return businessRule(problem);
     const backup = autoSnapshot(resource.projectId, "IMPORT", resource.name);
-    resource.records = body as ResourceRecord[];
+    resource.records = Array.isArray(body) ? body.filter(isRecord) : [];
     touch(resource);
     return HttpResponse.json(toDetail(resource), { headers: snapshotHeader(backup) });
   }),

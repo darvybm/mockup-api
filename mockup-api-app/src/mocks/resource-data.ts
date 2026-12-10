@@ -183,9 +183,12 @@ function valueOf(field: ResourceField, index: number, idsOf: IdsOf): unknown {
   const generator = field.generator ? GENERATOR_BY_KEY.get(field.generator) : undefined;
   const call = field.generator ? CALLS[field.generator] : undefined;
   if (!generator || !call) return plain(field, index);
-  const options = Object.fromEntries(
-    generator.params.map((param, at) => [param.name, field.args[at] ?? undefined]),
-  ) as Options;
+  const options: Options = {};
+  generator.params.forEach((param, at) => {
+    const value = field.args[at];
+    options[param.name] =
+      typeof value === "number" || typeof value === "string" ? value : undefined;
+  });
   return call(options);
 }
 

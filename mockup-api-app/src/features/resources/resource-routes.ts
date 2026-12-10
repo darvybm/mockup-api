@@ -1,5 +1,6 @@
 import type { HttpMethod } from "@/features/endpoints/api";
 import type { Schemas } from "@/lib/api/client";
+import { textOf } from "@/lib/values";
 
 import type { ResourceRecord } from "./api";
 import type { ResourceField } from "./resource-fields";
@@ -137,7 +138,7 @@ export const pagingHeaderOf = (style: ListShape["paginationStyle"]) =>
 
 /** The route with a record's id in place of "{id}", to call it for real. */
 export function pathFor(basePath: string, operation: ResourceOperation, id: unknown) {
-  return isOnRecord(operation) ? `${basePath}/${encodeURIComponent(String(id ?? 1))}` : basePath;
+  return isOnRecord(operation) ? `${basePath}/${encodeURIComponent(textOf(id ?? 1))}` : basePath;
 }
 
 const quote = (text: string) => `'${text.replaceAll("'", String.raw`'\''`)}'`;

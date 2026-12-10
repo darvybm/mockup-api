@@ -66,8 +66,19 @@ import { fromStateTemplate, toStateTemplate } from "./state-template";
 import { NUMBER } from "./stream-format";
 
 /** What a state template can get wrong, each with its message. */
-type StateTemplateError =
-  "entry" | "key" | "change" | "range" | "start" | "number" | "whole" | "unit";
+const STATE_TEMPLATE_ERRORS = [
+  "entry",
+  "key",
+  "change",
+  "range",
+  "start",
+  "number",
+  "whole",
+  "unit",
+] as const;
+type StateTemplateError = (typeof STATE_TEMPLATE_ERRORS)[number];
+const templateErrorOf = (detail: string | null | undefined): StateTemplateError =>
+  STATE_TEMPLATE_ERRORS.find((error) => error === detail) ?? "entry";
 
 /** The issues of a state template, none when it reads well. */
 const stateCheck = (text: string) => {
@@ -350,8 +361,8 @@ function StateRow({
             <span className="flex items-center gap-1">
               <span className="min-w-0 flex-1">
                 <Between
-                  min={value.startMin!}
-                  max={value.startMax!}
+                  min={value.startMin}
+                  max={value.startMax}
                   onChange={(startMin, startMax) => set({ startMin, startMax })}
                   labels={[t("streams.emitter.startMin"), t("streams.emitter.startMax")]}
                   invalid={problems.has("start")}
@@ -1037,9 +1048,7 @@ export function EmitterTab({
               check={stateCheck}
               message={(issue) =>
                 issue.code === "state"
-                  ? t(
-                      `streams.emitter.templateErrors.${(issue.detail ?? "entry") as StateTemplateError}`,
-                    )
+                  ? t(`streams.emitter.templateErrors.${templateErrorOf(issue.detail)}`)
                   : t(`resources.template.errors.${issue.code}`, {
                       path: issue.path.join(".") || "-",
                       detail: issue.detail ?? "",

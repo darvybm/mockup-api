@@ -132,7 +132,7 @@ export function LiveTab({
     stream.totalPerMinute,
     `${entity}-${stream.chartField}-${stream.updatedAt}`,
   );
-  const [chartRef, chartWidth] = useWidth<HTMLDivElement>();
+  const [chartRef, chartWidth] = useWidth();
   const field = stream.chartField ?? t("streams.events");
   const current = values.at(-1) ?? 0;
   const average = values.reduce((sum, value) => sum + value, 0) / Math.max(values.length, 1);

@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { ApiError } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
+import { isRecord, textOf } from "@/lib/values";
 
 import {
   useRecord,
@@ -54,8 +55,8 @@ function validate(fields: ResourceField[], record: ResourceRecord, prefix = ""):
     ...fields.map((field) => {
       const value = record[field.name];
       const path = `${prefix}${field.name}`;
-      if (field.type === "OBJECT" && value && typeof value === "object" && !field.generator) {
-        return validate(field.fields ?? [], value as ResourceRecord, `${path}.`);
+      if (field.type === "OBJECT" && isRecord(value) && !field.generator) {
+        return validate(field.fields ?? [], value, `${path}.`);
       }
       const problem = problemOf(field, value);
       return problem ? { [path]: problem } : {};
@@ -163,7 +164,7 @@ function ReferenceInput({
   const [query, setQuery] = useState("");
   const search = useDeferredValue(query.trim());
   const targetId = target?.id ?? "";
-  const current = isEmpty(value) ? null : String(value);
+  const current = isEmpty(value) ? null : textOf(value);
   const selected = useRecord(
     projectId,
     targetId,
@@ -213,7 +214,7 @@ function ReferenceInput({
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const buttons = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-option]")];
-    const at = buttons.indexOf(document.activeElement as HTMLElement);
+    const at = buttons.findIndex((button) => button === document.activeElement);
     const next = event.key === "ArrowDown" ? Math.min(at + 1, buttons.length - 1) : at - 1;
     event.preventDefault();
     if (next < 0) event.currentTarget.querySelector("input")?.focus();
@@ -339,7 +340,7 @@ function FieldControls({
     const error = problem ? t(`resources.data.errors.${problem}`) : undefined;
 
     if (field.type === "OBJECT" && !field.generator) {
-      const inner = value && typeof value === "object" ? (value as ResourceRecord) : {};
+      const inner = isRecord(value) ? value : {};
       return (
         <fieldset key={path} className="flex flex-col gap-3">
           <legend className="mb-2 font-mono text-sm text-fg">{field.name}</legend>
@@ -374,7 +375,7 @@ function FieldControls({
             );
           }
           if (field.generator === ONE_OF && field.args.length > 0) {
-            const current = isEmpty(value) ? NONE : String(value);
+            const current = isEmpty(value) ? NONE : textOf(value);
             const options = field.args.map((option) => ({
               value: String(option),
               label: String(option),

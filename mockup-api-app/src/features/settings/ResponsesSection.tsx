@@ -57,6 +57,8 @@ export function ResponsesSection({ project }: { project: Project }) {
   const set = (patch: Partial<ResponsesDraft>) => setDraft((current) => ({ ...current, ...patch }));
 
   const initial = draftOf(saved);
+  // The keys of the draft itself.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const dirty = (Object.keys(initial) as (keyof ResponsesDraft)[]).some(
     (key) => draft[key] !== initial[key],
   );

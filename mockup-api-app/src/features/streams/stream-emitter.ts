@@ -88,7 +88,7 @@ export function emitterProblems(emitter: StreamEmitter, count: number) {
     if (!(Number.isFinite(value.floor) && Number.isFinite(value.ceiling))) problems.add("range");
     else if (value.floor >= value.ceiling) problems.add("range");
     if (startsOwn(value)) {
-      const { startMin: min, startMax: max } = value as { startMin: number; startMax: number };
+      const { startMin: min, startMax: max } = value;
       if (!(min <= max) || min < value.floor || max > value.ceiling) problems.add("start");
     } else if (value.startMin !== null || value.startMax !== null) {
       problems.add("start");
@@ -107,7 +107,10 @@ export function emitterProblems(emitter: StreamEmitter, count: number) {
 }
 
 /** Whether a live value starts between values of its own, rather than anywhere in its range. */
-export const startsOwn = (value: StateValue) => value.startMin !== null && value.startMax !== null;
+export const startsOwn = (
+  value: StateValue,
+): value is StateValue & { startMin: number; startMax: number } =>
+  value.startMin !== null && value.startMax !== null;
 
 /** The seed a source's draw comes from: its number and the stream's seed, spread far apart. */
 export const sourceSeed = (index: number, seed: number) => (seed + 1) * 1_000_003 + index * 104_729;
@@ -128,8 +131,8 @@ const round = (value: number, decimals: number) => {
 export function startOf(value: StateValue, seed: number, pinned?: unknown): number {
   if (typeof pinned === "number" && Number.isFinite(pinned)) return pinned;
   const random = seeded(seed * 7919 + value.name.length * 31);
-  const min = startsOwn(value) ? value.startMin! : value.floor;
-  const max = startsOwn(value) ? value.startMax! : value.ceiling;
+  const min = startsOwn(value) ? value.startMin : value.floor;
+  const max = startsOwn(value) ? value.startMax : value.ceiling;
   return round(min + random() * (max - min), value.decimals);
 }
 

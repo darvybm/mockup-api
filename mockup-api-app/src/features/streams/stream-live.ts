@@ -5,9 +5,9 @@ export const prefersLessMotion = () =>
   globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 /** An element's width, kept up to date: pass the returned ref to the element. */
-export function useWidth<T extends HTMLElement>() {
+export function useWidth() {
   const [width, setWidth] = useState(0);
-  const ref = useCallback((element: T | null) => {
+  const ref = useCallback((element: HTMLElement | null) => {
     if (!element) return undefined;
     const observer = new ResizeObserver(([entry]) => {
       if (entry) setWidth(Math.round(entry.contentRect.width));

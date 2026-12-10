@@ -1,4 +1,5 @@
 import type { TemplateIssue } from "@/features/resources/template";
+import { isRecord, textOf } from "@/lib/values";
 
 import {
   newStateValue,
@@ -84,16 +85,16 @@ export function fromStateTemplate(text: string): StateTemplateResult {
   const problem = (path: string[], detail: string) => issues.push({ code: "state", path, detail });
   const state = Object.entries(parsed).map(([name, entry]): StateValue => {
     const value: StateValue = Object.assign(newStateValue([]), { name, change: "STEADY" });
-    if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+    if (!isRecord(entry)) {
       problem([name], "entry");
       return value;
     }
-    const fields = entry as Record<string, unknown>;
+    const fields = entry;
     for (const key of Object.keys(fields)) {
       if (!KEYS.has(key)) problem([name, key], "key");
     }
 
-    const change = CHANGE_OF.get(String(fields.change ?? ""));
+    const change = CHANGE_OF.get(textOf(fields.change));
     if (change) value.change = change;
     else problem([name, "change"], "change");
 
@@ -112,17 +113,22 @@ export function fromStateTemplate(text: string): StateTemplateResult {
     if (isNumber(start)) {
       value.startMin = start;
       value.startMax = start;
-    } else if (Array.isArray(start) && start.length === 2 && start.every(isNumber)) {
-      value.startMin = start[0] as number;
-      value.startMax = start[1] as number;
+    } else if (
+      Array.isArray(start) &&
+      start.length === 2 &&
+      isNumber(start[0]) &&
+      isNumber(start[1])
+    ) {
+      value.startMin = start[0];
+      value.startMax = start[1];
     } else if (start !== undefined) {
       problem([name, "start"], "start");
     }
     if (
       startsOwn(value) &&
-      (value.startMin! > value.startMax! ||
-        value.startMin! < value.floor ||
-        value.startMax! > value.ceiling)
+      (value.startMin > value.startMax ||
+        value.startMin < value.floor ||
+        value.startMax > value.ceiling)
     ) {
       problem([name, "start"], "start");
     }

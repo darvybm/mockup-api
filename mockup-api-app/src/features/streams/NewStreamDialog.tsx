@@ -71,7 +71,7 @@ function StreamPreview({
 }) {
   const { t } = useTranslation();
   const live = useLiveSeries(values, running, eventsPerMinute);
-  const [chartRef, width] = useWidth<HTMLDivElement>();
+  const [chartRef, width] = useWidth();
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-line bg-canvas/60 p-3">
       <div ref={chartRef} className="h-12">

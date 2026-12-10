@@ -9,6 +9,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { Table, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/ui/Table";
 import type { FieldType } from "@/features/resources/resource-fields";
 import { cn } from "@/lib/cn";
+import { textOf } from "@/lib/values";
 
 import { useStreamSources } from "./api";
 import { countPinned, pinValue, unpinValue } from "./source-links";
@@ -24,12 +25,7 @@ interface Column {
 }
 
 /** How a value reads in its cell. */
-const display = (value: unknown) =>
-  value === undefined || value === null
-    ? ""
-    : typeof value === "object"
-      ? JSON.stringify(value)
-      : String(value);
+const display = textOf;
 
 /** What was typed, as a value of the column's type; null when it is not one. */
 function parse(text: string, type: FieldType): unknown {

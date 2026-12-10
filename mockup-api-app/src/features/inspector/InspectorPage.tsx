@@ -84,7 +84,7 @@ function MoreOnScroll({ onReach }: { onReach: () => void }) {
   });
   useEffect(() => {
     const target = ref.current;
-    if (!target) return;
+    if (!target) return undefined;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) reach.current();

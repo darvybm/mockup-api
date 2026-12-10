@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { IconPlay, NavEndpoints, NavResources, NavStreams, NavWebhooks } from "@/components/icons";
@@ -267,11 +267,13 @@ function HttpArticle({
   baseUrl,
   language,
   onLanguage,
+  single,
 }: {
   operation: HttpOperation;
   baseUrl: string;
   language: Language;
   onLanguage: (language: Language) => void;
+  single?: Single;
 }) {
   const { t } = useTranslation();
   const request = requestOf(operation, baseUrl);
@@ -287,6 +289,7 @@ function HttpArticle({
   return (
     <Article
       operation={operation}
+      single={single}
       tag={operation.method}
       path={operation.path}
       code={
@@ -373,16 +376,19 @@ function StreamArticle({
   baseUrl,
   language,
   onLanguage,
+  single,
 }: {
   operation: StreamOperation;
   baseUrl: string;
   language: Language;
   onLanguage: (language: Language) => void;
+  single?: Single;
 }) {
   const { t } = useTranslation();
   return (
     <Article
       operation={operation}
+      single={single}
       tag={operation.channel === "SSE" ? "SSE" : "WS"}
       path={operation.path}
       code={
@@ -410,7 +416,15 @@ function StreamArticle({
   );
 }
 
-function WebhookArticle({ operation, docs }: { operation: WebhookOperation; docs: Docs }) {
+function WebhookArticle({
+  operation,
+  docs,
+  single,
+}: {
+  operation: WebhookOperation;
+  docs: Docs;
+  single?: Single;
+}) {
   const { t } = useTranslation();
   const { trigger } = operation;
   const names = {
@@ -432,6 +446,7 @@ function WebhookArticle({ operation, docs }: { operation: WebhookOperation; docs
   return (
     <Article
       operation={operation}
+      single={single}
       tag={operation.method}
       path={operation.eventType}
       code={
@@ -466,10 +481,10 @@ function WebhookArticle({ operation, docs }: { operation: WebhookOperation; docs
  * An item with a single operation (an endpoint, a stream, a webhook) shows as that operation
  * alone: the item's heading takes the operation's place and the item's fields go inside.
  */
-const SingleItem = createContext<{ lead: ReactNode | null; fields: ResourceField[] }>({
-  lead: null,
-  fields: [],
-});
+interface Single {
+  lead: ReactNode;
+  fields: ResourceField[];
+}
 
 /** One operation: its explanation in the middle and its code on the right, side by side. */
 function Article({
@@ -477,17 +492,20 @@ function Article({
   tag,
   path,
   code,
+  single,
   children,
 }: {
   operation: DocOperation;
   tag: string;
   path: string;
   code: ReactNode;
+  single?: Single;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const auth = operation.kind === "http" ? operation.auth : null;
-  const { lead, fields } = useContext(SingleItem);
+  const lead = single?.lead;
+  const fields = single?.fields ?? [];
   return (
     <article
       id={operation.id}
@@ -545,6 +563,7 @@ function ItemSection({
       {item.title}
     </h3>
   );
+  const single = item.operations.length === 1 ? { lead: heading, fields: item.fields } : undefined;
   const articles = item.operations.map((operation) =>
     operation.kind === "http" ? (
       <HttpArticle
@@ -553,6 +572,7 @@ function ItemSection({
         baseUrl={baseUrl}
         language={language}
         onLanguage={onLanguage}
+        single={single}
       />
     ) : operation.kind === "stream" ? (
       <StreamArticle
@@ -561,16 +581,16 @@ function ItemSection({
         baseUrl={baseUrl}
         language={language}
         onLanguage={onLanguage}
+        single={single}
       />
     ) : (
-      <WebhookArticle key={operation.id} operation={operation} docs={docs} />
+      <WebhookArticle key={operation.id} operation={operation} docs={docs} single={single} />
     ),
   );
-  if (item.operations.length === 1) {
-    const single = { lead: heading, fields: item.fields };
+  if (single) {
     return (
       <section id={item.id} aria-labelledby={`${item.id}-title`} className="scroll-mt-20">
-        <SingleItem value={single}>{articles}</SingleItem>
+        {articles}
       </section>
     );
   }

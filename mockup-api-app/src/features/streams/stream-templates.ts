@@ -445,6 +445,8 @@ export const STREAM_TEMPLATES: Record<StreamTemplate, TemplateSpec> = {
   },
 };
 
+// The keys of a record typed by StreamTemplate are exactly the templates.
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 export const TEMPLATE_KEYS = Object.keys(STREAM_TEMPLATES) as StreamTemplate[];
 
 /** Counts of events per interval, for streams that chart how many arrive. */

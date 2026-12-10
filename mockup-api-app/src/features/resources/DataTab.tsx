@@ -33,6 +33,7 @@ import { CodeEditor } from "@/features/endpoints/editor/CodeEditor";
 import { ApiError } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
 import { useUndoToast } from "@/features/snapshots/use-undo";
+import { isRecord } from "@/lib/values";
 
 import {
   useAllRecords,
@@ -150,7 +151,8 @@ function JsonView({ projectId, resource }: { projectId: string; resource: Resour
   } catch {
     parsed = undefined;
   }
-  const valid = Array.isArray(parsed);
+  const records = Array.isArray(parsed) && parsed.every(isRecord) ? parsed : null;
+  const valid = records !== null;
 
   if (all.isPending) return <Skeleton className="h-96 w-full rounded-2xl" />;
   return (
@@ -162,7 +164,7 @@ function JsonView({ projectId, resource }: { projectId: string; resource: Resour
         <div className="flex h-11 items-center justify-between gap-3 border-b border-line bg-canvas px-4 text-sm">
           <span className={cn(valid ? "text-fg-muted" : "text-danger")}>
             {valid
-              ? t("resources.data.jsonCount", { count: (parsed as unknown[]).length })
+              ? t("resources.data.jsonCount", { count: records.length })
               : t("resources.data.jsonInvalid")}
           </span>
           <span className="flex gap-2">
@@ -178,7 +180,7 @@ function JsonView({ projectId, resource }: { projectId: string; resource: Resour
               size="sm"
               disabled={!dirty || !valid || replace.isPending}
               onClick={() =>
-                replace.mutate(parsed as ResourceRecord[], {
+                replace.mutate(records ?? [], {
                   onSuccess: ({ snapshotId }) => {
                     setText(null);
                     undo(t("resources.data.replaced"), undefined, snapshotId);
@@ -306,13 +308,10 @@ export function DataTab({
   const readFile = async (file: File) => {
     try {
       const parsed: unknown = JSON.parse(await file.text());
-      const list = Array.isArray(parsed) ? parsed : [parsed];
-      if (
-        !list.every((item) => item !== null && typeof item === "object" && !Array.isArray(item))
-      ) {
-        throw new Error("shape");
-      }
-      setImporting(list as ResourceRecord[]);
+      const list: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
+      const imported = list.filter(isRecord);
+      if (imported.length !== list.length) throw new Error("shape");
+      setImporting(imported);
     } catch {
       toast.error(t("resources.data.importInvalid"));
     }
@@ -664,11 +663,10 @@ export function DataTab({
                 disabled={remove.isPending}
                 onClick={() => {
                   const ids = confirmDelete ?? [];
-                  const typed = ids.map(
-                    (id) =>
-                      (rows.find((record) => keyOf(record) === id)?.[idField] as
-                        string | number | undefined) ?? id,
-                  );
+                  const typed = ids.map((id) => {
+                    const value = rows.find((record) => keyOf(record) === id)?.[idField];
+                    return typeof value === "string" || typeof value === "number" ? value : id;
+                  });
                   remove.mutate(typed, {
                     onSuccess: ({ snapshotId }) => {
                       setSelected((current) => {

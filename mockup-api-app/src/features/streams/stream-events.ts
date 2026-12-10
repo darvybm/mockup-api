@@ -153,12 +153,12 @@ export function eventProblems(schema: EventsPart) {
   if (schema.source !== "FIELDS") return { ...none, any: false };
   // Checked against what the source keeps even while off, so turning it off loses nothing.
   const emitter = schema.emitter;
-  const states = emitter.states.map((state) => state.name);
-  const values = emitter.state.map((value) => value.name);
+  const states = new Set(emitter.states.map((state) => state.name));
+  const values = new Set(emitter.state.map((value) => value.name));
   const common = new Set(schema.fields.map((field) => field.name.trim()));
   const fieldStates = Object.entries(schema.fieldStates).some(
     ([field, list]) =>
-      !common.has(field) || list.length === 0 || list.some((state) => !states.includes(state)),
+      !common.has(field) || list.length === 0 || list.some((state) => !states.has(state)),
   );
   if (schema.notices.length === 0) {
     return { ...none, fieldStates, any: fieldStates };
@@ -174,7 +174,7 @@ export function eventProblems(schema: EventsPart) {
     else if (names.indexOf(name) < index || name === eventName) problems.add("taken");
     if (
       (trigger.kind === "ENTER" || trigger.kind === "EXIT") &&
-      (trigger.states.length === 0 || trigger.states.some((state) => !states.includes(state)))
+      (trigger.states.length === 0 || trigger.states.some((state) => !states.has(state)))
     ) {
       problems.add("states");
     }
@@ -182,7 +182,7 @@ export function eventProblems(schema: EventsPart) {
       trigger.kind === "WHEN" &&
       !(
         trigger.condition &&
-        values.includes(trigger.condition.value) &&
+        values.has(trigger.condition.value) &&
         Number.isFinite(trigger.condition.number)
       )
     ) {

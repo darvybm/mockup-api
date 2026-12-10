@@ -36,6 +36,8 @@ const TYPE_TOKENS: Partial<Record<FieldType, string>> = {
   UUID: "uuid",
 };
 const TOKEN_TYPES = new Map(
+  // The keys of TYPE_TOKENS are field types by its own type.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   Object.entries(TYPE_TOKENS).map(([type, token]) => [token, type as FieldType]),
 );
 
@@ -188,7 +190,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const isCount = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0;
 
-const isExpression = (value: unknown) =>
+const isExpression = (value: unknown): value is string =>
   typeof value === "string" && value.startsWith("$") && !value.startsWith("$$");
 
 function fixedType(value: unknown): FieldType {
@@ -242,14 +244,16 @@ class Reader {
       (isObject(value[0]) || isExpression(value[0])) &&
       value.slice(1).every(isCount)
     ) {
-      const [item, min, max] = value as [unknown, number?, number?];
+      const [item, rawMin, rawMax] = value;
+      const min = typeof rawMin === "number" ? rawMin : undefined;
+      const max = typeof rawMax === "number" ? rawMax : undefined;
       return newField({
         type: "ARRAY",
         args: min === undefined ? [] : [min, max ?? min],
         items: { ...this.value(item, [...path, "[]"], depth), name: "" },
       });
     }
-    if (isExpression(value)) return this.expression(value as string, path);
+    if (isExpression(value)) return this.expression(value, path);
     const fixed = unescapeFixed(value);
     return newField({ type: fixedType(fixed), generator: FIXED, value: fixed });
   }

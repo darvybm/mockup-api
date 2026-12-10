@@ -29,6 +29,8 @@ export function AuthSection({ project }: { project: Project }) {
 
   const configured = configuredFor(saved, draft.type);
   const initial = authDraftOf(saved);
+  // The keys of the draft itself.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const dirty = (Object.keys(initial) as (keyof AuthDraft)[]).some(
     (key) => draft[key] !== initial[key],
   );

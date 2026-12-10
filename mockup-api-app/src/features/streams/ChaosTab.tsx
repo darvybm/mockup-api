@@ -19,7 +19,6 @@ import {
   REJECT_STATUSES,
   SETTINGS_OF,
   type ChaosKind,
-  type RejectStatus,
   type StreamChaos,
 } from "./stream-chaos";
 import { NUMBER } from "./stream-format";
@@ -163,7 +162,12 @@ export function ChaosTab({
           <Select
             id="chaos-rejectStatus"
             value={String(chaos.rejectStatus)}
-            onValueChange={(value) => set({ rejectStatus: Number(value) as RejectStatus })}
+            onValueChange={(value) =>
+              set({
+                rejectStatus:
+                  REJECT_STATUSES.find((status) => String(status) === value) ?? chaos.rejectStatus,
+              })
+            }
             options={REJECT_STATUSES.map((status) => ({
               value: String(status),
               label: String(status),

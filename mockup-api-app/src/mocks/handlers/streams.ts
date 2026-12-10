@@ -50,6 +50,7 @@ import {
   type StreamEmitter,
 } from "@/features/streams/stream-emitter";
 import type { Schemas } from "@/lib/api/client";
+import { isRecord } from "@/lib/values";
 
 import { db } from "../db";
 import {
@@ -277,8 +278,8 @@ function sampleState(emitter: StreamEmitter, trigger: Schemas["StreamNoticeTrigg
 const NUMERIC = new Set(["NUMBER", "INTEGER"]);
 
 const isChaos = (value: unknown): value is StreamChaos => {
-  if (typeof value !== "object" || value === null) return false;
-  const chaos = value as Record<string, unknown>;
+  if (!isRecord(value)) return false;
+  const chaos = value;
   return (
     Array.isArray(chaos.active) &&
     chaos.active.every((kind) => CHAOS_KINDS.some((known) => known === kind)) &&
@@ -290,8 +291,8 @@ const isChaos = (value: unknown): value is StreamChaos => {
 
 /** A source as sent: its name and prefix, and lists of traits and state values. */
 const isEmitter = (value: unknown): value is StreamEmitter => {
-  if (typeof value !== "object" || value === null) return false;
-  const emitter = value as Record<string, unknown>;
+  if (!isRecord(value)) return false;
+  const emitter = value;
   return (
     typeof emitter.enabled === "boolean" &&
     typeof emitter.name === "string" &&
@@ -312,10 +313,9 @@ const isStop = (value: unknown) =>
     STOP_KINDS.some((kind) => kind === (value as { kind?: unknown }).kind) &&
     typeof (value as { value?: unknown }).value === "number");
 const isRhythm = (value: unknown): value is StreamRhythm =>
-  typeof value === "object" &&
-  value !== null &&
-  RHYTHM_MODES.some((mode) => mode === (value as { mode?: unknown }).mode) &&
-  RATE_SCOPES.some((scope) => scope === (value as { scope?: unknown }).scope) &&
+  isRecord(value) &&
+  RHYTHM_MODES.some((mode) => mode === value.mode) &&
+  RATE_SCOPES.some((scope) => scope === value.scope) &&
   [
     "minPerMinute",
     "maxPerMinute",
@@ -324,8 +324,8 @@ const isRhythm = (value: unknown): value is StreamRhythm =>
     "burstPerMinute",
     "peakHour",
     "peakFactor",
-  ].every((key) => typeof (value as Record<string, unknown>)[key] === "number") &&
-  isStop((value as { stop?: unknown }).stop);
+  ].every((key) => typeof value[key] === "number") &&
+  isStop(value.stop);
 const arg = (field: ResourceField, index: number, fallback: number) => {
   const value = field.args[index];
   return typeof value === "number" ? value : fallback;

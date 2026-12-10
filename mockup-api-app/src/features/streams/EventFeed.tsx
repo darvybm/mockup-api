@@ -169,7 +169,8 @@ export function EventFeed({ stream, className }: { stream: StreamSummary; classN
         .filter((event) => (only === ALL || event.type === only) && matches(event, text))
         .map((event) => {
           lastSeq.current += 1;
-          return { ...event, seq: lastSeq.current };
+          // Fresh events, made just above: numbering them in place copies nothing.
+          return Object.assign(event, { seq: lastSeq.current });
         })
         .toReversed();
       if (made.length === 0) return;

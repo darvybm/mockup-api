@@ -16,7 +16,6 @@ import {
   REFERENCE_TYPES,
   type Generator,
   type GeneratorCategory,
-  type GeneratorKey,
 } from "./generators";
 import { emptySource } from "./field-rules";
 import type { FieldType, ResourceField } from "./resource-fields";
@@ -92,6 +91,8 @@ export function SourceLabel({
 }) {
   const { t } = useTranslation();
   const structureLabel = useStructureLabel();
+  const generator = field.generator ? GENERATOR_BY_KEY.get(field.generator) : undefined;
+  const streamGenerator = generator?.category === "stream" ? generator : undefined;
   const [prefix, body] = isSourceLink(field)
     ? [
         t("resources.source.sourceShort"),
@@ -111,9 +112,9 @@ export function SourceLabel({
         ? [t("resources.source.oneOfShort"), formatArgs(field.args).slice(1, -1)]
         : field.generator === FIXED
           ? [t("resources.source.fixedShort"), JSON.stringify(field.value ?? null)]
-          : field.generator && GENERATOR_BY_KEY.get(field.generator)?.category === "stream"
+          : streamGenerator
             ? [
-                t(`resources.generators.${field.generator as GeneratorKey}`),
+                t(`resources.generators.${streamGenerator.key}`),
                 formatArgs(field.args).slice(1, -1),
               ]
             : field.generator
@@ -293,7 +294,7 @@ export function GeneratorPicker({
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const options = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-option]")];
-    const at = options.indexOf(document.activeElement as HTMLElement);
+    const at = options.findIndex((option) => option === document.activeElement);
     const next = event.key === "ArrowDown" ? Math.min(at + 1, options.length - 1) : at - 1;
     event.preventDefault();
     if (next < 0) event.currentTarget.querySelector("input")?.focus();

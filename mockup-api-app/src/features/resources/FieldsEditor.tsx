@@ -123,7 +123,8 @@ function DropGap({ dragging, onDropRow }: { dragging: boolean; onDropRow: () => 
       }}
       onDragLeave={(event) => {
         // Moving onto the zone's own text is not leaving it.
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false);
+        const into = event.relatedTarget;
+        if (!(into instanceof Node && event.currentTarget.contains(into))) setOver(false);
       }}
       onDrop={(event) => {
         event.preventDefault();
