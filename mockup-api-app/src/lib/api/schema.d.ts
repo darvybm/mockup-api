@@ -825,6 +825,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProjectOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{projectId}/docs": {
         parameters: {
             query?: never;
@@ -2581,6 +2597,23 @@ export interface components {
             delayMs: number;
             duplicateRate: number;
             disorderRate: number;
+        };
+        /** @description What the project's overview shows that its pieces do not carry themselves. */
+        ProjectOverviewResponse: {
+            /** @description The last 24 hours, oldest first, as the start of each hour. */
+            hours: string[];
+            /** @description Requests answered with 1xx-3xx per hour. */
+            ok: number[];
+            /** @description Requests answered with 4xx-5xx per hour. */
+            errors: number[];
+            /**
+             * Format: int32
+             * @description Latency under which 95 % of the last day's requests were answered; null without any.
+             */
+            p95LatencyMs: number | null;
+            docsShared: boolean;
+            /** @description Whether the mock has answered any request yet, for the first steps. */
+            hasRequests: boolean;
         };
         /** @description A project's API as its docs show it: everything needed to call it, no secrets. */
         DocsResponse: {
@@ -5813,6 +5846,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SnapshotFile"];
+                };
+            };
+        };
+    };
+    getProjectOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOverviewResponse"];
                 };
             };
         };

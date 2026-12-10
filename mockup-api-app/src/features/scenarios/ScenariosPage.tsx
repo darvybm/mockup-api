@@ -1,6 +1,6 @@
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 
 import { IconPlus, IllustrationSearch, NavScenarios } from "@/components/icons";
 import { Alert } from "@/components/ui/Alert";
@@ -15,6 +15,7 @@ import { ImportButton } from "@/features/portability/ImportButton";
 
 import {
   useCreateScenario,
+  PRESET_GROUPS,
   useDeleteScenario,
   useScenarios,
   useSetActiveScenario,
@@ -50,7 +51,26 @@ export function ScenariosPage() {
   const update = useUpdateScenario(projectId);
   const remove = useDeleteScenario(projectId);
   const setActive = useSetActiveScenario(projectId);
-  const [creating, setCreating] = useState(false);
+  // ?new=1 opens the new scenario dialog, and ?preset= picks what it starts from.
+  const [params, setParams] = useSearchParams();
+  const creating = params.get("new") === "1";
+  const presetParam = params.get("preset");
+  const initialPreset =
+    PRESET_GROUPS.flatMap((group) => group.presets).find((preset) => preset === presetParam) ??
+    null;
+  const setCreating = (next: boolean) =>
+    setParams(
+      (current) => {
+        const updated = new URLSearchParams(current);
+        if (next) updated.set("new", "1");
+        else {
+          updated.delete("new");
+          updated.delete("preset");
+        }
+        return updated;
+      },
+      { replace: true },
+    );
   const [open, setOpen] = useState<Open>(null);
   const [query, setQuery] = useState("");
   const search = normalize(useDeferredValue(query).trim());
@@ -196,6 +216,7 @@ export function ScenariosPage() {
       <Dialog open={creating} onOpenChange={setCreating}>
         {creating && (
           <NewScenarioDialog
+            initialPreset={initialPreset}
             pending={create.isPending}
             onSubmit={(body, onError) =>
               create.mutate(body, {

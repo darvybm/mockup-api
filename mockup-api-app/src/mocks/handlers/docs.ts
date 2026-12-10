@@ -19,7 +19,8 @@ type DocsAuth = Schemas["DocsAuth"];
 /** Projects whose docs anyone with the link can read; kept apart from the project's settings. */
 const SHARED_KEY = "mockupapi:docs-shared";
 
-function sharedSet(): Set<string> {
+/** Ids of the projects whose docs are shared. */
+export function sharedSet(): Set<string> {
   try {
     const saved: unknown = JSON.parse(globalThis.localStorage?.getItem(SHARED_KEY) ?? "[]");
     return new Set(Array.isArray(saved) ? saved.map(String) : []);

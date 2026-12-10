@@ -5,6 +5,7 @@ import { currentScenario, SLOW_DELAY_MS } from "../scenarios";
 import { authHandlers } from "./auth";
 import { connectionHandlers } from "./connections";
 import { docsHandlers } from "./docs";
+import { overviewHandlers } from "./overview";
 import { portabilityHandlers } from "./portability";
 import { endpointHandlers } from "./endpoints";
 import { inspectorHandlers } from "./inspector";
@@ -42,6 +43,7 @@ export const handlers = [
   ...authHandlers,
   ...portabilityHandlers,
   ...docsHandlers,
+  ...overviewHandlers,
   ...projectHandlers,
   ...endpointHandlers,
   ...resourceRecordHandlers,

@@ -5,11 +5,13 @@ import { Button } from "@/components/ui/Button";
 import { DialogClose, DialogContent } from "@/components/ui/Dialog";
 import { cn } from "@/lib/cn";
 
-import { PRESET_GROUPS, SCENARIO_HEADER, type ScenarioPreset } from "./api";
+import { PRESET_GROUPS, SCENARIO_HEADER, slugify, type ScenarioPreset } from "./api";
 import { GROUP_TINTS, PRESET_ICONS } from "./preset-icons";
 import { useIdentity } from "./use-identity";
 
 interface NewProps {
+  /** A ready-made scenario already picked, as the overview's shortcuts open it. */
+  initialPreset?: ScenarioPreset | null;
   pending: boolean;
   onSubmit: (
     body: { name: string; slug: string; preset: ScenarioPreset | null },
@@ -18,10 +20,11 @@ interface NewProps {
 }
 
 /** Picks what a scenario starts from, a ready-made one or nothing, and names it. */
-export function NewScenarioDialog({ pending, onSubmit }: NewProps) {
+export function NewScenarioDialog({ initialPreset = null, pending, onSubmit }: NewProps) {
   const { t } = useTranslation();
-  const identity = useIdentity({ name: "", slug: "" });
-  const [preset, setPreset] = useState<ScenarioPreset | null>(null);
+  const suggestedName = initialPreset ? t(`scenarios.presets.${initialPreset}.name`) : "";
+  const identity = useIdentity({ name: suggestedName, slug: slugify(suggestedName) }, true);
+  const [preset, setPreset] = useState<ScenarioPreset | null>(initialPreset);
 
   const choose = (next: ScenarioPreset | null) => {
     setPreset(next);

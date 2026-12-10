@@ -218,7 +218,7 @@ function destinationParts(
 }
 
 /** A first visit finds a working Kafka and a BigQuery, so the screens are not empty. */
-function seedOnce(project: StoredProject) {
+function seedConnections(project: StoredProject) {
   const key = `mockupapi:connections-seeded-v1:${project.id}`;
   if (globalThis.localStorage?.getItem(key)) return;
   globalThis.localStorage?.setItem(key, "1");
@@ -321,7 +321,7 @@ export const connectionHandlers = [
   http.get(CONNECTIONS, ({ params }) => {
     const project = projectOf(params.projectId);
     if (project instanceof Response) return project;
-    seedOnce(project);
+    seedConnections(project);
     return HttpResponse.json(
       db.state.connections
         .filter((connection) => connection.projectId === project.id)
@@ -423,7 +423,7 @@ function destinationRoutes(kind: DestinationOwner) {
     http.get(path, ({ params }) => {
       const found = ownerOf(kind, params);
       if (found instanceof Response) return found;
-      seedOnce(found.project);
+      seedConnections(found.project);
       const destinations = db.state.destinations.filter((destination) =>
         mine(destination, found.ownerId),
       );

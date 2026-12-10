@@ -49,7 +49,13 @@ export const routes: RouteObject[] = [
           {
             path: "projects/:projectId",
             children: [
-              { index: true, handle: page("nav.overview"), Component: PagePlaceholder },
+              {
+                index: true,
+                handle: page("nav.overview"),
+                lazy: async () => ({
+                  Component: (await import("@/features/overview/OverviewPage")).OverviewPage,
+                }),
+              },
               {
                 path: "resources",
                 handle: page("nav.resources"),

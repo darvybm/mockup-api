@@ -11,13 +11,17 @@ const NAME_MAX = 80;
 const SLUG_MAX = 40;
 
 /** Name and header value, shared by the new and rename dialogs. */
-export function useIdentity(initial: { name: string; slug: string }) {
+/**
+ * `suggested` marks the initial name as a suggestion: it still follows what is chosen, as if
+ * nothing had been typed.
+ */
+export function useIdentity(initial: { name: string; slug: string }, suggested = false) {
   const { t } = useTranslation();
   const [name, setNameState] = useState(initial.name);
   const [slug, setSlug] = useState(initial.slug);
   // Both follow what is chosen until they are edited by hand.
-  const [nameEdited, setNameEdited] = useState(initial.name !== "");
-  const [slugEdited, setSlugEdited] = useState(initial.slug !== "");
+  const [nameEdited, setNameEdited] = useState(!suggested && initial.name !== "");
+  const [slugEdited, setSlugEdited] = useState(!suggested && initial.slug !== "");
   const [touched, setTouched] = useState(false);
   const [taken, setTaken] = useState<string | null>(null);
 

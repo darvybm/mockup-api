@@ -3785,5 +3785,145 @@
       "notFoundTitle": "Esta documentación no está disponible",
       "notFoundDescription": "El enlace no existe o ya no se comparte."
     }
+  },
+  "overview": {
+    "live": "En vivo",
+    "idle": "Sin actividad ahora",
+    "requests": {
+      "title": "Últimas peticiones",
+      "empty": "Aún no hay peticiones. Prueba una desde la Consola o la Documentación.",
+      "all": "Ver en el Inspector"
+    },
+    "top": {
+      "title": "p-endpoints más usados",
+      "hint": "Últimos 7 días",
+      "empty": "Aún sin uso.",
+      "requests": "{{value}} peticiones"
+    },
+    "steps": {
+      "hide": "Ocultar los primeros pasos",
+      "items": {
+        "resource": {
+          "title": "Crea un recurso",
+          "description": "Los datos que devuelve tu API, con registros generados al momento."
+        },
+        "request": {
+          "title": "Haz tu primera petición",
+          "description": "Desde la Consola, la Documentación o tu propia app."
+        },
+        "stream": {
+          "title": "Crea un stream",
+          "description": "Eventos en tiempo real por SSE o WebSocket."
+        },
+        "webhook": {
+          "title": "Crea un webhook",
+          "description": "Avisa a tu app cuando algo pasa."
+        },
+        "docs": {
+          "title": "Comparte la documentación",
+          "description": "Un enlace de solo lectura para tu equipo."
+        }
+      },
+      "next": "Siguiente paso: {{title}}",
+      "start": "Empezar",
+      "ring": "{{done}} de {{total}} pasos hechos"
+    },
+    "empty": {
+      "title": "Empecemos por lo básico",
+      "description": "Este proyecto aún no tiene piezas. Con estos pasos, en unos minutos tendrás una API que responde."
+    },
+    "pulse": {
+      "title": "Peticiones en las últimas 24 h",
+      "errors": "Errores",
+      "latency": "Latencia p95",
+      "peak": "Hora pico",
+      "perHour": "{{value}} peticiones",
+      "chart_one": "{{count}} petición en las últimas 24 horas",
+      "chart_other": "{{count}} peticiones en las últimas 24 horas",
+      "dayAgo": "Hace 24 h",
+      "halfDayAgo": "Hace 12 h",
+      "now": "Ahora"
+    },
+    "tiles": {
+      "resources": "Recursos",
+      "records_one": "{{value}} registro",
+      "records_other": "{{value}} registros",
+      "resourcesHint_one": "En {{count}} recurso",
+      "resourcesHint_other": "En {{count}} recursos",
+      "streams": "Streams",
+      "perMinute": "{{value}} ev/min",
+      "streamsHint": "{{running}} de {{total}} enviando",
+      "webhooks": "Webhooks entregados",
+      "webhooksHint_one": "{{count}} entrega en 24 h",
+      "webhooksHint_other": "{{count}} entregas en 24 h",
+      "webhooksBars": "Entregas por hora, correctas y fallidas",
+      "noDeliveries": "Sin entregas en 24 h",
+      "scenario": "Escenario activo",
+      "realData": "Datos reales",
+      "noScenario": "Ningún escenario activo",
+      "sequence": "Secuencia {{name}}",
+      "none": "Aún no hay ninguno",
+      "resourcesBar": "Registros por recurso",
+      "streamsBar": "Eventos por minuto de cada stream"
+    },
+    "connectionsFailing_one": "La conexión {{names}} tiene un error: sus destinos no reciben datos.",
+    "connectionsFailing_other": "{{count}} conexiones tienen un error ({{names}}): sus destinos no reciben datos.",
+    "actions": {
+      "title": "¿Qué quieres hacer?",
+      "items": {
+        "rest": {
+          "title": "Simular una API REST",
+          "hint": "Un recurso con sus rutas y datos de ejemplo"
+        },
+        "custom": {
+          "title": "Diseñar una respuesta a medida",
+          "hint": "Reglas, retrasos y errores en un p-endpoint"
+        },
+        "realtime": {
+          "title": "Enviar datos en tiempo real",
+          "hint": "Un stream por SSE o WebSocket"
+        },
+        "notify": {
+          "title": "Avisar a mi app cuando algo pase",
+          "hint": "Un webhook con firma y reintentos"
+        },
+        "failures": {
+          "title": "Probar si mi app aguanta fallos",
+          "hint": "Un escenario de servidor inestable"
+        },
+        "request": {
+          "title": "Hacer una petición",
+          "hint": "En la Consola, con cualquier método"
+        },
+        "watch": {
+          "title": "Ver qué está llamando mi app",
+          "hint": "Cada petición en vivo, en el Inspector"
+        },
+        "share": {
+          "title": "Compartir la API con mi equipo",
+          "hint": "Documentación con ejemplos y un enlace"
+        }
+      }
+    },
+    "ideas": {
+      "title": "Ideas para este proyecto",
+      "none": "Todo en orden. Vuelve cuando el proyecto crezca.",
+      "resourceStream": "«{{name}}» tiene {{count}} registros pero ningún stream: emite sus cambios en tiempo real.",
+      "resourceStreamAction": "Crear un stream",
+      "resourceWebhook": "Nadie se entera cuando cambia «{{name}}»: un webhook puede avisar a tu app.",
+      "resourceWebhookAction": "Crear un webhook",
+      "endpointErrors": "{{route}} falla en el {{value}} % de las peticiones de esta semana.",
+      "endpointErrorsAction": "Revisar sus respuestas",
+      "streamPaused_one": "{{name}} está en pausa: sus clientes no reciben eventos.",
+      "streamPaused_other": "{{count}} streams están en pausa, entre ellos {{name}}.",
+      "streamPausedAction": "Ver los streams",
+      "scenario": "Prueba tu app con «{{name}}» antes de que pase de verdad.",
+      "scenarioAction": "Activarlo",
+      "docs": "La documentación es privada: compártela y tu equipo verá rutas y ejemplos sin pedirte nada.",
+      "docsAction": "Compartir",
+      "sequence": "Encadena escenarios en una secuencia para una demo de resiliencia.",
+      "sequenceAction": "Crear una secuencia",
+      "help": "Se calculan solas mirando el proyecto: p-endpoints que fallan mucho, streams en pausa, recursos sin stream o sin webhook, documentación sin compartir o escenarios sin probar. Salen las dos más importantes y cambian a medida que las resuelves."
+    }
   }
 }
