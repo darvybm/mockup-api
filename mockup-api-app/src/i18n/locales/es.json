@@ -427,7 +427,10 @@
     },
     "filters": {
       "status": "Filtrar por estado",
-      "methods": "Filtrar por método"
+      "methods": "Filtrar por método",
+      "method": "Método",
+      "allMethods": "Todos los métodos",
+      "any": "Todos"
     },
     "sort": {
       "label": "Ordenar p-endpoints",
@@ -609,8 +612,7 @@
         "NOT_EXISTS": "no existe"
       },
       "count_one": "{{count}} regla de {{max}}",
-      "count_other": "{{count}} reglas de {{max}}",
-      "subtitle": "Deciden cuándo se envía esta respuesta"
+      "count_other": "{{count}} reglas de {{max}}"
     },
     "summary": {
       "default": "Siempre que ninguna otra respuesta coincida",
@@ -751,7 +753,7 @@
       "headers": "Headers",
       "behavior": "Comportamiento"
     },
-    "sentWhenDefault": "La respuesta por defecto no lleva reglas: se envía cuando ninguna otra se cumple.",
+    "sentWhenDefault": "Se envía cuando no se cumple ninguna otra respuesta.",
     "howChosen": "Las respuestas se evalúan en orden de prioridad: responde la primera cuyas reglas se cumplan. Si ninguna se cumple, responde la de por defecto. Arrastra las pestañas para cambiar el orden.",
     "howChosenLabel": "Cómo se elige la respuesta",
     "duplicateResponse": "Duplicar respuesta",
@@ -853,7 +855,7 @@
       "add": "Agregar",
       "remove": "Quitar {{origin}}",
       "invalidOrigin": "Escribe un origen como https://app.example.com o *",
-      "anyOrigin": "Cualquier origen",
+      "anyOrigin": "Lista vacía: se acepta cualquier origen (*)",
       "saved": "CORS guardado"
     },
     "danger": {
@@ -911,7 +913,11 @@
     "empty": "Envía una petición para ver la respuesta",
     "endpoints": "p-endpoints",
     "today": "Hoy",
-    "yesterday": "Ayer"
+    "yesterday": "Ayer",
+    "copyResponse": "Copiar la respuesta",
+    "responseCopied": "Respuesta copiada",
+    "downloadResponse": "Descargar la respuesta",
+    "wrapLines": "Ajustar líneas"
   },
   "resources": {
     "new": "Nuevo recurso",
@@ -1054,7 +1060,7 @@
       "name": "Nombre",
       "namePlaceholder": "nombre_del_campo",
       "type": "Tipo",
-      "values": "Valores",
+      "values": "Generación",
       "required": "Requerido",
       "drag": "Arrastrar para ordenar",
       "remove": "Quitar",
@@ -1284,7 +1290,14 @@
       "scrollColumns": {
         "left": "Columnas anteriores",
         "right": "Columnas siguientes"
-      }
+      },
+      "showValue": "Ver {{field}}",
+      "showReference": "Ver el registro {{id}} de {{name}}",
+      "referenceMissing": "Este registro no existe en {{name}}.",
+      "openReference": "Abrir el registro",
+      "columnPicker": "Columnas",
+      "columnsShown": "{{shown}} de {{total}}",
+      "showAllColumns": "Mostrar todas"
     },
     "crud": {
       "groups": {
@@ -1348,9 +1361,9 @@
       "basePath": "Ruta base",
       "basePathHelp": "De ella salen todas las rutas del recurso: la colección y la de un registro.",
       "pathChanged": "Los clientes que usan {{path}} dejarán de encontrar el recurso.",
-      "ids": "Id de los registros",
+      "ids": "ID de los registros",
       "idsHelp": "El campo que identifica cada registro en las rutas de un registro, como /captures/{id}.",
-      "idField": "Campo id",
+      "idField": "Campo del ID",
       "pickIdField": "Elige un campo",
       "idFieldMissing": "Elige un campo de tipo entero, UUID o texto.",
       "onCreate": "Al crear",

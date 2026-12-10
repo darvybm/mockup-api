@@ -1,5 +1,6 @@
 import { useDeferredValue, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 
 import {
   IconChevronLeft,
@@ -36,6 +37,7 @@ import {
   useAllRecords,
   useCreateRecord,
   useDeleteRecords,
+  useRecord,
   useRecords,
   useRegenerateRecords,
   useReplaceRecords,
@@ -44,81 +46,17 @@ import {
   type ResourceSummary,
 } from "./api";
 import { INPUT_CLASS } from "./field-rules";
+import { Cell } from "./DataCells";
+import { ColumnPicker } from "./ColumnPicker";
 import { RecordPanel } from "./RecordPanel";
-import type { ResourceField } from "./resource-fields";
 
 type View = "table" | "json";
 
 /** Most records regenerating can make, as the server allows. */
 const MAX_RECORDS = 1000;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}T/;
-
-const dateFormat = new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" });
 
 const errorText = (error: unknown, fallback: string) =>
   error instanceof ApiError ? (error.detail ?? fallback) : fallback;
-
-/** A value as a table cell shows it: short, and plain types told apart by their look. */
-function Cell({ value, field }: { value: unknown; field: ResourceField | undefined }) {
-  const { t } = useTranslation();
-  if (value === null || value === undefined) {
-    return <span className="font-mono text-xs text-fg-subtle">null</span>;
-  }
-  if (typeof value === "boolean") {
-    return (
-      <span
-        className={cn(
-          "rounded-md px-1.5 py-0.5 font-mono text-xs",
-          value ? "bg-success/10 text-success" : "bg-subtle text-fg-muted",
-        )}
-      >
-        {String(value)}
-      </span>
-    );
-  }
-  if (Array.isArray(value)) {
-    return (
-      <span
-        title={JSON.stringify(value)}
-        className="rounded-md bg-subtle px-1.5 py-0.5 font-mono text-xs text-fg-muted"
-      >
-        {t("resources.data.items", { count: value.length })}
-      </span>
-    );
-  }
-  if (typeof value === "object") {
-    return (
-      <span
-        title={JSON.stringify(value, null, 1)}
-        className="rounded-md bg-subtle px-1.5 py-0.5 font-mono text-xs text-fg-muted"
-      >
-        {`{ ${Object.keys(value).join(", ")} }`}
-      </span>
-    );
-  }
-  if (typeof value === "number") return <span className="font-mono tabular-nums">{value}</span>;
-  const text = String(value);
-  if (UUID.test(text)) {
-    return (
-      <span title={text} className="font-mono text-fg-muted">
-        {text.slice(0, 8)}
-      </span>
-    );
-  }
-  if (field?.type === "DATE" && ISO_DATE.test(text) && !Number.isNaN(Date.parse(text))) {
-    return (
-      <span title={text} className="whitespace-nowrap text-fg-muted">
-        {dateFormat.format(new Date(text))}
-      </span>
-    );
-  }
-  return (
-    <span title={text.length > 40 ? text : undefined} className="block max-w-64 truncate">
-      {text}
-    </span>
-  );
-}
 
 /** Downloads a list of records as a JSON file. */
 interface Edges {
@@ -154,6 +92,29 @@ function measureEdges(box: HTMLElement, set: (update: (current: Edges) => Edges)
     total: headers.length,
   };
   set((current) => (sameEdges(current, next) ? current : next));
+}
+
+/** The columns hidden in a resource's table, kept in the browser between visits. */
+function useHiddenColumns(resourceId: string) {
+  const key = `mockupapi:hidden-columns:${resourceId}`;
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+      return new Set(Array.isArray(saved) ? saved.filter((item) => typeof item === "string") : []);
+    } catch {
+      return new Set();
+    }
+  });
+  const save = (next: ReadonlySet<string>) => {
+    setHidden(next);
+    localStorage.setItem(key, JSON.stringify([...next]));
+  };
+  const toggle = (column: string) => {
+    const next = new Set(hidden);
+    if (!next.delete(column)) next.add(column);
+    save(next);
+  };
+  return { hidden, toggle, showAll: () => save(new Set()) };
 }
 
 /** The id column stays on the left, beside the checkboxes, while the rest scrolls. */
@@ -262,6 +223,24 @@ export function DataTab({
   const [size, setSize] = useState(20);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<ResourceRecord | null>(null);
+  // A record linked from another resource (?record=…) opens in the panel once it loads.
+  const [params, setParams] = useSearchParams();
+  const linkedId = params.get("record");
+  const linked = useRecord(projectId, resource.id, linkedId ?? "", linkedId !== null).data;
+  const shownRecord = open ?? (linkedId !== null ? (linked ?? null) : null);
+  const closeRecord = () => {
+    setOpen(null);
+    if (linkedId !== null) {
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          next.delete("record");
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  };
   const [confirmDelete, setConfirmDelete] = useState<string[] | null>(null);
   const [regenerating, setRegenerating] = useState(false);
   const [count, setCount] = useState(String(resource.recordCount || 20));
@@ -276,6 +255,7 @@ export function DataTab({
   const replace = useReplaceRecords(projectId, resource.id);
 
   const idField = resource.idField;
+  const hiddenColumns = useHiddenColumns(resource.id);
   const scroller = useRef<HTMLDivElement | null>(null);
   const [edges, setEdges] = useState<Edges>(NO_EDGES);
   // Measured on scroll, and whenever the box or the table inside it changes size.
@@ -336,7 +316,7 @@ export function DataTab({
   };
 
   // The id goes first: it stays in place while the other columns scroll.
-  const columns: string[] = [
+  const allColumns: string[] = [
     idField,
     ...resource.fields.map((field) => field.name).filter((name) => name !== idField),
     ...new Set(
@@ -345,6 +325,7 @@ export function DataTab({
       ),
     ),
   ];
+  const columns = allColumns.filter((column) => !hiddenColumns.hidden.has(column));
 
   const toolbar = (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -369,6 +350,15 @@ export function DataTab({
             label={t("resources.data.search")}
             size="sm"
             className="w-64"
+          />
+        )}
+        {view === "table" && total > 0 && (
+          <ColumnPicker
+            columns={allColumns}
+            fixed={idField}
+            hidden={hiddenColumns.hidden}
+            onToggle={hiddenColumns.toggle}
+            onShowAll={hiddenColumns.showAll}
           />
         )}
       </div>
@@ -600,10 +590,22 @@ export function DataTab({
                                   aria-label={t("resources.data.open", { id: key })}
                                   className="rounded-md text-left outline-none focus-visible:outline-2 focus-visible:outline-brand"
                                 >
-                                  <Cell value={record[column]} field={field} />
+                                  <Cell
+                                    value={record[column]}
+                                    field={field}
+                                    column={column}
+                                    projectId={projectId}
+                                    siblings={siblings}
+                                  />
                                 </button>
                               ) : (
-                                <Cell value={record[column]} field={field} />
+                                <Cell
+                                  value={record[column]}
+                                  field={field}
+                                  column={column}
+                                  projectId={projectId}
+                                  siblings={siblings}
+                                />
                               )}
                             </td>
                           );
@@ -635,8 +637,8 @@ export function DataTab({
         idField={idField}
         fields={resource.fields}
         siblings={siblings}
-        record={open}
-        onClose={() => setOpen(null)}
+        record={shownRecord}
+        onClose={closeRecord}
         onDelete={(record) => setConfirmDelete([keyOf(record)])}
       />
 
@@ -672,7 +674,7 @@ export function DataTab({
                         return next;
                       });
                       setConfirmDelete(null);
-                      setOpen(null);
+                      closeRecord();
                       toast.success(t("resources.data.deleted", { count: ids.length }));
                     },
                     onError: (error) => toast.error(errorText(error, t("errors.unexpected"))),

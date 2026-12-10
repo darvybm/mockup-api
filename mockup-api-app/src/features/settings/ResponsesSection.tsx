@@ -122,7 +122,7 @@ export function ResponsesSection({ project }: { project: Project }) {
                     </span>
                     {selected && <IconCheck className="size-4 text-brand" aria-hidden />}
                   </span>
-                  <pre className="overflow-hidden rounded-lg border border-line bg-canvas px-3 py-2.5 font-mono text-[11px] leading-[1.6] text-fg-muted">
+                  <pre className="overflow-hidden rounded-lg bg-subtle/60 px-3 py-2 font-mono text-[10.5px] leading-[1.55] text-fg-subtle">
                     {ERROR_SAMPLES[format]}
                   </pre>
                 </label>
