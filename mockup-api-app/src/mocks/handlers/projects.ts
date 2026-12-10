@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 
 import type { Schemas } from "@/lib/api/client";
+import { MAX_AUTO_SNAPSHOTS } from "@/features/snapshots/api";
 
 import { db } from "../db";
 import {
@@ -145,6 +146,8 @@ export const projectHandlers = [
         corsEnabled: true,
         allowedOrigins: [],
         defaultDelayMs: 0,
+        autoSnapshots: true,
+        autoSnapshotsKeep: 10,
       },
       auth: {
         type: "NONE",
@@ -239,12 +242,18 @@ export const projectHandlers = [
       return body;
     }
     const delay = body.defaultDelayMs ?? 0;
+    const keep = body.autoSnapshotsKeep ?? project.settings.autoSnapshotsKeep;
     const invalid = new Validator()
       .required("paginationStyle", body.paginationStyle)
       .required("responseEnvelope", body.responseEnvelope)
       .required("namingConvention", body.namingConvention)
       .required("errorFormat", body.errorFormat)
       .check("defaultDelayMs", delay >= 0 && delay <= 30_000, "must be between 0 and 30000")
+      .check(
+        "autoSnapshotsKeep",
+        Number.isInteger(keep) && keep >= 1 && keep <= MAX_AUTO_SNAPSHOTS,
+        `must be between 1 and ${MAX_AUTO_SNAPSHOTS}`,
+      )
       .response();
     if (invalid) {
       return invalid;
@@ -254,6 +263,8 @@ export const projectHandlers = [
       corsEnabled: body.corsEnabled ?? false,
       allowedOrigins: body.allowedOrigins ?? [],
       defaultDelayMs: delay,
+      autoSnapshots: body.autoSnapshots ?? project.settings.autoSnapshots,
+      autoSnapshotsKeep: keep,
     };
     project.updatedAt = nowIso();
     db.commit();

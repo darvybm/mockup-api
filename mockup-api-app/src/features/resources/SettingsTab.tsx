@@ -2,18 +2,19 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import { IconDelete, IconKey, IconWarning, TabBehavior } from "@/components/icons";
+import { IconDelete, IconKey, IconSend, IconWarning, TabBehavior } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/Dialog";
 import { HelpHint } from "@/components/ui/HelpHint";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
-import { toast } from "@/components/ui/toast";
+import { DestinationsGroup } from "@/features/connectors/DestinationsGroup";
 import { IconPicker } from "@/features/projects/AppearancePickers";
 import type { Project } from "@/features/projects/api";
 import { SettingRow, SettingsGroup } from "@/features/settings/SettingsSection";
 import { NumberInput } from "@/components/ui/NumberInput";
+import { useUndoToast } from "@/features/snapshots/use-undo";
 
 import { useReplaceRecords, type ResourceDetail } from "./api";
 import type { ResourceField } from "./resource-fields";
@@ -58,6 +59,7 @@ export function SettingsTab({
   const id = useId();
   const [emptying, setEmptying] = useState(false);
   const replace = useReplaceRecords(projectId, resource.id);
+  const undo = useUndoToast(projectId);
   const problems = metaProblems(meta, fields);
   const shown = (key: keyof typeof problems) => (showErrors || key !== "name") && problems[key];
   const candidates = idCandidates(fields);
@@ -267,6 +269,17 @@ export function SettingsTab({
         </div>
       </SettingsGroup>
 
+      <DestinationsGroup
+        id="changes"
+        icon={IconSend}
+        title={t("connectors.destinations.resourceTitle")}
+        description={t("connectors.destinations.resourceHelp")}
+        projectId={projectId}
+        owner={{ kind: "resource", id: resource.id }}
+        fields={fields.map((field) => field.name)}
+        addHint={t("connectors.destinations.resourceAddHint")}
+      />
+
       <SettingsGroup
         id="danger"
         icon={IconWarning}
@@ -329,9 +342,9 @@ export function SettingsTab({
                 disabled={replace.isPending}
                 onClick={() =>
                   replace.mutate([], {
-                    onSuccess: () => {
+                    onSuccess: ({ snapshotId }) => {
                       setEmptying(false);
-                      toast.success(t("resources.settings.emptied"));
+                      undo(t("resources.settings.emptied"), undefined, snapshotId);
                     },
                   })
                 }

@@ -41,6 +41,7 @@ import { useResources } from "@/features/resources/api";
 import { hasFieldErrors, trimFields } from "@/features/resources/resource-fields";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
+import { ScenarioNotice } from "@/features/scenarios/ScenarioNotice";
 
 import {
   streamKeys,
@@ -459,6 +460,8 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
         <StopProgress projectId={projectId} stream={stream} run={stream.run} />
       )}
 
+      <ScenarioNotice projectId={projectId} module="streams" streamId={stream.id} />
+
       {generalError && <Alert tone="danger">{generalError}</Alert>}
 
       <ExportDialog
@@ -467,6 +470,7 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
         onOpenChange={setExporting}
         title={t("portability.export.title", { name: stream.name })}
         items={[{ kind: "stream", id: stream.id }]}
+        asyncApi
       />
 
       <div

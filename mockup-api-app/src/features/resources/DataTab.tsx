@@ -32,6 +32,7 @@ import { toast } from "@/components/ui/toast";
 import { CodeEditor } from "@/features/endpoints/editor/CodeEditor";
 import { ApiError } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
+import { useUndoToast } from "@/features/snapshots/use-undo";
 
 import {
   useAllRecords,
@@ -138,6 +139,7 @@ function JsonView({ projectId, resource }: { projectId: string; resource: Resour
   const { t } = useTranslation();
   const all = useAllRecords(projectId, resource.id);
   const replace = useReplaceRecords(projectId, resource.id);
+  const undo = useUndoToast(projectId);
   const saved = all.data ? JSON.stringify(all.data, null, 2) : "";
   const [text, setText] = useState<string | null>(null);
   const shown = text ?? saved;
@@ -177,9 +179,9 @@ function JsonView({ projectId, resource }: { projectId: string; resource: Resour
               disabled={!dirty || !valid || replace.isPending}
               onClick={() =>
                 replace.mutate(parsed as ResourceRecord[], {
-                  onSuccess: () => {
+                  onSuccess: ({ snapshotId }) => {
                     setText(null);
-                    toast.success(t("resources.data.replaced"));
+                    undo(t("resources.data.replaced"), undefined, snapshotId);
                   },
                 })
               }
@@ -253,6 +255,7 @@ export function DataTab({
   const remove = useDeleteRecords(projectId, resource.id);
   const regenerate = useRegenerateRecords(projectId, resource.id);
   const replace = useReplaceRecords(projectId, resource.id);
+  const undo = useUndoToast(projectId);
 
   const idField = resource.idField;
   const hiddenColumns = useHiddenColumns(resource.id);
@@ -667,7 +670,7 @@ export function DataTab({
                         string | number | undefined) ?? id,
                   );
                   remove.mutate(typed, {
-                    onSuccess: () => {
+                    onSuccess: ({ snapshotId }) => {
                       setSelected((current) => {
                         const next = new Set(current);
                         for (const id of ids) next.delete(id);
@@ -675,7 +678,11 @@ export function DataTab({
                       });
                       setConfirmDelete(null);
                       closeRecord();
-                      toast.success(t("resources.data.deleted", { count: ids.length }));
+                      undo(
+                        t("resources.data.deleted", { count: ids.length }),
+                        undefined,
+                        snapshotId,
+                      );
                     },
                     onError: (error) => toast.error(errorText(error, t("errors.unexpected"))),
                   });
@@ -703,11 +710,15 @@ export function DataTab({
                 }
                 onClick={() =>
                   regenerate.mutate(Number(count), {
-                    onSuccess: () => {
+                    onSuccess: ({ snapshotId }) => {
                       setRegenerating(false);
                       setSelected(new Set());
                       setPage(0);
-                      toast.success(t("resources.data.regenerated", { count: Number(count) }));
+                      undo(
+                        t("resources.data.regenerated", { count: Number(count) }),
+                        undefined,
+                        snapshotId,
+                      );
                     },
                     onError: (error) => toast.error(errorText(error, t("errors.unexpected"))),
                   })
@@ -754,11 +765,11 @@ export function DataTab({
                 disabled={replace.isPending}
                 onClick={() =>
                   replace.mutate(importing ?? [], {
-                    onSuccess: () => {
+                    onSuccess: ({ snapshotId }) => {
                       setImporting(null);
                       setSelected(new Set());
                       setPage(0);
-                      toast.success(t("resources.data.replaced"));
+                      undo(t("resources.data.replaced"), undefined, snapshotId);
                     },
                     onError: (error) => toast.error(errorText(error, t("errors.unexpected"))),
                   })

@@ -825,6 +825,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/scenario-sequences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSequences"];
+        put?: never;
+        post: operations["createSequence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/scenario-sequences/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateSequence"];
+        post?: never;
+        delete: operations["deleteSequence"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/scenario-sequences/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startSequence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/scenario-sequences/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["stopSequence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{projectId}/scenarios/active": {
         parameters: {
             query?: never;
@@ -996,6 +1060,70 @@ export interface paths {
         put: operations["updateDestination"];
         post?: never;
         delete: operations["deleteDestination"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/resources/{resourceId}/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listResourceDestinations"];
+        put?: never;
+        post: operations["createResourceDestination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/resources/{resourceId}/destinations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateResourceDestination"];
+        post?: never;
+        delete: operations["deleteResourceDestination"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/webhooks/{webhookId}/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listWebhookDestinations"];
+        put?: never;
+        post: operations["createWebhookDestination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/webhooks/{webhookId}/destinations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateWebhookDestination"];
+        post?: never;
+        delete: operations["deleteWebhookDestination"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1339,7 +1467,16 @@ export interface components {
             updatedAt: string;
         };
         /** Starting point of a stream with fields of its own. */
-        StreamTemplate: "BLANK" | "SENSORS" | "STOCKS" | "TRANSACTIONS" | "GPS" | "LOGS";
+        StreamTemplate:
+            | "BLANK"
+            | "SENSORS"
+            | "STOCKS"
+            | "TRANSACTIONS"
+            | "GPS"
+            | "LOGS"
+            | "WEB_ANALYTICS"
+            | "ORDERS"
+            | "SMART_HOME";
         StreamRequest: {
             name: string;
             icon: string | null;
@@ -2053,6 +2190,13 @@ export interface components {
             allowedOrigins: string[];
             /** Format: int32 */
             defaultDelayMs: number;
+            /** @description Whether a snapshot is taken before regenerating, importing, deleting several records or restoring. */
+            autoSnapshots: boolean;
+            /**
+             * Format: int32
+             * @description How many automatic snapshots are kept, from 1 to 10; older ones are dropped.
+             */
+            autoSnapshotsKeep: number;
         };
         ProjectSettingsRequest: {
             /** @enum {string} */
@@ -2067,6 +2211,9 @@ export interface components {
             allowedOrigins?: string[];
             /** Format: int32 */
             defaultDelayMs?: number;
+            autoSnapshots?: boolean;
+            /** Format: int32 */
+            autoSnapshotsKeep?: number;
         };
         AuthSettingsRequest: {
             /** @enum {string} */
@@ -2276,7 +2423,8 @@ export interface components {
             /** Format: int32 */
             restoredRecords: number;
             /** The automatic snapshot of the data as it was just before. */
-            backup: components["schemas"]["SnapshotSummaryResponse"];
+            /** @description The snapshot taken just before restoring; null when automatic snapshots are off. */
+            backup: components["schemas"]["SnapshotSummaryResponse"] | null;
         };
         /** A snapshot as a file: what export gives and import takes. */
         SnapshotFile: {
@@ -2310,7 +2458,7 @@ export interface components {
          * @enum {string}
          */
         ScenarioPreset:
-            | "NEW_USER"
+            | "EMPTY_DATA"
             | "BULK_DATA"
             | "SPARSE_DATA"
             | "SLOW_NETWORK"
@@ -2386,6 +2534,39 @@ export interface components {
             duplicateRate: number;
             disorderRate: number;
         };
+        ScenarioSequenceStep: {
+            /**
+             * Format: uuid
+             * @description The scenario served during the step; null for the project as it is.
+             */
+            scenarioId: string | null;
+            /** Format: int32 */
+            seconds: number;
+        };
+        ScenarioSequenceRequest: {
+            name: string;
+            steps: components["schemas"]["ScenarioSequenceStep"][];
+            /** @description Starts over after the last step instead of stopping. */
+            loop: boolean;
+        };
+        ScenarioSequenceResponse: components["schemas"]["ScenarioSequenceRequest"] & {
+            /** Format: uuid */
+            id: string;
+            running: boolean;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** @description Where a running sequence is; null when it is stopped. */
+            current: {
+                /** Format: int32 */
+                step: number;
+                /** Format: int32 */
+                remainingSeconds: number;
+                /** Format: int32 */
+                round: number;
+            } | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
         ScenarioResponse: {
             /** Format: uuid */
             id: string;
@@ -2439,7 +2620,14 @@ export interface components {
             /** @description Whether resources carry their records. */
             records: boolean;
             format: components["schemas"]["PortableFormat"];
+            /**
+             * @description MOCKUPAPI (the default) for a MockupAPI document; ASYNCAPI for an AsyncAPI 3.0
+             *     document of the streams among the pieces, or of all of them for the whole project.
+             */
+            standard?: components["schemas"]["PortableStandard"];
         };
+        /** @enum {string} */
+        PortableStandard: "MOCKUPAPI" | "ASYNCAPI";
         ExportResponse: {
             /** @description Suggested file name, such as "capturas.mockupapi.yaml". */
             filename: string;
@@ -2568,7 +2756,14 @@ export interface components {
             compression: components["schemas"]["DestinationCompression"];
             /** @description Whether the stream's chaos (drops, repeats...) also reaches it. */
             applyChaos: boolean;
+            /**
+             * @description For a resource's destinations, which changes to its records are announced;
+             *     null elsewhere.
+             */
+            operations?: components["schemas"]["RecordChange"][] | null;
         };
+        /** @enum {string} */
+        RecordChange: "CREATED" | "UPDATED" | "DELETED";
         DestinationResponse: components["schemas"]["DestinationRequest"] & {
             /** Format: uuid */
             id: string;
@@ -5489,6 +5684,139 @@ export interface operations {
             };
         };
     };
+    listSequences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSequenceResponse"][];
+                };
+            };
+        };
+    };
+    createSequence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioSequenceRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSequenceResponse"];
+                };
+            };
+        };
+    };
+    updateSequence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioSequenceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSequenceResponse"];
+                };
+            };
+        };
+    };
+    deleteSequence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startSequence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSequenceResponse"];
+                };
+            };
+        };
+    };
+    stopSequence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listScenarios: {
         parameters: {
             query?: never;
@@ -6023,6 +6351,234 @@ export interface operations {
             path: {
                 projectId: string;
                 streamId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listResourceDestinations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationResponse"][];
+                };
+            };
+        };
+    };
+    createResourceDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateResourceDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                resourceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteResourceDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                resourceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listWebhookDestinations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                webhookId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationResponse"][];
+                };
+            };
+        };
+    };
+    createWebhookDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                webhookId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateWebhookDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                webhookId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteWebhookDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                webhookId: string;
                 id: string;
             };
             cookie?: never;

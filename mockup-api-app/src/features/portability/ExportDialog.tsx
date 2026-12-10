@@ -18,6 +18,8 @@ import { recordsRanges, type PortableFormat } from "./document";
 import { Warnings } from "./Warnings";
 
 const FORMATS: readonly PortableFormat[] = ["YAML", "JSON"];
+const STANDARDS: readonly PortableStandard[] = ["MOCKUPAPI", "ASYNCAPI"];
+type PortableStandard = NonNullable<ExportRequest["standard"]>;
 
 /**
  * Exports some pieces of the project, or all of it, as a MockupAPI document: the format, whether
@@ -30,6 +32,7 @@ export function ExportDialog({
   title,
   items,
   withRecords = false,
+  asyncApi = false,
 }: {
   projectId: string;
   open: boolean;
@@ -39,11 +42,14 @@ export function ExportDialog({
   items: ExportRequest["items"];
   /** Whether what is exported has resources, so the records choice applies. */
   withRecords?: boolean;
+  /** Whether what is exported has streams, so it can also be written as AsyncAPI. */
+  asyncApi?: boolean;
 }) {
   const { t } = useTranslation();
   const [format, setFormat] = useState<PortableFormat>("YAML");
   const [records, setRecords] = useState(true);
-  const exported = useExportDocument(projectId, { items, records, format }, open);
+  const [standard, setStandard] = useState<PortableStandard>("MOCKUPAPI");
+  const exported = useExportDocument(projectId, { items, records, format, standard }, open);
   const file = exported.data;
 
   return (
@@ -80,14 +86,33 @@ export function ExportDialog({
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <SegmentedControl
-              legend={t("portability.export.format")}
-              name="export-format"
-              value={format}
-              onChange={setFormat}
-              options={FORMATS.map((option) => ({ value: option, label: option }))}
-            />
-            {withRecords && (
+            <div className="flex flex-wrap items-center gap-2">
+              {asyncApi && (
+                <>
+                  <SegmentedControl
+                    legend={t("portability.export.standard")}
+                    name="export-standard"
+                    value={standard}
+                    onChange={setStandard}
+                    options={STANDARDS.map((option) => ({
+                      value: option,
+                      label: t(`portability.export.standards.${option}`),
+                    }))}
+                  />
+                  <HelpHint label={t("portability.export.standard")}>
+                    {t("portability.export.standardHelp")}
+                  </HelpHint>
+                </>
+              )}
+              <SegmentedControl
+                legend={t("portability.export.format")}
+                name="export-format"
+                value={format}
+                onChange={setFormat}
+                options={FORMATS.map((option) => ({ value: option, label: option }))}
+              />
+            </div>
+            {withRecords && standard === "MOCKUPAPI" && (
               <label className="flex items-center gap-2 text-sm text-fg-muted">
                 <Switch checked={records} onCheckedChange={setRecords} />
                 {t("portability.export.records")}
@@ -106,7 +131,7 @@ export function ExportDialog({
                 </span>
               </div>
               <CodeViewer
-                key={`${format}-${file.content.length}`}
+                key={`${standard}-${format}-${file.content.length}`}
                 value={file.content}
                 folded={(text) =>
                   recordsRanges(text).map(({ from, to, count }) => ({

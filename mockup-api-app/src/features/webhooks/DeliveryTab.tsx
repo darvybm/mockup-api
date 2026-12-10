@@ -18,6 +18,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { toast } from "@/components/ui/toast";
+import { DestinationList } from "@/features/connectors/DestinationList";
 import { CodeViewer } from "@/features/endpoints/editor/CodeEditor";
 import type { Schemas } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
@@ -603,6 +604,29 @@ export function DeliveryTab({
           <p className="text-sm text-fg-muted">{t("webhooks.delivery.signature.offHint")}</p>
         )}
       </Card>
+
+      {/* Destination cards are cards of their own: a heading over them, no card around. */}
+      <section aria-labelledby="webhook-destinations" className="mt-4 flex flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <IconSend className="size-[18px] shrink-0 text-fg-muted" aria-hidden />
+          <h3 id="webhook-destinations" className="text-sm font-semibold">
+            {t("connectors.destinations.webhookTitle")}
+          </h3>
+          <HelpHint label={t("connectors.destinations.webhookTitle")}>
+            {t("connectors.destinations.webhookHelp")}
+          </HelpHint>
+        </div>
+        <DestinationList
+          projectId={projectId}
+          owner={{ kind: "webhook", id: webhookId }}
+          fields={WEBHOOK_KEYS}
+          addHint={t("connectors.destinations.webhookAddHint")}
+          className="sm:grid-cols-2"
+        />
+      </section>
     </div>
   );
 }
+
+/** What a webhook's deliveries can be grouped by in services that partition. */
+const WEBHOOK_KEYS = ["eventType", "deliveryId"];

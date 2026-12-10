@@ -133,7 +133,8 @@ const GENERATOR_BY_NAME: Array<[RegExp, string]> = [
   [/^(age|edad|count|quantity|cantidad|stock)$/i, "number.int"],
 ];
 
-const generatorFor = (name: string, type: FieldType) =>
+/** A fake data generator that suits a field by its name and type, if one does. */
+export const generatorFor = (name: string, type: FieldType) =>
   GENERATOR_BY_NAME.find(
     ([pattern, key]) => pattern.test(name) && GENERATOR_BY_KEY.get(key)?.type === type,
   )?.[1] ?? null;

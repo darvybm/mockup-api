@@ -34,13 +34,16 @@ type AuthSettings = Schemas["AuthSettingsRequest"];
 /** Auth without its secret values, which are set again after importing. */
 export type PortableAuth = Pick<AuthSettings, "type" | "apiKeyHeader" | "basicUsername">;
 
-export type ResourceSpec = Omit<Schemas["ResourceRequest"], "records">;
-export type EndpointSpec = Omit<Schemas["EndpointRequest"], "auth"> & {
-  auth?: PortableAuth | null;
+export type ResourceSpec = Omit<Schemas["ResourceRequest"], "records"> & {
+  /** Where changes to its records are announced; left out when there are none. */
+  destinations?: DestinationSpec[];
 };
 export type DestinationSpec = Omit<Schemas["DestinationRequest"], "connectionId"> & {
   /** The connection's name. */
   connection: string;
+};
+export type EndpointSpec = Omit<Schemas["EndpointRequest"], "auth"> & {
+  auth?: PortableAuth | null;
 };
 export type StreamSpec = Schemas["StreamUpdateRequest"] & {
   status: Schemas["StreamStatus"];
@@ -55,6 +58,8 @@ export type WebhookSpec = Omit<Schemas["WebhookUpdateRequest"], "trigger" | "sig
   status: Schemas["WebhookStatus"];
   trigger: PortableTrigger;
   signature: Omit<Schemas["WebhookSignature"], "secret">;
+  /** Queues and services that also get its deliveries; left out when there are none. */
+  destinations?: DestinationSpec[];
 };
 export type ScenarioSpec = Pick<
   Schemas["ScenarioUpdateRequest"],
@@ -71,7 +76,8 @@ export type ProjectSpec = Pick<
   Schemas["ProjectRequest"],
   "name" | "description" | "color" | "icon"
 > & {
-  settings: Schemas["ProjectSettingsRequest"];
+  /** Null when the document does not carry them, as one made from another standard. */
+  settings: Schemas["ProjectSettingsRequest"] | null;
 };
 
 export type PortableItem =
@@ -127,8 +133,14 @@ export type ParsedDocument =
   | { ok: true; format: PortableFormat; document: PortableDocument }
   | { ok: false; format: PortableFormat | null; issues: DocumentIssue[] };
 
-/** Reads a document written as JSON or YAML; JSON is told apart by its first character. */
-export function parseDocument(content: string): ParsedDocument {
+/**
+ * Reads a document written as JSON or YAML; JSON is told apart by its first character. `convert`
+ * turns documents of other standards, such as AsyncAPI, into a MockupAPI one, or returns null.
+ */
+export function parseDocument(
+  content: string,
+  convert?: (raw: unknown) => PortableDocument | null,
+): ParsedDocument {
   const text = content.trim();
   if (!text) return { ok: false, format: null, issues: [{ path: "", message: "empty" }] };
   const format: PortableFormat = text.startsWith("{") ? "JSON" : "YAML";
@@ -142,6 +154,8 @@ export function parseDocument(content: string): ParsedDocument {
       issues: [{ path: "", message: error instanceof Error ? error.message : String(error) }],
     };
   }
+  const converted = convert?.(raw);
+  if (converted) return { ok: true, format, document: converted };
   const checked = DOCUMENT.safeParse(raw);
   if (!checked.success) {
     return {
@@ -159,7 +173,7 @@ export function parseDocument(content: string): ParsedDocument {
 }
 
 /** Writes a document as pretty JSON or as YAML. */
-export function serializeDocument(document: PortableDocument, format: PortableFormat) {
+export function serializeDocument(document: unknown, format: PortableFormat) {
   return format === "JSON"
     ? `${JSON.stringify(document, null, 2)}\n`
     : stringifyYaml(document, { lineWidth: 0 });
@@ -188,7 +202,7 @@ export function refOf(item: PortableItem): string {
 export const keyOf = (item: PortableItem) => `${item.kind}:${refOf(item)}`;
 
 /** A file name from a piece's name: "Capturas" gives "capturas.mockupapi.yaml". */
-export function fileNameOf(name: string, format: PortableFormat) {
+export function fileNameOf(name: string, format: PortableFormat, standard = "mockupapi") {
   const base =
     name
       .normalize("NFD")
@@ -196,7 +210,7 @@ export function fileNameOf(name: string, format: PortableFormat) {
       .toLowerCase()
       .replaceAll(/[^a-z0-9]+/g, "-")
       .replaceAll(/^-+|-+$/g, "") || "mockupapi";
-  return `${base}.mockupapi.${format === "JSON" ? "json" : "yaml"}`;
+  return `${base}.${standard}.${format === "JSON" ? "json" : "yaml"}`;
 }
 
 const indentOf = (line: string) => line.length - line.trimStart().length;

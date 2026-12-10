@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 
 import { useResources, type ResourceSummary } from "./api";
 import { ImportButton } from "@/features/portability/ImportButton";
+import { ScenarioNotice } from "@/features/scenarios/ScenarioNotice";
 
 import { NewResourceDialog } from "./NewResourceDialog";
 import { methodsOf } from "./resource-fields";
@@ -142,6 +143,8 @@ export function ResourcesPage() {
           </div>
         </div>
       </div>
+
+      <ScenarioNotice projectId={projectId} module="resources" />
 
       {resources.isPending ? (
         <div className="flex flex-col gap-3">

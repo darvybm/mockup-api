@@ -260,8 +260,8 @@ export function NewStreamDialog({
 
           {generalError && <Alert tone="danger">{generalError}</Alert>}
 
-          <div className="grid gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div className="flex flex-col gap-5">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <div className="flex min-w-0 flex-col gap-5">
               <Field label={t("streams.create.name")} error={nameError}>
                 {(control) => (
                   <Input
@@ -348,7 +348,7 @@ export function NewStreamDialog({
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col gap-2">
+                <div className="flex min-w-0 flex-col gap-2">
                   <span aria-hidden className="text-sm font-medium">
                     {t("streams.create.template")}
                   </span>

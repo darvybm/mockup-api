@@ -67,6 +67,8 @@ const DEFAULT_SETTINGS: StoredProject["settings"] = {
   corsEnabled: true,
   allowedOrigins: [],
   defaultDelayMs: 0,
+  autoSnapshots: true,
+  autoSnapshotsKeep: 10,
 };
 
 const NO_AUTH: StoredProject["auth"] = {
@@ -1622,6 +1624,7 @@ export function createSeed(): MockState {
     webhookDeliveries,
     snapshots: [],
     scenarios: [],
+    sequences: [],
     connections: [],
     destinations: [],
     sessionUserId: null,

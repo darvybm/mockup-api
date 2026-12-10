@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 
+import { SNAPSHOT_HEADER } from "@/features/snapshots/api";
 import type { Schemas } from "@/lib/api/client";
 
 import { db } from "../db";
@@ -190,10 +191,11 @@ export const resourceRecordHandlers = [
     const body = await readJson<Partial<Schemas["DeleteRecordsRequest"]>>(request);
     if (body instanceof Response) return body;
     const ids = new Set((body.ids ?? []).map(String));
-    if (ids.size > 0) autoSnapshot(resource.projectId, "DELETE_RECORDS", resource.name);
+    const backup =
+      ids.size > 0 ? autoSnapshot(resource.projectId, "DELETE_RECORDS", resource.name) : null;
     resource.records = resource.records.filter((record) => !ids.has(keyOf(resource, record)));
     touch(resource);
-    return noContent();
+    return new HttpResponse(null, { status: 204, headers: snapshotHeader(backup) });
   }),
 
   http.post(`${PATH}/regenerate`, async ({ params, request }) => {
@@ -205,10 +207,10 @@ export const resourceRecordHandlers = [
     if (!Number.isInteger(count) || count < 0 || count > MAX_RECORDS) {
       return businessRule(`count must be between 0 and ${MAX_RECORDS}`);
     }
-    autoSnapshot(resource.projectId, "REGENERATE", resource.name);
+    const backup = autoSnapshot(resource.projectId, "REGENERATE", resource.name);
     resource.records = generateRecords(resource.fields, count, idsIn(resource.projectId));
     touch(resource);
-    return HttpResponse.json(toDetail(resource));
+    return HttpResponse.json(toDetail(resource), { headers: snapshotHeader(backup) });
   }),
 
   // Every record at once, as the JSON view and an import send them.
@@ -219,9 +221,14 @@ export const resourceRecordHandlers = [
     if (body instanceof Response) return body;
     const problem = validList(resource, body);
     if (problem) return businessRule(problem);
-    autoSnapshot(resource.projectId, "IMPORT", resource.name);
+    const backup = autoSnapshot(resource.projectId, "IMPORT", resource.name);
     resource.records = body as ResourceRecord[];
     touch(resource);
-    return HttpResponse.json(toDetail(resource));
+    return HttpResponse.json(toDetail(resource), { headers: snapshotHeader(backup) });
   }),
 ];
+
+/** Tells the client which snapshot was taken before the change, so it can offer to undo it. */
+function snapshotHeader(backup: { id: string } | null): Record<string, string> {
+  return backup ? { [SNAPSHOT_HEADER]: backup.id } : {};
+}

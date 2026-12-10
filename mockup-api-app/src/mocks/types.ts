@@ -44,10 +44,22 @@ export type StoredConnection = Schemas["ConnectionResponse"] & {
 };
 
 /** A stream destination; `tickedAt` is when its counters were last moved forward. */
+/** What a destination sends: a stream's events, a resource's changes or a webhook's deliveries. */
+export type DestinationOwner = "stream" | "resource" | "webhook";
+
 export type StoredDestination = Schemas["DestinationResponse"] & {
   projectId: string;
-  streamId: string;
+  ownerKind: DestinationOwner;
+  ownerId: string;
   tickedAt: string;
+};
+
+export type StoredSequence = Schemas["ScenarioSequenceRequest"] & {
+  id: string;
+  projectId: string;
+  running: boolean;
+  startedAt: string | null;
+  createdAt: string;
 };
 
 export interface MockState {
@@ -60,6 +72,7 @@ export interface MockState {
   webhookDeliveries: StoredWebhookDelivery[];
   snapshots: StoredSnapshot[];
   scenarios: StoredScenario[];
+  sequences: StoredSequence[];
   connections: StoredConnection[];
   destinations: StoredDestination[];
   /** Id of the signed-in user, standing in for the server session. */

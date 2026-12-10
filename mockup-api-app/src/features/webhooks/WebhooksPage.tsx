@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useResources } from "@/features/resources/api";
 import { useStreams } from "@/features/streams/api";
 import { ImportButton } from "@/features/portability/ImportButton";
+import { ScenarioNotice } from "@/features/scenarios/ScenarioNotice";
 
 import { useWebhooks, type WebhookSummary } from "./api";
 import { NewWebhookDialog } from "./NewWebhookDialog";
@@ -157,6 +158,8 @@ export function WebhooksPage() {
           </div>
         </div>
       </div>
+
+      <ScenarioNotice projectId={projectId} module="webhooks" />
 
       {webhooks.isPending ? (
         <div className="flex flex-col gap-3">

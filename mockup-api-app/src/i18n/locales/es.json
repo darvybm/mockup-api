@@ -783,6 +783,7 @@
       "responses": "Respuestas",
       "cors": "CORS",
       "connections": "Conexiones",
+      "snapshots": "Snapshots automáticos",
       "portability": "Importar y exportar",
       "danger": "Zona de peligro"
     },
@@ -878,6 +879,16 @@
       "exportSummary": "Un archivo con todo: recursos, p-endpoints, streams, webhooks, escenarios y conexiones.",
       "import": "Importar en este proyecto",
       "importSummary": "Añade las piezas de un archivo. Si algo ya existe, se crea una copia."
+    },
+    "snapshots": {
+      "help": "Antes de regenerar, importar, borrar varios registros o restaurar, se guarda una copia de los datos del proyecto. Así puedes deshacer el cambio desde el aviso o desde Snapshots.",
+      "auto": "Guardar antes de cambios grandes",
+      "autoHint": "Regenerar, importar, borrar varios registros y restaurar.",
+      "keep": "Cuántos conservar",
+      "keepHint": "Al pasar el límite se borran los más antiguos. Los que guardas tú no cuentan.",
+      "keepValue_one": "El último",
+      "keepValue_other": "Los últimos {{count}}",
+      "saved": "Snapshots automáticos guardados"
     }
   },
   "console": {
@@ -1497,7 +1508,10 @@
         "STOCKS": "Bolsa",
         "TRANSACTIONS": "Transacciones",
         "GPS": "GPS",
-        "LOGS": "Logs"
+        "LOGS": "Logs",
+        "WEB_ANALYTICS": "Analítica web",
+        "ORDERS": "Pedidos",
+        "SMART_HOME": "Casa inteligente"
       },
       "resource": "Recurso",
       "mode": "Qué envía",
@@ -3115,6 +3129,11 @@
       "changed_other": "{{count}} modificados",
       "allSame": "Los datos actuales son iguales a los del snapshot.",
       "error": "No se pudo comparar el snapshot."
+    },
+    "undo": {
+      "action": "Deshacer",
+      "done": "Cambio deshecho",
+      "failed": "No se pudo deshacer. Puedes restaurar el snapshot desde Snapshots."
     }
   },
   "scenarios": {
@@ -3194,9 +3213,9 @@
       "mixed": "Combinados"
     },
     "presets": {
-      "NEW_USER": {
-        "name": "Usuario nuevo",
-        "description": "Todas las listas vacías."
+      "EMPTY_DATA": {
+        "name": "Sin datos",
+        "description": "Todas las listas vacías, como en una cuenta recién creada."
       },
       "BULK_DATA": {
         "name": "Carga masiva",
@@ -3386,6 +3405,86 @@
       "realData": "Todo vuelve a como lo tienes configurado.",
       "toggleFailed": "No se pudo cambiar el escenario",
       "headerCopied": "Cabecera copiada"
+    },
+    "notice": {
+      "title": "Escenario «{{name}}» activo.",
+      "open": "Ver escenario",
+      "data": "La API responde con {{value}}, no con estos registros.",
+      "dataTemplate": "los datos de «{{name}}»",
+      "dataSnapshot": "el snapshot «{{name}}»",
+      "dataCopy": "una copia guardada de los registros",
+      "forced": "este p-endpoint siempre envía la misma respuesta",
+      "forcedNamed": "este p-endpoint siempre envía «{{name}}»",
+      "forcedCount_one": "{{count}} p-endpoint siempre envía la misma respuesta",
+      "forcedCount_other": "{{count}} p-endpoints siempre envían la misma respuesta",
+      "streams_one": "Cambia el ritmo o los fallos de {{count}} stream.",
+      "streams_other": "Cambia el ritmo o los fallos de {{count}} streams.",
+      "webhooks_one": "Cambia cómo se entrega {{count}} webhook.",
+      "webhooks_other": "Cambia cómo se entregan {{count}} webhooks.",
+      "paused": "en pausa",
+      "speed": "ritmo x{{value}}",
+      "dropped": "{{value}} % de eventos perdidos",
+      "duplicated": "{{value}} % duplicados",
+      "disordered": "{{value}} % desordenados",
+      "delay": "{{value}} s de retraso"
+    },
+    "sequences": {
+      "title": "Secuencias",
+      "help": "Encadena escenarios con una duración cada uno: por ejemplo, 2 min normal, 1 min con la red lenta y 30 s con el servidor caído. Mientras corre, la secuencia decide qué escenario está activo. Sirve para demos y para probar cómo se recupera tu app.",
+      "new": "Nueva secuencia",
+      "newTitle": "Nueva secuencia",
+      "editTitle": "Editar secuencia",
+      "dialogDescription": "Cada paso sirve un escenario durante un tiempo, en orden.",
+      "create": "Crear secuencia",
+      "name": "Nombre",
+      "namePlaceholder": "Demo de resiliencia",
+      "nameRequired": "Ponle un nombre.",
+      "steps": "Pasos",
+      "stepScenario": "Escenario del paso {{index}}",
+      "stepLength": "Duración del paso {{index}}",
+      "unit": "Unidad",
+      "units": {
+        "s": "s",
+        "min": "min"
+      },
+      "removeStep": "Quitar el paso {{index}}",
+      "addStep": "Añadir paso",
+      "stepError": "Cada paso dura entre {{min}} s y 24 h.",
+      "loop": "Repetir al terminar",
+      "noScenario": "Sin escenario",
+      "running": "En curso",
+      "summary_one": "{{count}} paso, {{total}}",
+      "summary_other": "{{count}} pasos, {{total}}",
+      "summaryLoop_one": "{{count}} paso, {{total}}, se repite",
+      "summaryLoop_other": "{{count}} pasos, {{total}}, se repite",
+      "now_one": "Paso {{step}} de {{count}}: {{name}}. Quedan {{left}}.",
+      "now_other": "Paso {{step}} de {{count}}: {{name}}. Quedan {{left}}.",
+      "nowLoop_one": "Vuelta {{round}}, paso {{step}} de {{count}}: {{name}}. Quedan {{left}}.",
+      "nowLoop_other": "Vuelta {{round}}, paso {{step}} de {{count}}: {{name}}. Quedan {{left}}.",
+      "start": "Iniciar",
+      "stop": "Detener",
+      "menu": "Más acciones de {{name}}",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "confirmDelete": "¿Eliminar la secuencia «{{name}}»?",
+      "topbar": "Secuencia en curso: {{name}}",
+      "stopNamed": "Detener la secuencia {{name}}",
+      "time": {
+        "seconds_one": "{{count}} s",
+        "seconds_other": "{{count}} s",
+        "minutes_one": "{{count}} min",
+        "minutes_other": "{{count}} min",
+        "hours_one": "{{count}} h",
+        "hours_other": "{{count}} h"
+      },
+      "toasts": {
+        "created": "Secuencia creada",
+        "saved": "Secuencia guardada",
+        "saveFailed": "No se pudo guardar la secuencia",
+        "started": "Secuencia iniciada",
+        "stopped": "Secuencia detenida",
+        "deleted": "Secuencia eliminada"
+      }
     }
   },
   "connectors": {
@@ -3499,6 +3598,23 @@
       "path": "Ruta",
       "event": "Evento",
       "function": "Función"
+    },
+    "destinations": {
+      "changes": "Qué cambios enviar",
+      "change": {
+        "CREATED": "Crear",
+        "UPDATED": "Editar",
+        "DELETED": "Borrar"
+      },
+      "noChanges": "Elige al menos un cambio.",
+      "sends": "Envía: {{changes}}",
+      "webhookChaosHelp": "Si está activo, los retrasos, duplicados y desorden del caos del webhook también llegan a este destino.",
+      "resourceTitle": "Avisar de cambios",
+      "resourceHelp": "Cada vez que se crea, edita o borra un registro, se envía un evento con el registro a la cola o servicio que elijas. Sirve para probar consumidores sin tocar tu backend.",
+      "resourceAddHint": "Kafka, RabbitMQ, SQS... cada cambio llega como un evento.",
+      "webhookTitle": "También entregar en",
+      "webhookHelp": "Además de llamar a la URL, cada entrega se publica en la cola o servicio que elijas, con el mismo contenido.",
+      "webhookAddHint": "Una cola o un servicio que reciba las mismas entregas."
     }
   },
   "portability": {
@@ -3526,19 +3642,25 @@
       "copy": "Copiar el contenido",
       "download": "Descargar",
       "downloaded": "Archivo descargado",
-      "failed": "No se pudo preparar el archivo. Inténtalo de nuevo."
+      "failed": "No se pudo preparar el archivo. Inténtalo de nuevo.",
+      "standard": "Tipo de documento",
+      "standards": {
+        "MOCKUPAPI": "MockupAPI",
+        "ASYNCAPI": "AsyncAPI"
+      },
+      "standardHelp": "MockupAPI guarda todo para volver a importarlo aquí. AsyncAPI es el estándar para describir APIs de eventos: describe los streams (canales, protocolo y la forma de sus mensajes) para documentarlos o generar clientes con otras herramientas."
     },
     "import": {
       "title": "Importar",
       "projectTitle": "Importar un proyecto",
-      "description": "Un archivo de MockupAPI con una pieza o un proyecto entero. Antes de aplicar nada verás qué se crea.",
+      "description": "Un archivo de MockupAPI, con una pieza o un proyecto entero, o un documento AsyncAPI. Antes de aplicar nada verás qué se crea.",
       "projectDescription": "Se crea un proyecto nuevo con todo lo que trae el archivo.",
       "drop": "Arrastra un archivo o haz clic para elegirlo",
-      "formats": "JSON o YAML exportado desde MockupAPI",
+      "formats": "JSON o YAML exportado desde MockupAPI, o un documento AsyncAPI",
       "paste": "O pega el contenido",
       "review": "Revisar",
       "back": "Atrás",
-      "unreadable": "El contenido no es un archivo de MockupAPI.",
+      "unreadable": "El contenido no es un archivo de MockupAPI ni un documento AsyncAPI.",
       "summary_one": "El archivo trae {{count}} pieza en {{format}}.",
       "summary_other": "El archivo trae {{count}} piezas en {{format}}.",
       "summaryProject_one": "Proyecto «{{name}}»: {{count}} pieza en {{format}}.",

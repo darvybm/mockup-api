@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, request, type Schemas } from "@/lib/api/client";
+import { SNAPSHOT_HEADER } from "@/features/snapshots/api";
+import { api, request, requestWithResponse, type Schemas } from "@/lib/api/client";
 
 export type ResourceSummary = Schemas["ResourceSummaryResponse"];
 export type ResourceDetail = Schemas["ResourceDetailResponse"];
@@ -188,7 +189,7 @@ export function useDeleteRecords(projectId: string, id: string) {
   const refresh = useRefreshRecords(projectId, id);
   return useMutation({
     mutationFn: (ids: Array<string | number>) =>
-      request(
+      withSnapshot(
         api.POST("/api/projects/{projectId}/resources/{id}/records/bulk-delete", {
           ...recordPath(projectId, id),
           body: { ids },
@@ -203,13 +204,13 @@ export function useRegenerateRecords(projectId: string, id: string) {
   const refresh = useRefreshRecords(projectId, id);
   return useMutation({
     mutationFn: (count: number) =>
-      request(
+      withSnapshot(
         api.POST("/api/projects/{projectId}/resources/{id}/records/regenerate", {
           ...recordPath(projectId, id),
           body: { count },
         }),
       ),
-    onSuccess: (detail) => refresh(detail),
+    onSuccess: ({ data }) => refresh(data),
   });
 }
 
@@ -218,12 +219,18 @@ export function useReplaceRecords(projectId: string, id: string) {
   const refresh = useRefreshRecords(projectId, id);
   return useMutation({
     mutationFn: (records: ResourceRecord[]) =>
-      request(
+      withSnapshot(
         api.PUT("/api/projects/{projectId}/resources/{id}/records", {
           ...recordPath(projectId, id),
           body: records,
         }),
       ),
-    onSuccess: (detail) => refresh(detail),
+    onSuccess: ({ data }) => refresh(data),
   });
+}
+
+/** A change to the records, with the snapshot the server took just before it, if any. */
+async function withSnapshot<T>(call: Parameters<typeof requestWithResponse<T>>[0]) {
+  const { data, response } = await requestWithResponse(call);
+  return { data, snapshotId: response.headers.get(SNAPSHOT_HEADER) };
 }

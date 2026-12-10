@@ -37,6 +37,7 @@ import { ExportDialog } from "@/features/portability/ExportDialog";
 import { NewStreamDialog } from "@/features/streams/NewStreamDialog";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
+import { ScenarioNotice } from "@/features/scenarios/ScenarioNotice";
 
 import {
   useDeleteResource,
@@ -256,6 +257,8 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
           {t("resources.records", { count: resource.recordCount })}
         </span>
       </div>
+
+      <ScenarioNotice projectId={projectId} module="resources" />
 
       {generalError && <Alert tone="danger">{generalError}</Alert>}
 

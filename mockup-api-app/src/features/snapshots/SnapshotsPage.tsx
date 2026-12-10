@@ -28,6 +28,7 @@ import {
 import { SnapshotCard, type SnapshotIntent } from "./SnapshotCard";
 import { SnapshotCompareDialog, SnapshotNameDialog } from "./SnapshotDialogs";
 import { useSnapshotTitle } from "./snapshot-title";
+import { useUndoToast } from "./use-undo";
 
 type KindFilter = "all" | "manual" | "auto";
 type Open = { intent: Exclude<SnapshotIntent, "download">; snapshot: SnapshotSummary } | null;
@@ -61,6 +62,7 @@ export function SnapshotsPage() {
   const rename = useRenameSnapshot(projectId);
   const remove = useDeleteSnapshot(projectId);
   const restore = useRestoreSnapshot(projectId);
+  const undo = useUndoToast(projectId);
   const titleOf = useSnapshotTitle();
   const fileInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -324,9 +326,10 @@ export function SnapshotsPage() {
                     restore.mutate(open.snapshot.id, {
                       onSuccess: (result) => {
                         close();
-                        toast.success(
+                        undo(
                           t("snapshots.toasts.restored"),
                           t("snapshots.records", { count: result.restoredRecords }),
+                          result.backup?.id ?? null,
                         );
                       },
                       onError: () => toast.error(t("snapshots.toasts.restoreFailed"), openTitle),

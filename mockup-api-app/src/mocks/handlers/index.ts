@@ -15,6 +15,7 @@ import { resourceHandlers } from "./resources";
 import { streamHandlers } from "./streams";
 import { userHandlers } from "./users";
 import { projectScenarioHandlers } from "./project-scenarios";
+import { sequenceHandlers } from "./scenario-sequences";
 import { snapshotHandlers } from "./snapshots";
 import { webhookHandlers } from "./webhooks";
 
@@ -46,6 +47,7 @@ export const handlers = [
   ...streamHandlers,
   ...webhookHandlers,
   ...snapshotHandlers,
+  ...sequenceHandlers,
   ...projectScenarioHandlers,
   ...connectionHandlers,
   ...inspectorHandlers,

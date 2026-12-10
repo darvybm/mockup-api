@@ -39,6 +39,7 @@ import { useResources } from "@/features/resources/api";
 import { useStreams } from "@/features/streams/api";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
+import { ScenarioNotice } from "@/features/scenarios/ScenarioNotice";
 
 import {
   useDeleteWebhook,
@@ -401,6 +402,8 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
         )}
         <span>{t("webhooks.today", { value: NUMBER.format(webhook.deliveriesToday) })}</span>
       </div>
+
+      <ScenarioNotice projectId={projectId} module="webhooks" webhookId={webhook.id} />
 
       {generalError && <Alert tone="danger">{generalError}</Alert>}
 

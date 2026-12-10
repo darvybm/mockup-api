@@ -13,6 +13,7 @@ import {
   refOf,
   serializeDocument,
   type ConnectionSpec,
+  type DestinationSpec,
   type EndpointSpec,
   type PortableDocument,
   type PortableItem,
@@ -24,11 +25,13 @@ import {
   type StreamSpec,
   type WebhookSpec,
 } from "@/features/portability/document";
+import { fromAsyncApi, isAsyncApi, toAsyncApi } from "@/features/portability/asyncapi";
 import type { Schemas } from "@/lib/api/client";
 
 import { db } from "../db";
 import { notFound, problem, readJson, sessionUser, unauthorized, Validator } from "../http";
 import type {
+  DestinationOwner,
   Endpoint,
   StoredConnection,
   StoredProject,
@@ -80,6 +83,7 @@ function resourceItem(resource: StoredResource, records: boolean): PortableItem 
     defaultPageSize: resource.defaultPageSize,
     maxPageSize: resource.maxPageSize,
     delayMs: resource.delayMs,
+    ...withDestinations("resource", resource.id),
   };
   return records
     ? { kind: "resource", spec, records: resource.records }
@@ -122,12 +126,39 @@ function endpointItem(endpoint: Endpoint, warnings: Warning[]): PortableItem {
   return { kind: "endpoint", spec };
 }
 
+/** A piece's destinations, pointing to their connections by name. */
+function destinationSpecs(kind: DestinationOwner, ownerId: string): DestinationSpec[] {
+  const connections = new Map(db.state.connections.map((c) => [c.id, c.name]));
+  return db.state.destinations
+    .filter((destination) => destination.ownerKind === kind && destination.ownerId === ownerId)
+    .map((destination) => {
+      const spec: DestinationSpec = {
+        connection: connections.get(destination.connectionId) ?? "",
+        enabled: destination.enabled,
+        target: destination.target,
+        format: destination.format,
+        partitionKey: destination.partitionKey,
+        batchSize: destination.batchSize,
+        batchIntervalMs: destination.batchIntervalMs,
+        compression: destination.compression,
+        applyChaos: destination.applyChaos,
+      };
+      if (destination.operations) spec.operations = destination.operations;
+      return spec;
+    });
+}
+
+/** Only when there are some, so a document does not spell out empty lists. */
+const withDestinations = (kind: DestinationOwner, ownerId: string) => {
+  const destinations = destinationSpecs(kind, ownerId);
+  return destinations.length > 0 ? { destinations } : {};
+};
+
 function streamItem(stream: StoredStream, warnings: Warning[]): PortableItem {
   const replaying = stream.source === "REPLAY";
   if (replaying) {
     warnings.push({ code: "REPLAY_DROPPED", item: `stream:${stream.path}`, detail: null });
   }
-  const connections = new Map(db.state.connections.map((c) => [c.id, c.name]));
   const spec: StreamSpec = {
     name: stream.name,
     icon: stream.icon,
@@ -152,19 +183,7 @@ function streamItem(stream: StoredStream, warnings: Warning[]): PortableItem {
     rhythm: stream.rhythm,
     chaos: stream.chaos,
     seed: stream.seed,
-    destinations: db.state.destinations
-      .filter((destination) => destination.streamId === stream.id)
-      .map(({ connectionId, ...destination }) => ({
-        connection: connections.get(connectionId) ?? "",
-        enabled: destination.enabled,
-        target: destination.target,
-        format: destination.format,
-        partitionKey: destination.partitionKey,
-        batchSize: destination.batchSize,
-        batchIntervalMs: destination.batchIntervalMs,
-        compression: destination.compression,
-        applyChaos: destination.applyChaos,
-      })),
+    destinations: destinationSpecs("stream", stream.id),
   };
   return { kind: "stream", spec };
 }
@@ -190,6 +209,7 @@ function webhookItem(webhook: StoredWebhook): PortableItem {
     delivery: webhook.delivery,
     signature,
     chaos: webhook.chaos,
+    ...withDestinations("webhook", webhook.id),
   };
   return { kind: "webhook", spec };
 }
@@ -444,19 +464,72 @@ async function applyResource(
   item: Extract<PortableItem, { kind: "resource" }>,
   basePath: string,
   renames: Renames,
+  place: Place,
 ) {
-  const spec = { ...item.spec, basePath, fields: retargetFields(item.spec.fields, renames) };
-  if (planned.action === "REPLACE" && planned.existingId) {
-    await call("PUT", `${base}/resources/${planned.existingId}`, spec);
+  const { destinations = [], ...rest } = item.spec;
+  const spec = { ...rest, basePath, fields: retargetFields(rest.fields, renames) };
+  let id = planned.existingId;
+  if (planned.action === "REPLACE" && id) {
+    await call("PUT", `${base}/resources/${id}`, spec);
     if (item.records) {
-      await call("PUT", `${base}/resources/${planned.existingId}/records`, item.records);
+      await call("PUT", `${base}/resources/${id}/records`, item.records);
     }
   } else {
-    await call(
+    const created = await call<{ id: string }>(
       "POST",
       `${base}/resources`,
       item.records ? { ...spec, records: item.records } : spec,
     );
+    id = created.id;
+  }
+  await applyDestinations(base, { kind: "resource", id }, destinations, place);
+}
+
+/** Where a piece's destinations go, to replace them and to say which piece lacks a connection. */
+interface Place {
+  projectId: string;
+  /** The piece, as warnings name it: "stream:/orders". */
+  item: string;
+  replace: boolean;
+  renames: Renames;
+  warnings: Warning[];
+}
+
+const OWNER_SEGMENTS: Record<DestinationOwner, string> = {
+  stream: "streams",
+  resource: "resources",
+  webhook: "webhooks",
+};
+
+/** Adds a piece's destinations, after removing its old ones when it is replaced. */
+async function applyDestinations(
+  base: string,
+  owner: { kind: DestinationOwner; id: string },
+  destinations: DestinationSpec[],
+  place: Place,
+) {
+  const path = `${base}/${OWNER_SEGMENTS[owner.kind]}/${owner.id}/destinations`;
+  if (place.replace) {
+    const old = db.state.destinations.filter(
+      (destination) => destination.ownerKind === owner.kind && destination.ownerId === owner.id,
+    );
+    for (const destination of old) await call("DELETE", `${path}/${destination.id}`);
+  }
+  for (const destination of destinations) {
+    const connectionName = renamed(place.renames.connection, destination.connection);
+    const connection = of(db.state.connections, place.projectId).find(
+      (candidate) => candidate.name === connectionName,
+    );
+    if (!connection) {
+      place.warnings.push({
+        code: "MISSING_REFERENCE",
+        item: place.item,
+        detail: `connection:${connectionName}`,
+      });
+      continue;
+    }
+    const { connection: _name, ...rest } = destination;
+    await call("POST", path, { ...rest, connectionId: connection.id });
   }
 }
 
@@ -471,12 +544,11 @@ async function applyEndpoint(base: string, planned: Planned, spec: EndpointSpec,
 
 async function applyStream(
   base: string,
-  projectId: string,
   planned: Planned,
   spec: StreamSpec,
   path: string,
   renames: Renames,
-  warnings: Warning[],
+  place: Place,
 ) {
   const { status, destinations, ...update } = spec;
   const resourcePath = update.resourcePath ? renamed(renames.resource, update.resourcePath) : null;
@@ -491,10 +563,6 @@ async function applyStream(
   if (planned.action === "REPLACE" && id) {
     await call("PUT", `${base}/streams/${id}`, body);
     await call("PATCH", `${base}/streams/${id}`, { status });
-    const old = db.state.destinations.filter((destination) => destination.streamId === id);
-    for (const destination of old) {
-      await call("DELETE", `${base}/streams/${id}/destinations/${destination.id}`);
-    }
   } else {
     const created = await call<{ id: string }>("POST", `${base}/streams`, {
       name: update.name,
@@ -513,23 +581,7 @@ async function applyStream(
     id = created.id;
     await call("PUT", `${base}/streams/${id}`, body);
   }
-  for (const destination of destinations) {
-    const connectionName = renamed(renames.connection, destination.connection);
-    const connection = of(db.state.connections, projectId).find((c) => c.name === connectionName);
-    if (!connection) {
-      warnings.push({
-        code: "MISSING_REFERENCE",
-        item: `stream:${path}`,
-        detail: `connection:${connectionName}`,
-      });
-      continue;
-    }
-    const { connection: _name, ...rest } = destination;
-    await call("POST", `${base}/streams/${id}/destinations`, {
-      ...rest,
-      connectionId: connection.id,
-    });
-  }
+  await applyDestinations(base, { kind: "stream", id }, destinations, place);
 }
 
 function resolveTrigger(projectId: string, trigger: PortableTrigger, renames: Renames) {
@@ -552,6 +604,7 @@ async function applyWebhook(
   spec: WebhookSpec,
   name: string,
   renames: Renames,
+  place: Place,
 ) {
   const trigger = resolveTrigger(projectId, spec.trigger, renames);
   let id = planned.existingId;
@@ -580,6 +633,7 @@ async function applyWebhook(
   if (current.status !== spec.status) {
     await call("PATCH", `${base}/webhooks/${id}`, { status: spec.status });
   }
+  await applyDestinations(base, { kind: "webhook", id }, spec.destinations ?? [], place);
 }
 
 async function applyScenario(
@@ -659,6 +713,13 @@ async function apply(projectId: string, planned: Planned[], warnings: Warning[])
     const { item } = piece;
     if (piece.action === "SKIP") continue;
     const ref = piece.action === "COPY" ? freeRef(item.kind, piece.ref, taken) : piece.ref;
+    const place: Place = {
+      projectId,
+      item: `${item.kind}:${ref}`,
+      replace: piece.action === "REPLACE",
+      renames,
+      warnings,
+    };
     try {
       switch (item.kind) {
         case "connection":
@@ -668,16 +729,16 @@ async function apply(projectId: string, planned: Planned[], warnings: Warning[])
           }
           break;
         case "resource":
-          await applyResource(base, piece, item, ref, renames);
+          await applyResource(base, piece, item, ref, renames, place);
           break;
         case "endpoint":
           await applyEndpoint(base, piece, item.spec, ref.slice(ref.indexOf(" ") + 1));
           break;
         case "stream":
-          await applyStream(base, projectId, piece, item.spec, ref, renames, warnings);
+          await applyStream(base, piece, item.spec, ref, renames, place);
           break;
         case "webhook":
-          await applyWebhook(base, projectId, piece, item.spec, ref, renames);
+          await applyWebhook(base, projectId, piece, item.spec, ref, renames, place);
           break;
         case "scenario":
           await applyScenario(base, projectId, piece, item.spec, ref, renames, warnings);
@@ -718,7 +779,9 @@ async function importBody(request: Request) {
     )
     .response();
   if (invalid) return invalid;
-  const parsed = parseDocument(body.content ?? "");
+  const parsed = parseDocument(body.content ?? "", (raw) =>
+    isAsyncApi(raw) ? fromAsyncApi(raw) : null,
+  );
   if (!parsed.ok) {
     return problem(
       400,
@@ -733,7 +796,7 @@ async function importBody(request: Request) {
 
 /** The project's settings as one more piece: replaced or left as they are, never copied. */
 function settingsItem(document: PortableDocument, action: ImportAction | undefined, done: boolean) {
-  if (document.kind !== "project") return [];
+  if (document.kind !== "project" || !document.spec.settings) return [];
   const chosen = action === "REPLACE" ? "REPLACE" : "SKIP";
   return [
     {
@@ -758,6 +821,7 @@ export const portabilityHandlers = [
     const format = body.format === "YAML" ? "YAML" : "JSON";
     const records = body.records ?? true;
     const warnings: Warning[] = [];
+    if (body.standard === "ASYNCAPI") return asyncApiExport(project, body.items ?? null, format);
     let document: PortableDocument;
     let name: string;
     if (!body.items) {
@@ -843,7 +907,7 @@ export const portabilityHandlers = [
           })
         : {}),
     });
-    if (spec) await call("PUT", `/api/projects/${created.id}/settings`, spec.settings);
+    if (spec?.settings) await call("PUT", `/api/projects/${created.id}/settings`, spec.settings);
     const warnings: Warning[] = [];
     const planned = plan(created.id, pieces, body.actions ?? {});
     await apply(created.id, planned, warnings);
@@ -868,7 +932,7 @@ export const portabilityHandlers = [
     const warnings: Warning[] = [];
     if (!body.preview) {
       const settings = actions[SETTINGS_KEY];
-      if (document.kind === "project" && settings === "REPLACE") {
+      if (document.kind === "project" && document.spec.settings && settings === "REPLACE") {
         await call("PUT", `/api/projects/${project.id}/settings`, document.spec.settings);
       }
       await apply(project.id, planned, warnings);
@@ -885,3 +949,32 @@ export const portabilityHandlers = [
     });
   }),
 ];
+
+/** The project's streams, or those among the pieces, as an AsyncAPI 3.0 document. */
+function asyncApiExport(
+  project: StoredProject,
+  items: { kind: string; id: string }[] | null,
+  format: "JSON" | "YAML",
+) {
+  const wanted = items && new Set(items.filter((item) => item.kind === "stream").map((i) => i.id));
+  const streams = of(db.state.streams, project.id).filter(
+    (stream) => !wanted || wanted.has(stream.id),
+  );
+  if (streams.length === 0) return notFound("Stream");
+  const document = toAsyncApi(
+    project,
+    {
+      host: globalThis.location.host,
+      pathname: `/m/${project.publicId}`,
+      secure: globalThis.location.protocol === "https:",
+    },
+    streams,
+  );
+  const [only] = streams;
+  const name = streams.length === 1 && only ? only.name : project.name;
+  return HttpResponse.json({
+    filename: fileNameOf(name, format, "asyncapi"),
+    content: serializeDocument(document, format),
+    warnings: [],
+  });
+}

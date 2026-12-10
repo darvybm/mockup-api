@@ -19,8 +19,8 @@ export const COMPRESSIONS: readonly DestinationCompression[] = [
 
 export const connectionKeys = {
   list: (projectId: string) => ["projects", "connections", projectId] as const,
-  destinations: (projectId: string, streamId: string) =>
-    ["projects", "destinations", projectId, streamId] as const,
+  destinations: (projectId: string, owner: { kind: string; id: string }) =>
+    ["projects", "destinations", projectId, owner.kind, owner.id] as const,
 };
 
 /** The project's saved connections, newest first. */
@@ -86,64 +86,128 @@ export function useTestConnection(projectId: string) {
   });
 }
 
-/** Where a stream's events are also sent. Refreshes on its own while the tab is open. */
-export function useDestinations(projectId: string, streamId: string) {
+/** What a destination sends: a stream's events, a resource's changes or a webhook's deliveries. */
+export interface DestinationOwner {
+  kind: "stream" | "resource" | "webhook";
+  id: string;
+}
+
+export type RecordChange = Schemas["RecordChange"];
+export const RECORD_CHANGES: readonly RecordChange[] = ["CREATED", "UPDATED", "DELETED"];
+
+const listCall = (projectId: string, owner: DestinationOwner) => {
+  switch (owner.kind) {
+    case "stream":
+      return api.GET("/api/projects/{projectId}/streams/{streamId}/destinations", {
+        params: { path: { projectId, streamId: owner.id } },
+      });
+    case "resource":
+      return api.GET("/api/projects/{projectId}/resources/{resourceId}/destinations", {
+        params: { path: { projectId, resourceId: owner.id } },
+      });
+    default:
+      return api.GET("/api/projects/{projectId}/webhooks/{webhookId}/destinations", {
+        params: { path: { projectId, webhookId: owner.id } },
+      });
+  }
+};
+
+const createCall = (projectId: string, owner: DestinationOwner, body: DestinationRequest) => {
+  switch (owner.kind) {
+    case "stream":
+      return api.POST("/api/projects/{projectId}/streams/{streamId}/destinations", {
+        params: { path: { projectId, streamId: owner.id } },
+        body,
+      });
+    case "resource":
+      return api.POST("/api/projects/{projectId}/resources/{resourceId}/destinations", {
+        params: { path: { projectId, resourceId: owner.id } },
+        body,
+      });
+    default:
+      return api.POST("/api/projects/{projectId}/webhooks/{webhookId}/destinations", {
+        params: { path: { projectId, webhookId: owner.id } },
+        body,
+      });
+  }
+};
+
+const updateCall = (
+  projectId: string,
+  owner: DestinationOwner,
+  id: string,
+  body: DestinationRequest,
+) => {
+  switch (owner.kind) {
+    case "stream":
+      return api.PUT("/api/projects/{projectId}/streams/{streamId}/destinations/{id}", {
+        params: { path: { projectId, streamId: owner.id, id } },
+        body,
+      });
+    case "resource":
+      return api.PUT("/api/projects/{projectId}/resources/{resourceId}/destinations/{id}", {
+        params: { path: { projectId, resourceId: owner.id, id } },
+        body,
+      });
+    default:
+      return api.PUT("/api/projects/{projectId}/webhooks/{webhookId}/destinations/{id}", {
+        params: { path: { projectId, webhookId: owner.id, id } },
+        body,
+      });
+  }
+};
+
+const deleteCall = (projectId: string, owner: DestinationOwner, id: string) => {
+  switch (owner.kind) {
+    case "stream":
+      return api.DELETE("/api/projects/{projectId}/streams/{streamId}/destinations/{id}", {
+        params: { path: { projectId, streamId: owner.id, id } },
+      });
+    case "resource":
+      return api.DELETE("/api/projects/{projectId}/resources/{resourceId}/destinations/{id}", {
+        params: { path: { projectId, resourceId: owner.id, id } },
+      });
+    default:
+      return api.DELETE("/api/projects/{projectId}/webhooks/{webhookId}/destinations/{id}", {
+        params: { path: { projectId, webhookId: owner.id, id } },
+      });
+  }
+};
+
+/** Where a stream's events, a resource's changes or a webhook's deliveries are also sent. */
+export function useDestinations(projectId: string, owner: DestinationOwner) {
   return useQuery({
-    queryKey: connectionKeys.destinations(projectId, streamId),
-    queryFn: () =>
-      request(
-        api.GET("/api/projects/{projectId}/streams/{streamId}/destinations", {
-          params: { path: { projectId, streamId } },
-        }),
-      ),
+    queryKey: connectionKeys.destinations(projectId, owner),
+    queryFn: () => request(listCall(projectId, owner)),
+    // Refreshes on its own while it is on screen, so the counters move.
     refetchInterval: 5000,
   });
 }
 
-/** Creates a destination, or edits it when an id is given. */
-export function useSaveDestination(projectId: string, streamId: string) {
+function useRefreshDestinations(projectId: string, owner: DestinationOwner) {
   const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: connectionKeys.destinations(projectId, owner) }),
+      queryClient.invalidateQueries({ queryKey: connectionKeys.list(projectId) }),
+    ]);
+}
+
+/** Creates a destination, or edits it when an id is given. */
+export function useSaveDestination(projectId: string, owner: DestinationOwner) {
+  const refresh = useRefreshDestinations(projectId, owner);
   return useMutation({
     mutationFn: ({ id, body }: { id?: string; body: DestinationRequest }) =>
-      id
-        ? request(
-            api.PUT("/api/projects/{projectId}/streams/{streamId}/destinations/{id}", {
-              params: { path: { projectId, streamId, id } },
-              body,
-            }),
-          )
-        : request(
-            api.POST("/api/projects/{projectId}/streams/{streamId}/destinations", {
-              params: { path: { projectId, streamId } },
-              body,
-            }),
-          ),
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: connectionKeys.destinations(projectId, streamId),
-        }),
-        queryClient.invalidateQueries({ queryKey: connectionKeys.list(projectId) }),
-      ]),
+      request(id ? updateCall(projectId, owner, id, body) : createCall(projectId, owner, body)),
+    onSuccess: refresh,
   });
 }
 
-export function useDeleteDestination(projectId: string, streamId: string) {
-  const queryClient = useQueryClient();
+export function useDeleteDestination(projectId: string, owner: DestinationOwner) {
+  const refresh = useRefreshDestinations(projectId, owner);
   return useMutation({
-    mutationFn: (id: string) =>
-      request(
-        api.DELETE("/api/projects/{projectId}/streams/{streamId}/destinations/{id}", {
-          params: { path: { projectId, streamId, id } },
-        }),
-      ),
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: connectionKeys.destinations(projectId, streamId),
-        }),
-        queryClient.invalidateQueries({ queryKey: connectionKeys.list(projectId) }),
-      ]),
+    mutationFn: (id: string) => request(deleteCall(projectId, owner, id)),
+    onSuccess: refresh,
   });
 }
 
@@ -159,5 +223,6 @@ export function toDestinationRequest(destination: Destination): DestinationReque
     batchIntervalMs: destination.batchIntervalMs,
     compression: destination.compression,
     applyChaos: destination.applyChaos,
+    operations: destination.operations ?? null,
   };
 }

@@ -52,6 +52,7 @@ export function PortabilitySection({ project }: { project: Project }) {
         title={t("portability.export.projectTitle")}
         items={null}
         withRecords
+        asyncApi
       />
       <ImportDialog projectId={project.id} open={dialog === "import"} onOpenChange={close} />
     </SettingsSection>

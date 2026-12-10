@@ -25,7 +25,7 @@ export const PRESET_GROUPS: readonly {
   key: "data" | "network" | "access" | "mixed";
   presets: readonly ScenarioPreset[];
 }[] = [
-  { key: "data", presets: ["NEW_USER", "BULK_DATA", "SPARSE_DATA"] },
+  { key: "data", presets: ["EMPTY_DATA", "BULK_DATA", "SPARSE_DATA"] },
   {
     key: "network",
     presets: ["SLOW_NETWORK", "FLAKY_SERVER", "SERVER_DOWN", "OFFLINE", "RATE_LIMITED"],
@@ -169,7 +169,7 @@ export function toUpdate(scenario: Scenario): ScenarioUpdate {
   };
 }
 
-/** Header value from a name: "Usuario nuevo" gives "usuario-nuevo". */
+/** Header value from a name: "Sin datos" gives "sin-datos". */
 export const slugify = (name: string) =>
   name
     .normalize("NFD")

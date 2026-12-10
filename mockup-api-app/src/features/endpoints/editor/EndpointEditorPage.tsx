@@ -26,6 +26,7 @@ import { toast } from "@/components/ui/toast";
 import { ExportDialog } from "@/features/portability/ExportDialog";
 import { useProject } from "@/features/projects/api";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
+import { ScenarioNotice } from "@/features/scenarios/ScenarioNotice";
 
 import { useCreateEndpoint, useEndpoint, useUpdateEndpoint } from "../api";
 import type { SnippetAuth } from "../request-snippet";
@@ -339,6 +340,15 @@ function EndpointForm({
             </div>
           </div>
         </div>
+
+        {endpointId && (
+          <ScenarioNotice
+            projectId={projectId}
+            module="endpoints"
+            endpointId={endpointId}
+            responseName={(id) => values.find((response) => response.uid === id)?.name}
+          />
+        )}
 
         {generalError && <Alert tone="danger">{generalError}</Alert>}
 

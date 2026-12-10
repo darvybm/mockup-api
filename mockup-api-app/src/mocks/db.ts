@@ -52,10 +52,33 @@ function withSession(seed: MockState, old: Partial<MockState>): MockState {
 /** Saved data from before streams had event types and states, filled in with their defaults. */
 function normalized(saved: MockState): MockState {
   saved.snapshots ??= [];
+  saved.sequences ??= [];
   saved.connections ??= [];
   saved.destinations ??= [];
   // Scenarios saved before they had parts are dropped; a first visit seeds new ones.
   saved.scenarios = (saved.scenarios ?? []).filter((scenario) => Array.isArray(scenario.endpoints));
+  // "Usuario nuevo" became "Sin datos": the old preset and its seeded name follow.
+  for (const scenario of saved.scenarios) {
+    if ((scenario.preset as string | null) !== "NEW_USER") continue;
+    scenario.preset = "EMPTY_DATA";
+    if (scenario.name === "Usuario nuevo") {
+      scenario.name = "Sin datos";
+      scenario.slug = "sin-datos";
+    }
+  }
+  // Destinations used to belong to streams only.
+  for (const destination of saved.destinations) {
+    const old = destination as typeof destination & { streamId?: string };
+    if (old.streamId && !destination.ownerId) {
+      destination.ownerKind = "stream";
+      destination.ownerId = old.streamId;
+      delete old.streamId;
+    }
+  }
+  for (const project of saved.projects) {
+    project.settings.autoSnapshots ??= true;
+    project.settings.autoSnapshotsKeep ??= 10;
+  }
   for (const stream of saved.streams) {
     stream.emitter.states ??= [];
     stream.fieldStates ??= {};

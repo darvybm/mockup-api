@@ -9,6 +9,7 @@ import {
   IconShield,
   IconWarning,
   NavProjects,
+  NavSnapshots,
   TabBehavior,
 } from "@/components/icons";
 import { Alert } from "@/components/ui/Alert";
@@ -25,6 +26,7 @@ import { MockUrlSection } from "./MockUrlSection";
 import { PortabilitySection } from "./PortabilitySection";
 import { ResponsesSection } from "./ResponsesSection";
 import { SettingsIndex } from "./SettingsIndex";
+import { SnapshotsSection } from "./SnapshotsSection";
 
 const SECTIONS = [
   { id: "general", icon: NavProjects },
@@ -33,6 +35,7 @@ const SECTIONS = [
   { id: "responses", icon: TabBehavior },
   { id: "cors", icon: IconGlobe },
   { id: "connections", icon: IconServer },
+  { id: "snapshots", icon: NavSnapshots },
   { id: "portability", icon: IconDownload },
   { id: "danger", icon: IconWarning },
 ] as const;
@@ -97,6 +100,7 @@ export function ProjectSettingsPage() {
             <ResponsesSection project={project.data} />
             <CorsSection project={project.data} />
             <ConnectionsSection projectId={project.data.id} />
+            <SnapshotsSection project={project.data} />
             <PortabilitySection project={project.data} />
             <DangerSection project={project.data} />
           </div>

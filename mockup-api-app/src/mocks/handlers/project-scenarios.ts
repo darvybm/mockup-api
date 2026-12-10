@@ -19,6 +19,7 @@ import {
 import type { StoredProject, StoredScenario } from "../types";
 import { ownedProject } from "./projects";
 import { MAX_RECORDS } from "./resource-records";
+import { stopSequences, syncSequences } from "./scenario-sequences";
 
 type ScenarioTemplate = Schemas["ScenarioTemplate"];
 type ScenarioPreset = Schemas["ScenarioPreset"];
@@ -130,7 +131,7 @@ function presetParts(projectId: string, preset: ScenarioPreset | null): Parts {
     return made instanceof Response ? null : made;
   };
   switch (preset) {
-    case "NEW_USER":
+    case "EMPTY_DATA":
       parts.data = data("EMPTY");
       break;
     case "BULK_DATA":
@@ -278,7 +279,7 @@ function seedOnce(project: StoredProject) {
   globalThis.localStorage?.setItem(key, "1");
   if (ofProject(project.id).length > 0) return;
   const seeds: [string, string, ScenarioPreset, number][] = [
-    ["Usuario nuevo", "usuario-nuevo", "NEW_USER", 6],
+    ["Sin datos", "sin-datos", "EMPTY_DATA", 6],
     ["Servidor inestable", "servidor-inestable", "FLAKY_SERVER", 4],
     ["Sesión caducada", "sesion-caducada", "EXPIRED_TOKEN", 2],
     ["Día de rebajas", "dia-de-rebajas", "SALE_DAY", 1],
@@ -307,6 +308,7 @@ const recentRequests = new Map<string, number[]>();
  * else the project's active one. Counts the request for the rate limit.
  */
 export function scenarioFor(project: StoredProject, request: Request) {
+  syncSequences(project.id);
   const asked = request.headers.get("X-Mockup-Scenario")?.trim().toLowerCase();
   const scenario = asked
     ? ofProject(project.id).find((candidate) => candidate.slug === asked)
@@ -324,6 +326,7 @@ export const projectScenarioHandlers = [
     const project = projectOf(params.projectId);
     if (project instanceof Response) return project;
     seedOnce(project);
+    syncSequences(project.id);
     return HttpResponse.json(
       ofProject(project.id)
         .toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
@@ -361,6 +364,7 @@ export const projectScenarioHandlers = [
     const project = projectOf(params.projectId);
     if (project instanceof Response) return project;
     for (const scenario of ofProject(project.id)) scenario.active = false;
+    stopSequences(project.id);
     db.commit();
     return noContent();
   }),
@@ -399,6 +403,8 @@ export const projectScenarioHandlers = [
     for (const scenario of ofProject(found.project.id)) {
       scenario.active = scenario.id === found.scenario.id;
     }
+    // Switching by hand takes over from a running sequence.
+    stopSequences(found.project.id);
     db.commit();
     return HttpResponse.json(toResponse(found.scenario));
   }),

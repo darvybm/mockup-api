@@ -2,6 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, request, type Schemas } from "@/lib/api/client";
 
+/**
+ * Response header with the id of the snapshot taken just before a change to the records, so the
+ * change can be undone. A real server also lists it in Access-Control-Expose-Headers.
+ */
+export const SNAPSHOT_HEADER = "X-Mockup-Snapshot";
+
+/** Most automatic snapshots a project keeps; the oldest go first. */
+export const MAX_AUTO_SNAPSHOTS = 10;
+
 export type SnapshotSummary = Schemas["SnapshotSummaryResponse"];
 export type SnapshotAction = Schemas["SnapshotAction"];
 export type SnapshotFile = Schemas["SnapshotFile"];

@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 
 import type { Schemas } from "@/lib/api/client";
+import { MAX_AUTO_SNAPSHOTS } from "@/features/snapshots/api";
 
 import { db } from "../db";
 import {
@@ -25,8 +26,6 @@ type SnapshotFile = Schemas["SnapshotFile"];
 const PATH = "/api/projects/:projectId/snapshots";
 /** Most snapshots a project keeps, counting both kinds. */
 export const MAX_SNAPSHOTS = 30;
-/** Automatic snapshots kept per project: the oldest go first. */
-export const MAX_AUTO_SNAPSHOTS = 10;
 const NAME_MAX = 80;
 const DAY = 86_400_000;
 
@@ -83,7 +82,10 @@ function store(
   const autos = db.state.snapshots.filter(
     (candidate) => candidate.projectId === projectId && candidate.kind === "AUTO",
   );
-  for (const old of autos.slice(MAX_AUTO_SNAPSHOTS)) remove(old);
+  const keep =
+    db.state.projects.find((project) => project.id === projectId)?.settings.autoSnapshotsKeep ??
+    MAX_AUTO_SNAPSHOTS;
+  for (const old of autos.slice(keep)) remove(old);
   db.commit();
   return snapshot;
 }
@@ -95,9 +97,11 @@ function remove(snapshot: StoredSnapshot) {
 
 /**
  * Takes a snapshot of the project before an action that replaces or deletes records, so it can
- * be undone. The record handlers call it.
+ * be undone, unless the project turned them off. The record handlers call it.
  */
 export function autoSnapshot(projectId: string, action: SnapshotAction, target: string) {
+  const project = db.state.projects.find((candidate) => candidate.id === projectId);
+  if (project && !project.settings.autoSnapshots) return null;
   return store(projectId, target, currentData(projectId), {
     kind: "AUTO",
     action,
@@ -251,7 +255,7 @@ export const snapshotHandlers = [
       restoredRecords += resource.records.length;
     }
     db.commit();
-    return HttpResponse.json({ restoredRecords, backup: toSummary(backup) });
+    return HttpResponse.json({ restoredRecords, backup: backup ? toSummary(backup) : null });
   }),
 
   http.get(`${PATH}/:id/compare`, async ({ params }) => {

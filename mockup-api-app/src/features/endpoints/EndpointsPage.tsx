@@ -32,6 +32,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { InDevelopment } from "@/features/landing/InDevelopment";
 import { ImportDialog } from "@/features/portability/ImportDialog";
 import { mockBaseUrl, useProject } from "@/features/projects/api";
+import { ScenarioNotice } from "@/features/scenarios/ScenarioNotice";
 
 import { HTTP_METHODS, useEndpoints, type EndpointSummary, type HttpMethod } from "./api";
 import { MethodFilter } from "./MethodFilter";
@@ -221,6 +222,8 @@ export function EndpointsPage() {
           )}
         </div>
       </div>
+
+      <ScenarioNotice projectId={projectId} module="endpoints" />
 
       {endpoints.isPending ? (
         <div className="flex flex-col gap-3">

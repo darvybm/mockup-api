@@ -4,7 +4,7 @@ import PresetBulk from "~icons/solar/layers-minimalistic-linear";
 import PresetExpired from "~icons/solar/shield-warning-linear";
 import PresetFlaky from "~icons/solar/cloud-bolt-linear";
 import PresetLoggedOut from "~icons/solar/user-block-rounded-linear";
-import PresetNewUser from "~icons/solar/user-plus-rounded-linear";
+import PresetEmpty from "~icons/solar/inbox-linear";
 import PresetOffline from "~icons/solar/plug-circle-linear";
 import PresetRateLimited from "~icons/solar/hourglass-linear";
 import PresetSale from "~icons/solar/sale-linear";
@@ -19,7 +19,7 @@ type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 /** What each ready-made scenario looks like in the picker; null is starting from nothing. */
 export const PRESET_ICONS: Record<ScenarioPreset, Icon> & { blank: Icon } = {
   blank: PresetBlank,
-  NEW_USER: PresetNewUser,
+  EMPTY_DATA: PresetEmpty,
   BULK_DATA: PresetBulk,
   SPARSE_DATA: PresetSparse,
   SLOW_NETWORK: PresetSlow,

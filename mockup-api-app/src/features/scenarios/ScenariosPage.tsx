@@ -24,6 +24,7 @@ import {
 } from "./api";
 import { ActiveScenarioCard, ScenarioCard, type ScenarioIntent } from "./ScenarioCards";
 import { NewScenarioDialog, RenameScenarioDialog } from "./ScenarioDialogs";
+import { SequencesSection } from "./SequencesSection";
 
 type Open = { intent: "rename" | "delete"; scenario: Scenario } | null;
 
@@ -188,6 +189,7 @@ export function ScenariosPage() {
               )}
             </section>
           )}
+          <SequencesSection projectId={projectId} scenarios={all} />
         </>
       )}
 

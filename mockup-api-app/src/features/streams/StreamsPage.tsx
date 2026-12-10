@@ -13,6 +13,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ImportButton } from "@/features/portability/ImportButton";
 import { useResources } from "@/features/resources/api";
+import { ScenarioNotice } from "@/features/scenarios/ScenarioNotice";
 
 import { useStreams, type StreamSummary } from "./api";
 import { NewStreamDialog } from "./NewStreamDialog";
@@ -144,6 +145,8 @@ export function StreamsPage() {
           </div>
         </div>
       </div>
+
+      <ScenarioNotice projectId={projectId} module="streams" />
 
       {streams.isPending ? (
         <div className="flex flex-col gap-3">
