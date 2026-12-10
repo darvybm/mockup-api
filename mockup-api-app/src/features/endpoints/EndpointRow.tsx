@@ -6,6 +6,7 @@ import {
   IconCode,
   IconCopy,
   IconDelete,
+  IconDownload,
   IconDuplicate,
   IconMore,
   IconPlay,
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/DropdownMenu";
 import { Switch } from "@/components/ui/Switch";
 import { toast } from "@/components/ui/toast";
+import { ExportDialog } from "@/features/portability/ExportDialog";
 import { mockBaseUrl } from "@/features/projects/api";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/relative-time";
@@ -68,6 +70,7 @@ export function EndpointRow({
   const remove = useDeleteEndpoint(projectId);
   const copySnippet = useCopySnippet();
   const [confirming, setConfirming] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const route = `${endpoint.method} ${endpoint.pathTemplate}`;
   const off = !endpoint.enabled || expired;
 
@@ -203,6 +206,9 @@ export function EndpointRow({
           >
             {t("endpoints.duplicate")}
           </DropdownMenuItem>
+          <DropdownMenuItem icon={<IconDownload />} onSelect={() => setExporting(true)}>
+            {t("portability.menuExport")}
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             tone="danger"
@@ -213,6 +219,14 @@ export function EndpointRow({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <ExportDialog
+        projectId={projectId}
+        open={exporting}
+        onOpenChange={setExporting}
+        title={t("portability.export.title", { name: route })}
+        items={[{ kind: "endpoint", id: endpoint.id }]}
+      />
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent

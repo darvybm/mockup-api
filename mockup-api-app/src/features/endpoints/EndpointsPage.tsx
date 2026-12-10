@@ -7,6 +7,7 @@ import {
   IconPlus,
   IconSort,
   IconStartImport,
+  IconUpload,
   IllustrationRoute,
   IllustrationSearch,
 } from "@/components/icons";
@@ -29,6 +30,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { InDevelopment } from "@/features/landing/InDevelopment";
+import { ImportDialog } from "@/features/portability/ImportDialog";
 import { mockBaseUrl, useProject } from "@/features/projects/api";
 
 import { HTTP_METHODS, useEndpoints, type EndpointSummary, type HttpMethod } from "./api";
@@ -73,6 +75,7 @@ export function EndpointsPage() {
   const usage = useProjectUsage(projectId);
   const endpoints = useEndpoints(projectId);
   const [params, setParams] = useSearchParams();
+  const [importing, setImporting] = useState(false);
   const [query, setQuery] = useState("");
   const search = useDeferredValue(query);
   // Read once: whether an endpoint has expired does not need to tick while the page is open.
@@ -173,6 +176,9 @@ export function EndpointsPage() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel>{t("endpoints.import.from")}</DropdownMenuLabel>
+        <DropdownMenuItem icon={<IconUpload />} onSelect={() => setImporting(true)}>
+          {t("endpoints.import.mockupapi")}
+        </DropdownMenuItem>
         {IMPORTS.map((source) => (
           <DropdownMenuItem key={source} disabled>
             <span className="flex-1">{t(`endpoints.import.${source}`)}</span>
@@ -346,6 +352,7 @@ export function EndpointsPage() {
           />
         )}
       </Dialog>
+      <ImportDialog projectId={projectId} open={importing} onOpenChange={setImporting} />
     </div>
   );
 }

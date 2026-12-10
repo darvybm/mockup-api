@@ -41,10 +41,12 @@
     "react-router": "^8.5.3",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
+    "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
+    "@iconify-json/simple-icons": "^1.2.106",
     "@iconify-json/solar": "^1.2.18",
     "@iconify-json/tabler": "^1.2.49",
     "@svgr/core": "^8.1.0",

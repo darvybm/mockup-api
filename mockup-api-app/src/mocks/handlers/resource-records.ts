@@ -16,6 +16,7 @@ import {
 import { generateRecords, type IdsOf } from "../resource-data";
 import type { StoredResource } from "../types";
 import { ownedProject } from "./projects";
+import { autoSnapshot } from "./snapshots";
 
 type ResourceRecord = Schemas["ResourceRecord"];
 
@@ -189,6 +190,7 @@ export const resourceRecordHandlers = [
     const body = await readJson<Partial<Schemas["DeleteRecordsRequest"]>>(request);
     if (body instanceof Response) return body;
     const ids = new Set((body.ids ?? []).map(String));
+    if (ids.size > 0) autoSnapshot(resource.projectId, "DELETE_RECORDS", resource.name);
     resource.records = resource.records.filter((record) => !ids.has(keyOf(resource, record)));
     touch(resource);
     return noContent();
@@ -203,6 +205,7 @@ export const resourceRecordHandlers = [
     if (!Number.isInteger(count) || count < 0 || count > MAX_RECORDS) {
       return businessRule(`count must be between 0 and ${MAX_RECORDS}`);
     }
+    autoSnapshot(resource.projectId, "REGENERATE", resource.name);
     resource.records = generateRecords(resource.fields, count, idsIn(resource.projectId));
     touch(resource);
     return HttpResponse.json(toDetail(resource));
@@ -216,6 +219,7 @@ export const resourceRecordHandlers = [
     if (body instanceof Response) return body;
     const problem = validList(resource, body);
     if (problem) return businessRule(problem);
+    autoSnapshot(resource.projectId, "IMPORT", resource.name);
     resource.records = body as ResourceRecord[];
     touch(resource);
     return HttpResponse.json(toDetail(resource));

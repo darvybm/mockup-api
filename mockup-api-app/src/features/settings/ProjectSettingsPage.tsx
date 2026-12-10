@@ -2,8 +2,10 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
 import {
+  IconDownload,
   IconGlobe,
   IconLink,
+  IconServer,
   IconShield,
   IconWarning,
   NavProjects,
@@ -15,10 +17,12 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useProject } from "@/features/projects/api";
 
 import { AuthSection } from "./AuthSection";
+import { ConnectionsSection } from "./ConnectionsSection";
 import { CorsSection } from "./CorsSection";
 import { DangerSection } from "./DangerSection";
 import { GeneralSection } from "./GeneralSection";
 import { MockUrlSection } from "./MockUrlSection";
+import { PortabilitySection } from "./PortabilitySection";
 import { ResponsesSection } from "./ResponsesSection";
 import { SettingsIndex } from "./SettingsIndex";
 
@@ -28,6 +32,8 @@ const SECTIONS = [
   { id: "auth", icon: IconShield },
   { id: "responses", icon: TabBehavior },
   { id: "cors", icon: IconGlobe },
+  { id: "connections", icon: IconServer },
+  { id: "portability", icon: IconDownload },
   { id: "danger", icon: IconWarning },
 ] as const;
 
@@ -90,6 +96,8 @@ export function ProjectSettingsPage() {
             <AuthSection project={project.data} />
             <ResponsesSection project={project.data} />
             <CorsSection project={project.data} />
+            <ConnectionsSection projectId={project.data.id} />
+            <PortabilitySection project={project.data} />
             <DangerSection project={project.data} />
           </div>
         </div>

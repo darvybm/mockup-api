@@ -13,6 +13,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useResources } from "@/features/resources/api";
 import { useStreams } from "@/features/streams/api";
+import { ImportButton } from "@/features/portability/ImportButton";
 
 import { useWebhooks, type WebhookSummary } from "./api";
 import { NewWebhookDialog } from "./NewWebhookDialog";
@@ -150,7 +151,10 @@ export function WebhooksPage() {
           <h1 className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
             {t("nav.webhooks")}
           </h1>
-          {all.length > 0 && newButton}
+          <div className="flex items-center gap-2">
+            <ImportButton projectId={projectId} />
+            {all.length > 0 && newButton}
+          </div>
         </div>
       </div>
 

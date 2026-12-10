@@ -11,12 +11,19 @@ import {
 import { useTranslation } from "react-i18next";
 import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react-router";
 
-import { IconArrowLeft, IconPlay, IconSave } from "@/components/icons";
+import { IconArrowLeft, IconDownload, IconMore, IconPlay, IconSave } from "@/components/icons";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent } from "@/components/ui/Dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/toast";
+import { ExportDialog } from "@/features/portability/ExportDialog";
 import { useProject } from "@/features/projects/api";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 
@@ -122,6 +129,7 @@ function EndpointForm({
   });
   const responses = useFieldArray({ control: form.control, name: "responses" });
   const [selected, setSelected] = useState(0);
+  const [exporting, setExporting] = useState(false);
   // The live test drawer lives in the URL (?test=1), so the list can open it directly.
   const [searchParams, setSearchParams] = useSearchParams();
   const testing = searchParams.get("test") === "1";
@@ -298,6 +306,21 @@ function EndpointForm({
                 <IconPlay className="size-4" aria-hidden />
                 {t("editor.test.open")}
               </Button>
+              {endpointId && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    aria-label={t("common.moreActions")}
+                    className="grid size-10 place-items-center rounded-xl text-fg-muted transition-colors hover:bg-subtle hover:text-fg data-[state=open]:bg-subtle"
+                  >
+                    <IconMore className="size-5" aria-hidden />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-52">
+                    <DropdownMenuItem icon={<IconDownload />} onSelect={() => setExporting(true)}>
+                      {t("portability.menuExport")}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
               <button
                 type="submit"
                 disabled={saving}
@@ -377,6 +400,17 @@ function EndpointForm({
         </div>
       </form>
 
+      {endpointId && (
+        <ExportDialog
+          projectId={projectId}
+          open={exporting}
+          onOpenChange={setExporting}
+          title={t("portability.export.title", {
+            name: `${initial.method} ${initial.pathTemplate}`,
+          })}
+          items={[{ kind: "endpoint", id: endpointId }]}
+        />
+      )}
       {endpointId && (
         <TestDrawer
           open={testing}

@@ -5,6 +5,8 @@ import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react
 
 import {
   IconArrowLeft,
+  IconDownload,
+  IconMore,
   IconPause,
   IconPlay,
   IconPulse,
@@ -22,10 +24,17 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/Dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/toast";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { ExportDialog } from "@/features/portability/ExportDialog";
 import { useResources } from "@/features/resources/api";
 import { useStreams } from "@/features/streams/api";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
@@ -183,6 +192,7 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
   const streams = useStreams(projectId).data;
   const listPath = `/app/projects/${projectId}/webhooks`;
   const [confirming, setConfirming] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const remove = useDeleteWebhook(projectId, webhook.id);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -323,6 +333,19 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
             projectId={projectId}
             onSent={() => showTab("deliveries")}
           />
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={t("common.moreActions")}
+              className="grid size-10 place-items-center rounded-xl text-fg-muted transition-colors hover:bg-subtle hover:text-fg data-[state=open]:bg-subtle"
+            >
+              <IconMore className="size-5" aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem icon={<IconDownload />} onSelect={() => setExporting(true)}>
+                {t("portability.menuExport")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <span aria-hidden className="mx-1 h-6 w-px bg-line max-sm:hidden" />
           {dirty && (
             <Tooltip content={t("editor.unsaved")} side="bottom">
@@ -466,6 +489,14 @@ function WebhookView({ webhook, projectId }: { webhook: WebhookDetail; projectId
           onDelete={() => setConfirming(true)}
         />
       )}
+
+      <ExportDialog
+        projectId={projectId}
+        open={exporting}
+        onOpenChange={setExporting}
+        title={t("portability.export.title", { name: webhook.name })}
+        items={[{ kind: "webhook", id: webhook.id }]}
+      />
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent

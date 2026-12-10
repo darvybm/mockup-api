@@ -12,6 +12,7 @@ import type { StreamSchema } from "./api";
 import { RateField } from "./RateField";
 import { NUMBER, rateOf } from "./stream-format";
 import { useWidth } from "./stream-live";
+import { StopSection } from "./StopSection";
 import {
   DAY_STEP_MINUTES,
   MAX_BURST_SECONDS,
@@ -296,6 +297,13 @@ export function RhythmTab({
               </div>
             </>
           )}
+
+          <StopSection
+            stop={rhythm.stop}
+            onChange={(stop) => set({ stop })}
+            perSecond={stats.average}
+            error={errorOf("stop")}
+          />
         </section>
 
         <section className="flex flex-col gap-5 rounded-2xl bg-surface p-5 shadow-card">

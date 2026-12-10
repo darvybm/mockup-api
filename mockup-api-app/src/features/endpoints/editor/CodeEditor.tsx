@@ -5,6 +5,7 @@ import {
   type CompletionResult,
 } from "@codemirror/autocomplete";
 import { json } from "@codemirror/lang-json";
+import { codeFolding, foldEffect } from "@codemirror/language";
 import { linter, lintGutter, type Diagnostic } from "@codemirror/lint";
 import { editorHighlight, editorTheme, errorPosition } from "./editor-theme";
 import { withoutVariables } from "./template-variables";
@@ -90,10 +91,13 @@ export function CodeViewer({
   maxHeight = "32rem",
   wrap = false,
   fill = false,
+  folded,
 }: {
   value: string;
   language: "json" | "text";
   label: string;
+  /** Ranges that start folded, such as long lists; each opens with a click. */
+  folded?: (text: string) => { from: number; to: number; label?: string }[];
   maxHeight?: string;
   /** Breaks long lines instead of scrolling sideways. */
   wrap?: boolean;
@@ -107,9 +111,31 @@ export function CodeViewer({
   ];
   if (language === "json") extensions.push(json());
   if (wrap) extensions.push(EditorView.lineWrapping);
+  // Each fold shows its own label, such as how many records it hides, instead of "…".
+  const folds = folded?.(value) ?? [];
+  const labels = new Map(folds.map((range) => [range.from, range.label ?? "…"]));
+  if (folded) {
+    extensions.push(
+      codeFolding({
+        preparePlaceholder: (_state, range) => labels.get(range.from) ?? "…",
+        placeholderDOM: (_view, onclick, prepared: string) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "cm-foldPlaceholder";
+          button.textContent = prepared;
+          button.addEventListener("click", onclick);
+          return button;
+        },
+      }),
+    );
+  }
   return (
     <CodeMirror
       value={value}
+      onCreateEditor={(view) => {
+        if (folds.length > 0)
+          view.dispatch({ effects: folds.map(({ from, to }) => foldEffect.of({ from, to })) });
+      }}
       editable={false}
       readOnly
       theme="none"

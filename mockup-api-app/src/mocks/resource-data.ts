@@ -158,7 +158,13 @@ function valueOf(field: ResourceField, index: number, idsOf: IdsOf): unknown {
   }
   if (field.generator === FIXED) return structuredClone(field.value ?? null);
   if (field.generator === ONE_OF) {
-    return field.args.length > 0 ? faker.helpers.arrayElement(field.args) : null;
+    if (field.args.length === 0) return null;
+    const { weights } = field;
+    return weights && weights.length > 0
+      ? faker.helpers.weightedArrayElement(
+          field.args.map((value, at) => ({ value, weight: Math.max(weights[at] ?? 1, 0.0001) })),
+        )
+      : faker.helpers.arrayElement(field.args);
   }
   if (field.type === "OBJECT" && !field.generator) {
     return recordOf(field.fields ?? [], index, idsOf);

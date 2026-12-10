@@ -5,6 +5,13 @@ import { seeded } from "./seeded";
 export type StreamRhythm = Schemas["StreamRhythm"];
 export type RhythmMode = Schemas["StreamRhythmMode"];
 export type RateScope = Schemas["StreamRateScope"];
+export type StreamStop = Schemas["StreamStop"];
+export type StopKind = StreamStop["kind"];
+export const STOP_KINDS = ["EVENTS", "MINUTES"] as const satisfies readonly StopKind[];
+/** The most a stop can wait: ten million events, or a day. */
+export const MAX_STOP: Record<StopKind, number> = { EVENTS: 10_000_000, MINUTES: 1440 };
+/** Where a stop starts when it is switched on. */
+export const DEFAULT_STOP: Record<StopKind, number> = { EVENTS: 1000, MINUTES: 10 };
 export const RATE_SCOPES = ["TOTAL", "PER_ENTITY"] as const satisfies readonly RateScope[];
 
 export const RHYTHM_MODES = [
@@ -31,6 +38,7 @@ export function defaultRhythm(eventsPerMinute: number): StreamRhythm {
     burstPerMinute: Math.min(MAX_PER_MINUTE, eventsPerMinute * 5),
     peakHour: 13,
     peakFactor: 3,
+    stop: null,
   };
 }
 
@@ -43,6 +51,7 @@ export type RhythmProblem =
   | "burstSeconds"
   | "burstPerMinute"
   | "peakFactor"
+  | "stop"
   | "total";
 
 const isRate = (value: number) => Number.isInteger(value) && value >= 1 && value <= MAX_PER_MINUTE;
@@ -98,6 +107,13 @@ export function rhythmProblems(eventsPerMinute: number, rhythm: StreamRhythm, en
     const length = rhythm.burstSeconds;
     if (!Number.isInteger(length) || length < 1 || length >= every) problems.add("burstSeconds");
     if (!isRate(rhythm.burstPerMinute)) problems.add("burstPerMinute");
+  }
+  const { stop } = rhythm;
+  if (
+    stop &&
+    !(Number.isInteger(stop.value) && stop.value >= 1 && stop.value <= MAX_STOP[stop.kind])
+  ) {
+    problems.add("stop");
   }
   if (rhythm.mode === "DAILY") {
     const factor = rhythm.peakFactor;

@@ -593,6 +593,7 @@ export function createSeed(): MockState {
       | "noticeSamples"
       | "replay"
       | "playback"
+      | "run"
       | "controlKey"
       | "seed"
     > & {
@@ -622,6 +623,7 @@ export function createSeed(): MockState {
       eventName: stream.eventName ?? "update",
       noticeSamples: stream.noticeSamples ?? {},
       replay: null,
+      run: null,
       seed: null,
       playback: null,
       controlKey: `ck_${faker.string.alphanumeric(24)}`,
@@ -1618,6 +1620,10 @@ export function createSeed(): MockState {
     streams,
     webhooks,
     webhookDeliveries,
+    snapshots: [],
+    scenarios: [],
+    connections: [],
+    destinations: [],
     sessionUserId: null,
   };
 }

@@ -48,6 +48,8 @@ export const editorTheme = EditorView.theme({
     color: "var(--color-fg-muted)",
     padding: "0 6px",
     borderRadius: "6px",
+    cursor: "pointer",
+    font: "inherit",
   },
   ".cm-variable": {
     backgroundColor: "var(--color-brand-soft)",

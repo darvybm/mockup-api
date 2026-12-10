@@ -6,9 +6,12 @@ import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react
 import {
   IconArrowLeft,
   IconClock,
+  IconDownload,
   IconLink,
+  IconMore,
   IconPulse,
   IconSave,
+  IconSend,
   IllustrationSearch,
   NavResources,
   NavStreams,
@@ -22,10 +25,17 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/Dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/DropdownMenu";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/toast";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { ExportDialog } from "@/features/portability/ExportDialog";
 import { useProject } from "@/features/projects/api";
 import { useResources } from "@/features/resources/api";
 import { hasFieldErrors, trimFields } from "@/features/resources/resource-fields";
@@ -44,6 +54,7 @@ import { LiveTab } from "./LiveTab";
 import { ChaosTab } from "./ChaosTab";
 import { EmitterTab } from "./EmitterTab";
 import { ConnectionTab } from "./ConnectionTab";
+import { DestinationsTab } from "./DestinationsTab";
 import { RhythmTab } from "./RhythmTab";
 import { SchemaTab } from "./SchemaTab";
 import { SettingsTab } from "./SettingsTab";
@@ -56,10 +67,20 @@ import { eventProblems, statesProblems } from "./stream-events";
 import { rhythmProblems } from "./stream-rhythm";
 import { RecordControl } from "./Recordings";
 import { ReplayPlayer } from "./ReplayPlayer";
+import { StopProgress } from "./StopProgress";
 import { ControlButton } from "./TestControl";
 import { ChannelChip, PauseButton, StatusLabel } from "./StreamParts";
 
-const TABS = ["live", "schema", "emitter", "rhythm", "chaos", "connection", "settings"] as const;
+const TABS = [
+  "live",
+  "schema",
+  "emitter",
+  "rhythm",
+  "chaos",
+  "connection",
+  "destinations",
+  "settings",
+] as const;
 type Tab = (typeof TABS)[number];
 const TAB_ICONS = {
   live: IconPulse,
@@ -68,6 +89,7 @@ const TAB_ICONS = {
   rhythm: IconClock,
   chaos: TabChaos,
   connection: IconLink,
+  destinations: IconSend,
   settings: TabSettings,
 };
 
@@ -125,6 +147,7 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
   // The path the server said another stream uses; the error goes once the path changes.
   const [takenPath, setTakenPath] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const remove = useDeleteStream(projectId, stream.id);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -346,6 +369,20 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
               );
             }}
           />
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={t("common.moreActions")}
+              className="grid size-10 place-items-center rounded-xl text-fg-muted transition-colors hover:bg-subtle hover:text-fg data-[state=open]:bg-subtle"
+            >
+              <IconMore className="size-5" aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem onSelect={() => setExporting(true)}>
+                <IconDownload className="size-4" aria-hidden />
+                {t("portability.menuExport")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <span aria-hidden className="mx-1 h-6 w-px bg-line max-sm:hidden" />
           {/* Only pending changes are worth a status; a saved page needs none. */}
           {dirty && (
@@ -418,7 +455,19 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
         <ReplayPlayer projectId={projectId} stream={stream} playback={stream.playback} />
       )}
 
+      {stream.run && stream.rhythm.stop && (
+        <StopProgress projectId={projectId} stream={stream} run={stream.run} />
+      )}
+
       {generalError && <Alert tone="danger">{generalError}</Alert>}
+
+      <ExportDialog
+        projectId={projectId}
+        open={exporting}
+        onOpenChange={setExporting}
+        title={t("portability.export.title", { name: stream.name })}
+        items={[{ kind: "stream", id: stream.id }]}
+      />
 
       <div
         role="tablist"
@@ -453,7 +502,7 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
         })}
       </div>
 
-      {(tab === "emitter" || tab === "schema") && (
+      {(tab === "emitter" || tab === "schema" || tab === "destinations") && (
         <p className="-mb-2 max-w-3xl text-sm text-fg-muted">{t(`streams.detail.intro.${tab}`)}</p>
       )}
 
@@ -461,6 +510,12 @@ function StreamView({ stream, projectId }: { stream: StreamDetail; projectId: st
         <LiveTab stream={stream} onShowClients={() => showTab("connection")} />
       ) : tab === "connection" ? (
         <ConnectionTab projectId={projectId} stream={stream} />
+      ) : tab === "destinations" ? (
+        <DestinationsTab
+          projectId={projectId}
+          stream={stream}
+          onShowClients={() => showTab("connection")}
+        />
       ) : tab === "chaos" ? (
         <ChaosTab stream={stream} schema={schema} onChange={setSchema} showErrors={showErrors} />
       ) : tab === "emitter" ? (

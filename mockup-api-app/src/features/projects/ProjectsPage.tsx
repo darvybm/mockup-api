@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import {
   IconPlus,
@@ -22,6 +22,7 @@ import { FilterPills } from "@/components/ui/FilterPills";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ImportButton } from "@/features/portability/ImportButton";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
 
@@ -66,6 +67,7 @@ export function ProjectsPage() {
   const { t } = useTranslation();
   const projects = useProjects();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const search = useDeferredValue(query);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -127,6 +129,15 @@ export function ProjectsPage() {
       />
       {t("projects.new")}
     </DialogTrigger>
+  );
+
+  const importButton = (
+    <ImportButton
+      projectId={null}
+      onImported={(response) => {
+        if (response.projectId) void navigate(`/app/projects/${response.projectId}`);
+      }}
+    />
   );
 
   return (
@@ -195,7 +206,12 @@ export function ProjectsPage() {
             icon={IllustrationFolder}
             title={t("projects.empty.title")}
             description={t("projects.empty.description")}
-            action={newButton}
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                {newButton}
+                {importButton}
+              </div>
+            }
           />
         </div>
       ) : (
@@ -273,6 +289,7 @@ export function ProjectsPage() {
                 );
               })}
             </fieldset>
+            {importButton}
             {newButton}
           </FilterBar>
 

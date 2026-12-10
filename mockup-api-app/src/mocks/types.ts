@@ -33,6 +33,23 @@ export type StoredWebhookDelivery = Omit<Schemas["WebhookDeliveryDetailResponse"
   webhookId: string;
 };
 
+/** A snapshot's details; its records are kept apart (see snapshot-store.ts), they can be large. */
+export type StoredSnapshot = Schemas["SnapshotSummaryResponse"] & { projectId: string };
+export type StoredScenario = Schemas["ScenarioResponse"] & { projectId: string };
+
+/** A connection with its secrets, which the server keeps and never sends back. */
+export type StoredConnection = Schemas["ConnectionResponse"] & {
+  projectId: string;
+  secrets: Record<string, string>;
+};
+
+/** A stream destination; `tickedAt` is when its counters were last moved forward. */
+export type StoredDestination = Schemas["DestinationResponse"] & {
+  projectId: string;
+  streamId: string;
+  tickedAt: string;
+};
+
 export interface MockState {
   users: StoredUser[];
   projects: StoredProject[];
@@ -41,6 +58,10 @@ export interface MockState {
   streams: StoredStream[];
   webhooks: StoredWebhook[];
   webhookDeliveries: StoredWebhookDelivery[];
+  snapshots: StoredSnapshot[];
+  scenarios: StoredScenario[];
+  connections: StoredConnection[];
+  destinations: StoredDestination[];
   /** Id of the signed-in user, standing in for the server session. */
   sessionUserId: string | null;
 }

@@ -18,6 +18,7 @@ import {
   RATE_SCOPES,
   RHYTHM_MODES,
   rhythmProblems,
+  STOP_KINDS,
   totalPerMinute,
   type StreamRhythm,
 } from "@/features/streams/stream-rhythm";
@@ -120,11 +121,43 @@ function playbackOf(stream: StoredStream): StoredStream["playback"] {
   return { passStartedAt: nowIso(), pass: 1, passSeconds, finished: false };
 }
 
+/** A count from zero towards the rhythm's stop, or null when it has none. */
+function runOf(stream: Pick<StoredStream, "rhythm">): StoredStream["run"] {
+  return stream.rhythm.stop ? { sent: 0, seconds: 0, countedAt: nowIso(), finished: false } : null;
+}
+
+/**
+ * Brings the count towards the stop up to now, at the stream's base rate while it runs; on
+ * reaching the stop, the stream pauses, as the server would leave it.
+ */
+function counted(stream: StoredStream) {
+  const { run } = stream;
+  const stop = stream.rhythm.stop;
+  if (!run || !stop) return;
+  const now = Date.now();
+  if (stream.status === "RUNNING" && !run.finished) {
+    const seconds = Math.max(0, (now - Date.parse(run.countedAt)) / 1000);
+    run.seconds += seconds;
+    run.sent += Math.round((seconds / 60) * totalOf(stream));
+    const reached =
+      stop.kind === "EVENTS" ? run.sent >= stop.value : run.seconds >= stop.value * 60;
+    if (reached) {
+      run.finished = true;
+      if (stop.kind === "EVENTS") run.sent = stop.value;
+      else run.seconds = stop.value * 60;
+      stream.status = "PAUSED";
+    }
+  }
+  run.countedAt = new Date(now).toISOString();
+  db.commit();
+}
+
 /**
  * Brings a replay up to now: on to the next pass when one ends, or, without loop, finished at the
  * last event with the stream paused, as the server would leave it.
  */
 function advanced(stream: StoredStream): StoredStream {
+  counted(stream);
   const { playback, replay } = stream;
   if (!playback || !replay || playback.finished || stream.status !== "RUNNING") return stream;
   const elapsed = (Date.now() - Date.parse(playback.passStartedAt)) / 1000;
@@ -272,6 +305,12 @@ const isEmitter = (value: unknown): value is StreamEmitter => {
   );
 };
 
+const isStop = (value: unknown) =>
+  value === null ||
+  (typeof value === "object" &&
+    value !== null &&
+    STOP_KINDS.some((kind) => kind === (value as { kind?: unknown }).kind) &&
+    typeof (value as { value?: unknown }).value === "number");
 const isRhythm = (value: unknown): value is StreamRhythm =>
   typeof value === "object" &&
   value !== null &&
@@ -285,7 +324,8 @@ const isRhythm = (value: unknown): value is StreamRhythm =>
     "burstPerMinute",
     "peakHour",
     "peakFactor",
-  ].every((key) => typeof (value as Record<string, unknown>)[key] === "number");
+  ].every((key) => typeof (value as Record<string, unknown>)[key] === "number") &&
+  isStop((value as { stop?: unknown }).stop);
 const arg = (field: ResourceField, index: number, fallback: number) => {
   const value = field.args[index];
   return typeof value === "number" ? value : fallback;
@@ -508,6 +548,7 @@ export const streamHandlers = [
     const stream = streamOf(params);
     if (stream instanceof Response) return stream;
     stream.playback = playbackOf(stream);
+    stream.run = runOf(stream);
     stream.status = "RUNNING";
     db.commit();
     return HttpResponse.json(detailOf(stream));
@@ -728,6 +769,7 @@ export const streamHandlers = [
       replay: null,
       seed: null,
       playback: null,
+      run: null,
       controlKey: newControlKey(),
       chartField: template ? template.chartField : null,
       unit: template ? template.unit : null,
@@ -991,7 +1033,10 @@ export const streamHandlers = [
     stream.chartField = charted ? charted.name : null;
     // A unit goes with a charted field; a count of events has none.
     stream.unit = charted ? body.unit?.trim() || null : null;
+    const stopBefore = JSON.stringify(stream.rhythm.stop);
     stream.rhythm = isRhythm(body.rhythm) ? body.rhythm : stream.rhythm;
+    // A new stop counts from now; the same one keeps its count.
+    if (JSON.stringify(stream.rhythm.stop) !== stopBefore) stream.run = runOf(stream);
     stream.chaos = isChaos(body.chaos) ? body.chaos : stream.chaos;
     stream.seed = body.seed ?? null;
     stream.eventsPerMinute = body.eventsPerMinute ?? stream.eventsPerMinute;
@@ -1078,6 +1123,9 @@ export const streamHandlers = [
     // Resuming a replay that ended plays it again from its first event.
     if (body.status === "RUNNING" && stream.playback?.finished)
       stream.playback = playbackOf(stream);
+    // Counted up to the change, so paused time is left out; one that reached its stop starts over.
+    counted(stream);
+    if (body.status === "RUNNING" && stream.run?.finished) stream.run = runOf(stream);
     stream.status = body.status;
     stream.updatedAt = nowIso();
     db.commit();

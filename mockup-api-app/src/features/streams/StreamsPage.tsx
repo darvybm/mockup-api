@@ -11,6 +11,7 @@ import { FilterBar } from "@/components/ui/FilterBar";
 import { FilterPills } from "@/components/ui/FilterPills";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ImportButton } from "@/features/portability/ImportButton";
 import { useResources } from "@/features/resources/api";
 
 import { useStreams, type StreamSummary } from "./api";
@@ -137,7 +138,10 @@ export function StreamsPage() {
               {t("nav.streams")}
             </h1>
           </div>
-          {all.length > 0 && newButton}
+          <div className="flex items-center gap-2">
+            <ImportButton projectId={projectId} />
+            {all.length > 0 && newButton}
+          </div>
         </div>
       </div>
 

@@ -13,6 +13,8 @@ import { METHOD_SOFT } from "@/features/endpoints/endpoint-styles";
 import { cn } from "@/lib/cn";
 
 import { useResources, type ResourceSummary } from "./api";
+import { ImportButton } from "@/features/portability/ImportButton";
+
 import { NewResourceDialog } from "./NewResourceDialog";
 import { methodsOf } from "./resource-fields";
 import { RESOURCE_ICONS, resourceIconKeyFor } from "./resource-visuals";
@@ -134,7 +136,10 @@ export function ResourcesPage() {
               {t("nav.resources")}
             </h1>
           </div>
-          {all.length > 0 && newButton}
+          <div className="flex items-center gap-2">
+            <ImportButton projectId={projectId} />
+            {all.length > 0 && newButton}
+          </div>
         </div>
       </div>
 

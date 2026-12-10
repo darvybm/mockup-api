@@ -2,10 +2,11 @@ import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useMatches } from "react-router";
 
-import { IconChevronRight, IconMenu, IconSearch } from "@/components/icons";
+import { IconChevronRight, IconClose, IconMenu, IconSearch } from "@/components/icons";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Kbd } from "@/components/ui/Kbd";
 import { useProject } from "@/features/projects/api";
+import { useActiveScenario, useSetActiveScenario } from "@/features/scenarios/api";
 import { cn } from "@/lib/cn";
 
 import { isPageHandle } from "./navigation";
@@ -25,6 +26,8 @@ export function Topbar({ projectId, onOpenMenu }: TopbarProps) {
   const { t } = useTranslation();
   const matches = useMatches();
   const project = useProject(projectId);
+  const scenario = useActiveScenario(projectId);
+  const setActive = useSetActiveScenario(projectId ?? "");
   // Host part of the mock URL, as clients will call it (without the scheme).
   const mockHost = window.location.host;
 
@@ -75,6 +78,30 @@ export function Topbar({ projectId, onOpenMenu }: TopbarProps) {
           ))}
         </ol>
       </nav>
+
+      {/* Every request is served from another data set: say so wherever the user is. */}
+      {scenario && projectId && (
+        <span className="inline-flex h-10 max-w-56 min-w-0 shrink items-center gap-1 rounded-xl border border-success/30 bg-success/8 pr-1 pl-3 text-sm">
+          <Link
+            to={`/app/projects/${projectId}/scenarios`}
+            title={t("scenarios.topbar", { name: scenario.name })}
+            className="flex min-w-0 items-center gap-2 text-fg hover:underline"
+          >
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-success" />
+            <span className="sr-only">{t("scenarios.topbar", { name: "" })}</span>
+            <span className="truncate font-medium">{scenario.name}</span>
+          </Link>
+          <button
+            type="button"
+            disabled={setActive.isPending}
+            onClick={() => setActive.mutate(null)}
+            aria-label={t("scenarios.deactivateNamed", { name: scenario.name })}
+            className="grid size-8 shrink-0 place-items-center rounded-lg text-fg-subtle transition-colors hover:bg-success/12 hover:text-fg"
+          >
+            <IconClose className="size-4" aria-hidden />
+          </button>
+        </span>
+      )}
 
       {project.data && (
         <span className="hidden h-10 items-center gap-1 rounded-xl border border-line bg-surface pr-1 pl-3.5 font-mono text-sm text-fg-muted sm:inline-flex">

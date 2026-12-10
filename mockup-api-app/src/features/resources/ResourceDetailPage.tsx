@@ -5,6 +5,7 @@ import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react
 import {
   IconArrowLeft,
   IconDelete,
+  IconDownload,
   IconMore,
   IconPlay,
   IconSave,
@@ -32,6 +33,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/toast";
 import { EMPTY_REQUEST, type ConsoleRequest } from "@/features/console/console-request";
 import { mockBaseUrl, useProject } from "@/features/projects/api";
+import { ExportDialog } from "@/features/portability/ExportDialog";
 import { NewStreamDialog } from "@/features/streams/NewStreamDialog";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/api-error";
 import { cn } from "@/lib/cn";
@@ -81,6 +83,7 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
   const [templateBlocking, setTemplateBlocking] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [streaming, setStreaming] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const dirty =
     JSON.stringify(fields) !== JSON.stringify(resource.fields) || !sameMeta(meta, metaOf(resource));
   const saving = update.isPending;
@@ -207,6 +210,10 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
               <DropdownMenuItem onSelect={() => setStreaming(true)}>
                 <NavStreams className="size-4" aria-hidden />
                 {t("resources.detail.createStream")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setExporting(true)}>
+                <IconDownload className="size-4" aria-hidden />
+                {t("portability.menuExport")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -339,6 +346,15 @@ function ResourceEditor({ resource, projectId }: { resource: ResourceDetail; pro
           description={t("placeholder.description")}
         />
       )}
+
+      <ExportDialog
+        projectId={projectId}
+        open={exporting}
+        onOpenChange={setExporting}
+        title={t("portability.export.title", { name: resource.name })}
+        items={[{ kind: "resource", id: resource.id }]}
+        withRecords
+      />
 
       <Dialog open={streaming} onOpenChange={setStreaming}>
         {streaming && (

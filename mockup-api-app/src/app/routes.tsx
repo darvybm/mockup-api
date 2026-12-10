@@ -103,7 +103,21 @@ export const routes: RouteObject[] = [
                     .WebhookDetailPage,
                 }),
               },
-              placeholder("scenarios", "nav.scenarios"),
+              {
+                path: "scenarios",
+                handle: page("nav.scenarios"),
+                lazy: async () => ({
+                  Component: (await import("@/features/scenarios/ScenariosPage")).ScenariosPage,
+                }),
+              },
+              {
+                path: "scenarios/:scenarioId",
+                handle: page("nav.scenarios"),
+                lazy: async () => ({
+                  Component: (await import("@/features/scenarios/ScenarioDetailPage"))
+                    .ScenarioDetailPage,
+                }),
+              },
               {
                 path: "console",
                 handle: page("nav.console"),
@@ -118,7 +132,13 @@ export const routes: RouteObject[] = [
                   Component: (await import("@/features/inspector/InspectorPage")).InspectorPage,
                 }),
               },
-              placeholder("snapshots", "nav.snapshots"),
+              {
+                path: "snapshots",
+                handle: page("nav.snapshots"),
+                lazy: async () => ({
+                  Component: (await import("@/features/snapshots/SnapshotsPage")).SnapshotsPage,
+                }),
+              },
               placeholder("docs", "nav.docs"),
               {
                 path: "settings",

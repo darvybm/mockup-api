@@ -12,7 +12,8 @@
     "save": "Guardar",
     "soon": "Pronto",
     "search": "Buscar",
-    "openMenu": "Abrir menú"
+    "openMenu": "Abrir menú",
+    "moreActions": "Más acciones"
   },
   "errors": {
     "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
@@ -443,7 +444,8 @@
       "from": "Importar desde",
       "openapi": "OpenAPI / Swagger",
       "postman": "Colección de Postman",
-      "curl": "Comando cURL"
+      "curl": "Comando cURL",
+      "mockupapi": "Archivo de MockupAPI"
     },
     "empty": {
       "title": "Crea tu primer p-endpoint",
@@ -780,6 +782,8 @@
       "auth": "Autenticación",
       "responses": "Respuestas",
       "cors": "CORS",
+      "connections": "Conexiones",
+      "portability": "Importar y exportar",
       "danger": "Zona de peligro"
     },
     "general": {
@@ -867,6 +871,13 @@
       "confirmDescription_other": "Se borrarán el proyecto y sus {{count}} p-endpoints. No se puede deshacer.",
       "typeName": "Escribe «{{name}}» para confirmar",
       "deleted": "Proyecto eliminado"
+    },
+    "portability": {
+      "help": "El archivo es JSON o YAML y sirve para guardar una copia, pasarla a otra persona o versionarla junto a tu código. Las claves y contraseñas nunca salen en el archivo.",
+      "export": "Exportar el proyecto",
+      "exportSummary": "Un archivo con todo: recursos, p-endpoints, streams, webhooks, escenarios y conexiones.",
+      "import": "Importar en este proyecto",
+      "importSummary": "Añade las piezas de un archivo. Si algo ya existe, se crea una copia."
     }
   },
   "console": {
@@ -1083,6 +1094,8 @@
       "itemValues": "Valores de cada ítem",
       "options": "Opciones",
       "optionsPlaceholder": "borrador, publicado, archivado",
+      "weighted": "Unas salen más que otras",
+      "weightedHelp": "Da a cada opción un peso: con 3 y 1, la primera sale tres veces más que la segunda. Sirve para datos realistas, como un 90 % de pagos aprobados y un 10 % rechazados.",
       "fixedValue": "Valor",
       "unique": "Sin repetir",
       "example": "Ejemplo",
@@ -1517,6 +1530,7 @@
         "rhythm": "Ritmo",
         "chaos": "Caos",
         "connection": "Conexión",
+        "destinations": "Destinos",
         "settings": "Configuración"
       },
       "copyUrl": "Copiar URL",
@@ -1529,7 +1543,8 @@
       "saved": "Stream guardado",
       "intro": {
         "emitter": "Una fuente es el dispositivo o proceso que envía los eventos: un sensor, un servidor, un rastreador GPS. Ponle nombre y di cuántas hay, agrega las características que nunca cambian y los valores en vivo que cambian con el tiempo. A la derecha ves cómo queda una de ellas.",
-        "schema": "Aquí defines qué lleva cada evento que reciben los clientes conectados: campos propios, que toman datos de la fuente o generan su propio valor; los registros de un recurso; o eventos tuyos que se reproducen desde un archivo o una grabación. A la derecha ves un ejemplo del evento."
+        "schema": "Aquí defines qué lleva cada evento que reciben los clientes conectados: campos propios, que toman datos de la fuente o generan su propio valor; los registros de un recurso; o eventos tuyos que se reproducen desde un archivo o una grabación. A la derecha ves un ejemplo del evento.",
+        "destinations": "Además de los clientes conectados, el stream puede enviar sus eventos a otros servicios: una cola, una base de datos, una herramienta de analítica. Cada destino usa una conexión del proyecto."
       },
       "goTo": "Ir a {{tab}}",
       "tabProblem": "Tiene algo por revisar"
@@ -1607,7 +1622,8 @@
         "minPerMinute": "Entre 1 ev/min y 1000 ev/s.",
         "maxPerMinute": "Entre 1 ev/min y 1000 ev/s.",
         "burstPerMinute": "Entre 1 ev/min y 1000 ev/s.",
-        "total": "Con todas las fuentes supera 1.000 ev/s en su punto más alto."
+        "total": "Con todas las fuentes supera 1.000 ev/s en su punto más alto.",
+        "stop": "Escribe un número entero dentro del límite."
       },
       "scope": "El ritmo es",
       "scopes": {
@@ -2146,6 +2162,86 @@
         "resume": "Lo reanuda.",
         "restart": "Empieza de nuevo: los mismos datos si tiene semilla, o la reproducción desde el primer evento."
       }
+    },
+    "destinations": {
+      "add": "Añadir destino",
+      "addHint": "Envía los eventos también a Kafka, Kinesis, BigQuery y más de 50 servicios",
+      "edit": "Editar",
+      "delete": "Quitar",
+      "toggle": "Enviar a {{target}}",
+      "menu": "Más acciones de {{target}}",
+      "status": {
+        "SENDING": "Enviando",
+        "PAUSED": "Pausado",
+        "ERROR": "Con error",
+        "IDLE": "Esperando al stream"
+      },
+      "sent": "{{value}} enviados",
+      "perMinute": "{{value}} por minuto",
+      "minutesAgo_one": "hace {{count}} minuto",
+      "minutesAgo_other": "hace {{count}} minutos",
+      "sparkline": "Eventos enviados por minuto en la última media hora",
+      "clients": {
+        "title": "Clientes conectados",
+        "always": "Siempre activo",
+        "show": "Ver clientes"
+      },
+      "dialog": {
+        "newTitle": "Añadir destino",
+        "editTitle": "Editar destino",
+        "noConnections": "Para enviar eventos a otro servicio primero hay que conectarlo. Las conexiones quedan guardadas en el proyecto.",
+        "connectService": "Conectar un servicio"
+      },
+      "form": {
+        "connection": "Conexión",
+        "newConnection": "Nueva conexión…",
+        "format": "Formato",
+        "partitionKey": "Clave de partición",
+        "partitionKeyHint": "Los eventos con el mismo valor van a la misma partición y conservan su orden.",
+        "noPartitionKey": "Ninguna",
+        "batchSize": "Tamaño del lote",
+        "events": "eventos",
+        "batchInterval": "Enviar cada",
+        "compression": "Compresión",
+        "noCompression": "Ninguna",
+        "applyChaos": "Aplicar el caos del stream",
+        "applyChaosHelp": "Si está activo, los duplicados, desórdenes y eventos rotos de la pestaña Caos también llegan a este destino. Si no, recibe los eventos limpios."
+      },
+      "toasts": {
+        "created": "Destino añadido",
+        "updated": "Destino actualizado",
+        "deleted": "Destino quitado"
+      },
+      "confirmDelete": {
+        "title": "¿Quitar el destino {{target}}?",
+        "description": "El stream deja de enviarle eventos. La conexión sigue guardada en el proyecto."
+      }
+    },
+    "stop": {
+      "title": "Detener",
+      "help": "El stream se pausa solo al llegar al límite. Sirve para pruebas que necesitan un número exacto de eventos o una duración fija. Al reanudarlo o empezar de nuevo, la cuenta vuelve a cero.",
+      "choices": {
+        "NEVER": "Nunca",
+        "EVENTS": "Tras N eventos",
+        "MINUTES": "Tras N minutos"
+      },
+      "events": "Eventos",
+      "eventsUnit": "eventos",
+      "minutes": "Minutos",
+      "takes": "A este ritmo tarda unos {{time}} min",
+      "takesSeconds": "A este ritmo tarda unos {{seconds}} s",
+      "sends": "A este ritmo envía unos {{value}} eventos",
+      "progress": "Avance hasta detenerse",
+      "afterEvents_one": "Se detiene tras {{value}} evento",
+      "afterEvents_other": "Se detiene tras {{value}} eventos",
+      "afterMinutes_one": "Se detiene tras {{value}} minuto",
+      "afterMinutes_other": "Se detiene tras {{value}} minutos",
+      "finishedEvents_one": "Detenido al llegar a {{value}} evento",
+      "finishedEvents_other": "Detenido al llegar a {{value}} eventos",
+      "finishedMinutes_one": "Detenido tras {{value}} minuto",
+      "finishedMinutes_other": "Detenido tras {{value}} minutos",
+      "again": "Empezar de nuevo",
+      "restarted": "El stream empezó de nuevo"
     }
   },
   "inspector": {
@@ -2929,6 +3025,555 @@
       "deleted": "Webhook eliminado",
       "deleteError": "No se pudo eliminar el webhook.",
       "fix": "Revisa la configuración del webhook antes de guardar."
+    }
+  },
+  "snapshots": {
+    "helpLabel": "Qué es un snapshot",
+    "help": "Un snapshot guarda los registros de todos los recursos del proyecto tal como están. Puedes volver a ese estado cuando quieras. Antes de regenerar, importar o borrar registros se guarda uno automático.",
+    "save": "Guardar snapshot",
+    "import": "Importar",
+    "search": "Buscar snapshots",
+    "filter": {
+      "legend": "Tipo de snapshot",
+      "all": "Todos",
+      "manual": "Manuales",
+      "auto": "Automáticos"
+    },
+    "auto": "Automático",
+    "reason": {
+      "REGENERATE": "Antes de regenerar {{target}}",
+      "IMPORT": "Antes de importar en {{target}}",
+      "DELETE_RECORDS": "Antes de borrar registros de {{target}}",
+      "RESTORE": "Antes de restaurar {{target}}"
+    },
+    "resources_one": "{{count}} recurso",
+    "resources_other": "{{count}} recursos",
+    "records_one": "{{count}} registro",
+    "records_other": "{{count}} registros",
+    "restore": "Restaurar",
+    "restoreNamed": "Restaurar {{name}}",
+    "actions": "Acciones de {{name}}",
+    "compare": {
+      "menu": "Comparar con ahora"
+    },
+    "download": "Descargar",
+    "rename": "Renombrar",
+    "delete": "Eliminar",
+    "renameTitle": "Renombrar snapshot",
+    "loadError": "No se pudieron cargar los snapshots.",
+    "noResults": "Ningún snapshot coincide con la búsqueda.",
+    "empty": {
+      "title": "Aún no hay snapshots",
+      "description": "Guarda el estado de tus datos para volver a él después de probar cambios."
+    },
+    "name": {
+      "label": "Nombre",
+      "required": "Escribe un nombre."
+    },
+    "create": {
+      "title": "Guardar snapshot",
+      "submit": "Guardar",
+      "defaultName": "Snapshot del {{date}}"
+    },
+    "confirmRestore": {
+      "title": "¿Restaurar {{name}}?",
+      "description": "Los registros actuales se reemplazan por los del snapshot. Antes se guarda un snapshot automático por si quieres deshacerlo."
+    },
+    "confirmDelete": {
+      "title": "¿Eliminar el snapshot?",
+      "description": "{{name}} se elimina y ya no podrás volver a ese estado."
+    },
+    "toasts": {
+      "created": "Snapshot guardado",
+      "createFailed": "No se pudo guardar el snapshot",
+      "imported": "Snapshot importado",
+      "importFailed": "No se pudo importar el snapshot",
+      "invalidFile": "El archivo no es un snapshot de MockupAPI",
+      "renamed": "Snapshot renombrado",
+      "renameFailed": "No se pudo renombrar el snapshot",
+      "restored": "Snapshot restaurado",
+      "restoreFailed": "No se pudo restaurar el snapshot",
+      "deleted": "Snapshot eliminado",
+      "deleteFailed": "No se pudo eliminar el snapshot",
+      "downloadFailed": "No se pudo descargar el snapshot"
+    },
+    "compareDialog": {
+      "title": "Comparar con los datos actuales",
+      "description": "Qué cambió en cada recurso desde {{name}}.",
+      "resource": "Recurso",
+      "inSnapshot": "Snapshot",
+      "now": "Ahora",
+      "changes": "Cambios",
+      "same": "Sin cambios",
+      "onlyInSnapshot": "Ya no existe",
+      "onlyNow": "Nuevo",
+      "added_one": "{{count}} nuevo",
+      "added_other": "{{count}} nuevos",
+      "removed_one": "{{count}} borrado",
+      "removed_other": "{{count}} borrados",
+      "changed_one": "{{count}} modificado",
+      "changed_other": "{{count}} modificados",
+      "allSame": "Los datos actuales son iguales a los del snapshot.",
+      "error": "No se pudo comparar el snapshot."
+    }
+  },
+  "scenarios": {
+    "helpLabel": "Qué es un escenario",
+    "help": "Un escenario es una situación que quieres probar, como \"Servidor inestable\" o \"Sesión caducada\". Reúne cambios en varias partes del proyecto (datos, red, acceso, endpoints, streams y webhooks) y los enciende o apaga todos a la vez. Al desactivarlo, todo vuelve a como lo tienes configurado. Para aplicarlo a una sola petición, envía la cabecera X-Mockup-Scenario con su identificador.",
+    "new": "Nuevo escenario",
+    "search": "Buscar escenarios",
+    "active": "Activo",
+    "activeLabel": "Escenario activo",
+    "activate": "Activar",
+    "activateNamed": "Activar {{name}}",
+    "deactivate": "Desactivar",
+    "deactivateNamed": "Desactivar el escenario {{name}}",
+    "topbar": "Escenario activo: {{name}}",
+    "others": "Otros escenarios",
+    "actions": "Acciones de {{name}}",
+    "copyHeader": "Copiar la cabecera",
+    "delete": "Eliminar",
+    "loadError": "No se pudieron cargar los escenarios.",
+    "noResults": "Ningún escenario coincide con la búsqueda.",
+    "confirmDelete": {
+      "title": "¿Eliminar el escenario?",
+      "description": "{{name}} se elimina con todos sus cambios.",
+      "active": "{{name}} está activo: al eliminarlo, todo vuelve a como lo tienes configurado."
+    },
+    "rename": "Renombrar",
+    "renameTitle": "Renombrar escenario",
+    "renameDescription": "El identificador es el valor de la cabecera {{header}}.",
+    "unchanged": "Sin cambios",
+    "removePart": "Quitar",
+    "empty": {
+      "title": "Aún no hay escenarios",
+      "description": "Un escenario reúne situaciones para probar tu app, como red lenta, servidor caído o usuario sin datos, y las activa de un golpe."
+    },
+    "parts": {
+      "label": "Qué cambia",
+      "none": "Aún no cambia nada",
+      "offline": "Sin conexión",
+      "down": "Todo responde {{status}}",
+      "latency": "Latencia {{value}} s",
+      "errors": "{{value}} % errores",
+      "timeouts": "{{value}} % sin respuesta",
+      "rateLimit": "Límite {{value}}/min",
+      "networkCalm": "Red sin cambios",
+      "snapshot": "snapshot {{name}}",
+      "copy": "copia de los registros",
+      "endpoints_one": "{{count}} endpoint",
+      "endpoints_other": "{{count}} endpoints",
+      "streams_one": "{{count}} stream",
+      "streams_other": "{{count}} streams",
+      "webhooks_one": "{{count}} webhook",
+      "webhooks_other": "{{count}} webhooks",
+      "data": "Recursos: {{value}}"
+    },
+    "templates": {
+      "EMPTY": {
+        "name": "Listas vacías",
+        "description": "Todos los recursos sin registros, para estados vacíos y primer uso."
+      },
+      "SINGLE": {
+        "name": "Un solo registro",
+        "description": "Uno por recurso, para singulares y casos límite."
+      },
+      "BULK": {
+        "name": "Muchos datos",
+        "description": "El máximo por recurso, para paginación y rendimiento."
+      },
+      "SPARSE": {
+        "name": "Datos incompletos",
+        "description": "Campos opcionales vacíos, para ver cómo aguanta la interfaz."
+      }
+    },
+    "presetGroups": {
+      "data": "Datos de recursos",
+      "network": "Red y servidor",
+      "access": "Acceso",
+      "mixed": "Combinados"
+    },
+    "presets": {
+      "NEW_USER": {
+        "name": "Usuario nuevo",
+        "description": "Todas las listas vacías."
+      },
+      "BULK_DATA": {
+        "name": "Carga masiva",
+        "description": "El máximo de registros por recurso."
+      },
+      "SPARSE_DATA": {
+        "name": "Datos incompletos",
+        "description": "Campos opcionales vacíos."
+      },
+      "SLOW_NETWORK": {
+        "name": "Red lenta",
+        "description": "Entre 1,5 y 2,5 s por petición."
+      },
+      "FLAKY_SERVER": {
+        "name": "Servidor inestable",
+        "description": "Latencia variable y 25 % de errores."
+      },
+      "SERVER_DOWN": {
+        "name": "Servidor caído",
+        "description": "Todo responde 503."
+      },
+      "OFFLINE": {
+        "name": "Sin conexión",
+        "description": "Las peticiones no llegan."
+      },
+      "RATE_LIMITED": {
+        "name": "Límite de peticiones",
+        "description": "429 a partir de 10 por minuto."
+      },
+      "LOGGED_OUT": {
+        "name": "Sin sesión",
+        "description": "Todo responde 401."
+      },
+      "EXPIRED_TOKEN": {
+        "name": "Sesión caducada",
+        "description": "401 con token caducado."
+      },
+      "SALE_DAY": {
+        "name": "Día de rebajas",
+        "description": "Muchos datos, más latencia y streams x5."
+      }
+    },
+    "auth": {
+      "UNAUTHORIZED": {
+        "short": "Sin sesión (401)",
+        "description": "Todas las peticiones responden 401, como si no se hubiera iniciado sesión."
+      },
+      "EXPIRED": {
+        "short": "Token caducado (401)",
+        "description": "Todas las peticiones responden 401 con el aviso de token caducado, para probar la renovación de sesión."
+      },
+      "FORBIDDEN": {
+        "short": "Sin permisos (403)",
+        "description": "Todas las peticiones responden 403, como un usuario sin permisos."
+      }
+    },
+    "sections": {
+      "helpLabel": "Qué hace esta parte",
+      "data": {
+        "title": "Datos de recursos",
+        "subtitle": "Qué registros de tus recursos reciben las peticiones mientras está activo.",
+        "add": "Cambiar registros",
+        "help": "Cambia los registros de los recursos (las colecciones de la sección Recursos) por otros: listas vacías, muchos datos, un snapshot… Tus registros reales no se tocan. Las respuestas que escribiste en los endpoints y los eventos de los streams no cambian aquí; esos se ajustan en sus propias secciones."
+      },
+      "network": {
+        "title": "Red y servidor",
+        "subtitle": "Lentitud, errores o caídas en todas las peticiones.",
+        "add": "Simular problemas",
+        "help": "Latencia, errores, peticiones sin respuesta, límite de peticiones o sin conexión, en todas las peticiones a tus p-endpoints."
+      },
+      "auth": {
+        "title": "Acceso",
+        "subtitle": "Rechaza todas las peticiones por falta de sesión o permisos.",
+        "add": "Rechazar peticiones",
+        "help": "Todas las peticiones se rechazan como si faltara la sesión, hubiera caducado o no hubiera permisos."
+      },
+      "endpoints": {
+        "title": "Endpoints",
+        "subtitle": "Endpoints que siempre responden lo mismo, sin mirar sus reglas.",
+        "add": "Forzar respuesta",
+        "help": "Un endpoint responde siempre con la respuesta que elijas, sin mirar sus reglas. Por ejemplo, POST /pagos responde 402."
+      },
+      "streams": {
+        "title": "Streams",
+        "subtitle": "Streams que se pausan, cambian de ritmo o pierden eventos.",
+        "add": "Añadir stream",
+        "help": "Pausa un stream, cambia su ritmo o hace que pierda, repita o desordene eventos."
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "subtitle": "Webhooks que se pausan, se retrasan o llegan repetidos.",
+        "add": "Añadir webhook",
+        "help": "Pausa un webhook, retrasa sus envíos o hace que lleguen repetidos o desordenados."
+      }
+    },
+    "data": {
+      "fromSnapshot": "Snapshot: {{name}}",
+      "copy": "Copia de los registros actuales",
+      "snapshotDescription": "Los registros de recursos guardados en ese snapshot.",
+      "copyDescription": "Una copia de los registros de tus recursos tal como están ahora.",
+      "records_one": "{{value}} registro.",
+      "records_other": "{{value}} registros."
+    },
+    "network": {
+      "offline": "Sin conexión",
+      "offlineHint": "Las peticiones fallan como si no hubiera red.",
+      "latency": "Latencia",
+      "jitter": "Variación, hasta",
+      "errors": "Errores",
+      "errorStatus": "Código de error",
+      "timeouts": "Sin respuesta (504)",
+      "rateLimit": "Límite de peticiones",
+      "rateLimitToggle": "Limitar peticiones por minuto",
+      "perMinute": "/min",
+      "statuses": {
+        "500": "500 Error interno",
+        "502": "502 Bad Gateway",
+        "503": "503 No disponible",
+        "504": "504 Timeout"
+      }
+    },
+    "endpoints": {
+      "answers": "Responde",
+      "response": "Respuesta forzada de {{route}}",
+      "remove": "Quitar {{route}}",
+      "none": "Todos los endpoints ya están en el escenario"
+    },
+    "streams": {
+      "paused": "Pausado",
+      "speed": "Ritmo",
+      "speeds": {
+        "0.25": "x0,25 (muy lento)",
+        "0.5": "x0,5 (la mitad)",
+        "2": "x2 (el doble)",
+        "5": "x5",
+        "10": "x10"
+      },
+      "drop": "Perder",
+      "duplicate": "Duplicar",
+      "disorder": "Desordenar",
+      "remove": "Quitar {{name}}",
+      "none": "Todos los streams ya están en el escenario"
+    },
+    "webhooks": {
+      "paused": "Pausado",
+      "delay": "Retraso",
+      "duplicate": "Duplicar",
+      "disorder": "Desordenar",
+      "remove": "Quitar {{name}}",
+      "none": "Todos los webhooks ya están en el escenario"
+    },
+    "form": {
+      "name": "Nombre",
+      "namePlaceholder": "Pago rechazado",
+      "nameRequired": "Escribe un nombre.",
+      "slug": "Identificador",
+      "slugRequired": "Escribe un identificador.",
+      "slugInvalid": "Solo minúsculas, números y guiones.",
+      "slugTaken": "Otro escenario ya usa este identificador."
+    },
+    "create": {
+      "title": "Nuevo escenario",
+      "submit": "Crear escenario",
+      "startFrom": "Empezar desde",
+      "blank": "En blanco",
+      "blankDescription": "Sin cambios; los eliges tú."
+    },
+    "detail": {
+      "fix": "Revisa los valores marcados antes de guardar.",
+      "saveAndActivate": "Guardar y activar",
+      "howLabel": "Cómo se usa",
+      "how": "Actívalo para que todas las peticiones del proyecto lo usen, o envía esta cabecera en una petición para aplicarlo solo a ella. Así varios tests pueden usar escenarios distintos a la vez.",
+      "loadError": "No se pudo cargar el escenario.",
+      "notFound": "Este escenario ya no existe.",
+      "back": "Volver a escenarios"
+    },
+    "toasts": {
+      "created": "Escenario creado",
+      "createFailed": "No se pudo crear el escenario",
+      "saved": "Escenario guardado",
+      "updated": "Escenario renombrado",
+      "updateFailed": "No se pudo guardar el escenario",
+      "deleted": "Escenario eliminado",
+      "deleteFailed": "No se pudo eliminar el escenario",
+      "activated": "Escenario activado",
+      "deactivated": "Escenario desactivado",
+      "realData": "Todo vuelve a como lo tienes configurado.",
+      "toggleFailed": "No se pudo cambiar el escenario",
+      "headerCopied": "Cabecera copiada"
+    }
+  },
+  "connectors": {
+    "help": "Credenciales de los servicios externos a los que el proyecto envía datos, como Kafka, Kinesis o BigQuery. Se guardan una vez y las usan los destinos de los streams. Los secretos no se vuelven a mostrar ni se exportan.",
+    "add": "Añadir conexión",
+    "empty": "Todavía no hay conexiones. Conecta un servicio para enviarle los eventos de tus streams.",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "menu": "Más acciones de {{name}}",
+    "usedBy_one": "{{service}}, en {{count}} destino",
+    "usedBy_other": "{{service}}, en {{count}} destinos",
+    "status": {
+      "OK": "Funciona",
+      "ERROR": "Falla",
+      "UNTESTED": "Sin probar"
+    },
+    "dialog": {
+      "newTitle": "Conectar un servicio",
+      "connectTitle": "Conectar {{service}}",
+      "editTitle": "Editar conexión"
+    },
+    "catalog": {
+      "categories": "Categorías",
+      "all": "Todos",
+      "search": "Buscar entre {{count}} servicios",
+      "noResults": "Ningún servicio coincide",
+      "back": "Volver al catálogo"
+    },
+    "form": {
+      "name": "Nombre",
+      "credentials": "Credenciales",
+      "optional": "{{label}} (opcional)",
+      "required": "Este campo es obligatorio",
+      "secretSaved": "Guardado. Escribe para cambiarlo",
+      "test": "Probar conexión",
+      "testing": "Probando…"
+    },
+    "toasts": {
+      "created": "Conexión guardada",
+      "updated": "Conexión actualizada",
+      "deleted": "Conexión eliminada",
+      "deleteFailed": "No se pudo eliminar la conexión",
+      "testOk": "La conexión funciona",
+      "testFailed": "La conexión falla"
+    },
+    "confirmDelete": {
+      "title": "¿Eliminar {{name}}?",
+      "description": "Se borran sus credenciales. No se puede deshacer.",
+      "inUse_one": "La usa {{count}} destino. Quítalo antes de eliminarla.",
+      "inUse_other": "La usan {{count}} destinos. Quítalos antes de eliminarla."
+    },
+    "categories": {
+      "queues": "Colas y mensajería",
+      "aws": "Amazon Web Services",
+      "google": "Google Cloud",
+      "azure": "Microsoft Azure",
+      "analytics": "Analítica y datos",
+      "observability": "Observabilidad",
+      "realtime": "Tiempo real",
+      "databases": "Bases de datos",
+      "messaging": "Chat y avisos",
+      "generic": "HTTP y automatización"
+    },
+    "fields": {
+      "bootstrapServers": "Servidores bootstrap",
+      "securityProtocol": "Protocolo de seguridad",
+      "saslMechanism": "Mecanismo SASL",
+      "username": "Usuario",
+      "password": "Contraseña",
+      "apiKey": "API key",
+      "apiSecret": "API secret",
+      "url": "URL",
+      "host": "Host",
+      "port": "Puerto",
+      "database": "Base de datos",
+      "vhost": "Virtual host",
+      "tls": "Usar TLS",
+      "token": "Token",
+      "region": "Región",
+      "accessKeyId": "Access key ID",
+      "secretAccessKey": "Secret access key",
+      "gcpProjectId": "ID del proyecto",
+      "serviceAccountJson": "Cuenta de servicio (JSON)",
+      "connectionString": "Cadena de conexión",
+      "namespace": "Espacio de nombres",
+      "accountName": "Cuenta",
+      "workspaceUrl": "URL del workspace",
+      "appId": "App ID",
+      "cluster": "Clúster",
+      "site": "Sitio",
+      "webhookUrl": "URL del webhook",
+      "botToken": "Token del bot",
+      "chatId": "ID del chat",
+      "warehouse": "Warehouse",
+      "organization": "Organización"
+    },
+    "targets": {
+      "topic": "Topic",
+      "queue": "Cola",
+      "stream": "Stream",
+      "exchange": "Exchange",
+      "subject": "Subject",
+      "channel": "Canal",
+      "table": "Tabla",
+      "index": "Índice",
+      "bucket": "Bucket y prefijo",
+      "eventBus": "Event bus",
+      "dataSource": "Data source",
+      "measurement": "Measurement",
+      "collection": "Colección",
+      "path": "Ruta",
+      "event": "Evento",
+      "function": "Función"
+    }
+  },
+  "portability": {
+    "menuExport": "Exportar",
+    "menuImport": "Importar",
+    "kinds": {
+      "project": "Proyecto",
+      "resource": "Recurso",
+      "endpoint": "p-endpoint",
+      "stream": "Stream",
+      "webhook": "Webhook",
+      "scenario": "Escenario",
+      "connection": "Conexión"
+    },
+    "export": {
+      "title": "Exportar {{name}}",
+      "projectTitle": "Exportar el proyecto",
+      "format": "Formato",
+      "records": "Incluir registros",
+      "recordsHelp": "Con los registros, quien lo importe tiene los mismos datos. Sin ellos el archivo pesa menos y los registros se generan de nuevo al importar.",
+      "size": "{{value}} KB",
+      "sizeMb": "{{value}} MB",
+      "folded_one": "{{count}} registro, clic para verlo",
+      "folded_other": "{{count}} registros, clic para verlos",
+      "copy": "Copiar el contenido",
+      "download": "Descargar",
+      "downloaded": "Archivo descargado",
+      "failed": "No se pudo preparar el archivo. Inténtalo de nuevo."
+    },
+    "import": {
+      "title": "Importar",
+      "projectTitle": "Importar un proyecto",
+      "description": "Un archivo de MockupAPI con una pieza o un proyecto entero. Antes de aplicar nada verás qué se crea.",
+      "projectDescription": "Se crea un proyecto nuevo con todo lo que trae el archivo.",
+      "drop": "Arrastra un archivo o haz clic para elegirlo",
+      "formats": "JSON o YAML exportado desde MockupAPI",
+      "paste": "O pega el contenido",
+      "review": "Revisar",
+      "back": "Atrás",
+      "unreadable": "El contenido no es un archivo de MockupAPI.",
+      "summary_one": "El archivo trae {{count}} pieza en {{format}}.",
+      "summary_other": "El archivo trae {{count}} piezas en {{format}}.",
+      "summaryProject_one": "Proyecto «{{name}}»: {{count}} pieza en {{format}}.",
+      "summaryProject_other": "Proyecto «{{name}}»: {{count}} piezas en {{format}}.",
+      "settings": "Ajustes del proyecto",
+      "exists": "Ya existe",
+      "actionFor": "Qué hacer con {{name}}",
+      "actions": {
+        "CREATE": "Crear",
+        "COPY": "Crear una copia",
+        "REPLACE": "Reemplazar",
+        "SKIP": "Omitir"
+      },
+      "done": {
+        "CREATE": "Creado",
+        "COPY": "Copiado",
+        "REPLACE": "Reemplazado",
+        "SKIP": "Omitido"
+      },
+      "failedPiece": "No se importó",
+      "run_one": "Importar {{count}} pieza",
+      "run_other": "Importar {{count}} piezas",
+      "importing": "Importando…",
+      "imported_one": "Se importó {{count}} pieza",
+      "imported_other": "Se importaron {{count}} piezas",
+      "outcomeTitle": "Resultado de la importación",
+      "failed": "No se pudo importar el archivo"
+    },
+    "warnings": {
+      "SECRETS_REMOVED": "La conexión «{{item}}» va sin credenciales: escríbelas en Configuración > Conexiones.",
+      "AUTH_REMOVED": "La autenticación de «{{item}}» va sin sus claves: vuelve a escribirlas tras importar.",
+      "SNAPSHOT_DROPPED": "El escenario «{{item}}» usaba un snapshot, que no viaja en el archivo: queda sin datos propios.",
+      "REPLAY_DROPPED": "El stream «{{item}}» reproducía un archivo, que no viaja: se exporta con sus propios campos.",
+      "MISSING_REFERENCE": "«{{item}}» apunta a «{{detail}}», que no existe en el proyecto: esa parte se dejó fuera.",
+      "PROJECT_SETTINGS": "Los ajustes del proyecto no se cambiaron."
     }
   }
 }

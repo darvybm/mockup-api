@@ -6,7 +6,8 @@ import { findRoute } from "@/features/endpoints/route-match";
 
 import { db } from "../db";
 import { cutBody, inspectorLog, maskedHeaders } from "../inspector-log";
-import type { Endpoint, StoredProject } from "../types";
+import type { Endpoint, StoredProject, StoredScenario } from "../types";
+import { scenarioFor } from "./project-scenarios";
 
 /** A problem response in the project's error format, as the mock server sends it. */
 function mockError(
@@ -32,10 +33,79 @@ interface Answer {
   responseId?: string | null;
 }
 
+const ACCESS: Record<NonNullable<StoredScenario["auth"]>, [number, string, string | null]> = {
+  UNAUTHORIZED: [401, "Missing or invalid credentials", "Bearer"],
+  EXPIRED: [401, "The access token expired", 'Bearer error="invalid_token"'],
+  FORBIDDEN: [403, "You do not have permission for this resource", null],
+};
+const TIMEOUT_MS = 8000;
+
+/**
+ * What a scenario does before the endpoint is looked at: no connection, refused access, the rate
+ * limit, latency, failures and timeouts. Undefined lets the request go on.
+ */
+async function scenarioAnswer(
+  scenario: StoredScenario,
+  requestsThisMinute: number,
+  format: "PROBLEM_DETAILS" | "SIMPLE",
+  instance: string,
+): Promise<Response | undefined> {
+  const network = scenario.network;
+  if (network?.offline) return HttpResponse.error();
+  if (scenario.auth) {
+    const [status, message, challenge] = ACCESS[scenario.auth];
+    return mockError(
+      format,
+      status,
+      message,
+      instance,
+      challenge ? { "WWW-Authenticate": challenge } : {},
+    );
+  }
+  if (!network) return undefined;
+  if (network.rateLimitPerMinute !== null && requestsThisMinute > network.rateLimitPerMinute) {
+    return mockError(format, 429, "Too many requests", instance, { "Retry-After": "60" });
+  }
+  const latency = network.latencyMs + Math.floor(Math.random() * (network.jitterMs + 1));
+  if (latency > 0) await delay(latency);
+  if (Math.random() * 100 < network.timeoutRate) {
+    await delay(TIMEOUT_MS);
+    return mockError(format, 504, "The server took too long to answer", instance);
+  }
+  if (Math.random() * 100 < network.errorRate) {
+    return mockError(format, network.errorStatus, "Simulated by the scenario", instance);
+  }
+  return undefined;
+}
+
 async function answer(request: Request, project: StoredProject): Promise<Answer> {
+  const applied = scenarioFor(project, request);
+  const result = await answerWith(
+    request,
+    project,
+    applied?.scenario,
+    applied?.requestsThisMinute ?? 0,
+  );
+  // Says which scenario answered, so the console and the inspector show it.
+  if (applied && result.response.type !== "error") {
+    result.response.headers.set("X-Mockup-Scenario", applied.scenario.slug);
+  }
+  return result;
+}
+
+async function answerWith(
+  request: Request,
+  project: StoredProject,
+  scenario: StoredScenario | undefined,
+  requestsThisMinute: number,
+): Promise<Answer> {
   const url = new URL(request.url);
   const format = project.settings.errorFormat;
   const path = url.pathname.slice(`/m/${project.publicId}`.length) || "/";
+  if (scenario) {
+    const early = await scenarioAnswer(scenario, requestsThisMinute, format, url.pathname);
+    if (early) return { response: early };
+  }
   const endpoints = db.state.endpoints.filter((endpoint) => endpoint.projectId === project.id);
   const route = findRoute(endpoints, request.method, path);
   if (route.kind === "none") {
@@ -50,8 +120,20 @@ async function answer(request: Request, project: StoredProject): Promise<Answer>
   }
 
   const values = fromDetail(route.endpoint);
+  // A scenario can force one of the endpoint's responses, whatever its rules say.
+  const forcedId = scenario?.endpoints.find(
+    (override) => override.endpointId === route.endpoint.id,
+  )?.responseId;
+  const forcedIndex = values.responses.findIndex((response) => response.uid === forcedId);
+  const evaluated =
+    forcedIndex === -1
+      ? values
+      : {
+          ...values,
+          responses: [{ ...values.responses[forcedIndex]!, defaultResponse: true, rules: [] }],
+        };
   const outcome = simulate(
-    values,
+    evaluated,
     {
       params: route.params,
       query: [...url.searchParams.entries()],
@@ -68,8 +150,8 @@ async function answer(request: Request, project: StoredProject): Promise<Answer>
   );
   if (outcome.delayMs > 0) await delay(outcome.delayMs);
   const answered = outcome.kind === "response" || outcome.kind === "failure";
-  const chosen =
-    outcome.responseIndex === undefined ? undefined : values.responses[outcome.responseIndex];
+  const chosenIndex = forcedIndex === -1 ? outcome.responseIndex : forcedIndex;
+  const chosen = chosenIndex === undefined ? undefined : values.responses[chosenIndex];
   return {
     response: new HttpResponse(request.method === "HEAD" ? null : outcome.body || null, {
       status: outcome.status,

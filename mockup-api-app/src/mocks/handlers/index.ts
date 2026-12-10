@@ -3,6 +3,8 @@ import { delay, http } from "msw";
 import { problem } from "../http";
 import { currentScenario, SLOW_DELAY_MS } from "../scenarios";
 import { authHandlers } from "./auth";
+import { connectionHandlers } from "./connections";
+import { portabilityHandlers } from "./portability";
 import { endpointHandlers } from "./endpoints";
 import { inspectorHandlers } from "./inspector";
 import { mockApiHandlers } from "./mock-api";
@@ -12,6 +14,8 @@ import { resourceRecordHandlers } from "./resource-records";
 import { resourceHandlers } from "./resources";
 import { streamHandlers } from "./streams";
 import { userHandlers } from "./users";
+import { projectScenarioHandlers } from "./project-scenarios";
+import { snapshotHandlers } from "./snapshots";
 import { webhookHandlers } from "./webhooks";
 
 /**
@@ -34,12 +38,16 @@ const scenarioHandler = http.all("/api/*", async ({ request }) => {
 export const handlers = [
   scenarioHandler,
   ...authHandlers,
+  ...portabilityHandlers,
   ...projectHandlers,
   ...endpointHandlers,
   ...resourceRecordHandlers,
   ...resourceHandlers,
   ...streamHandlers,
   ...webhookHandlers,
+  ...snapshotHandlers,
+  ...projectScenarioHandlers,
+  ...connectionHandlers,
   ...inspectorHandlers,
   ...usageHandlers,
   ...mockApiHandlers,

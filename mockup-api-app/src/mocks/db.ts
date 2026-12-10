@@ -7,7 +7,7 @@ const STORAGE_KEY = "mockupapi:mock-db";
  * Version of the sample data. Bump it whenever seed.ts changes (new sample projects, new fields):
  * browsers holding an older saved state then start over from the new sample data on their own.
  */
-const SEED_VERSION = 39;
+const SEED_VERSION = 40;
 
 interface SavedState {
   version: number;
@@ -51,6 +51,11 @@ function withSession(seed: MockState, old: Partial<MockState>): MockState {
 
 /** Saved data from before streams had event types and states, filled in with their defaults. */
 function normalized(saved: MockState): MockState {
+  saved.snapshots ??= [];
+  saved.connections ??= [];
+  saved.destinations ??= [];
+  // Scenarios saved before they had parts are dropped; a first visit seeds new ones.
+  saved.scenarios = (saved.scenarios ?? []).filter((scenario) => Array.isArray(scenario.endpoints));
   for (const stream of saved.streams) {
     stream.emitter.states ??= [];
     stream.fieldStates ??= {};
@@ -62,12 +67,16 @@ function normalized(saved: MockState): MockState {
     stream.replay ??= null;
     stream.seed ??= null;
     stream.playback ??= null;
+    stream.run ??= null;
+    stream.rhythm.stop ??= null;
     stream.controlKey ??= `ck_${crypto.randomUUID().replaceAll("-", "").slice(0, 24)}`;
   }
   return saved;
 }
 
 let state: MockState = load();
+
+let quotaWarned = false;
 
 export const db = {
   get state(): MockState {
@@ -77,7 +86,15 @@ export const db = {
   /** Saves the current state; call it after every change. */
   commit(): void {
     const saved: SavedState = { version: SEED_VERSION, state };
-    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(saved));
+    try {
+      globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(saved));
+    } catch (error) {
+      // Over the browser's storage quota the data stays in memory until the next reload, rather
+      // than failing the request that changed it. The real server has no such limit.
+      if (!quotaWarned)
+        console.warn("Mock data exceeds localStorage; changes last until reload.", error);
+      quotaWarned = true;
+    }
   },
 
   reset(): void {

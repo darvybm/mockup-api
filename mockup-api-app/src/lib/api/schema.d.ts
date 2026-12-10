@@ -713,6 +713,294 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSnapshots"];
+        put?: never;
+        post: operations["createSnapshot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/snapshots/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importSnapshot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/snapshots/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteSnapshot"];
+        options?: never;
+        head?: never;
+        patch: operations["renameSnapshot"];
+        trace?: never;
+    };
+    "/api/projects/{projectId}/snapshots/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreSnapshot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/snapshots/{id}/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["compareSnapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/snapshots/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportSnapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listScenarios"];
+        put?: never;
+        post: operations["createScenario"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/scenarios/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deactivateScenario"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/scenarios/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getScenario"];
+        put: operations["updateScenario"];
+        post?: never;
+        delete: operations["deleteScenario"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/scenarios/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["activateScenario"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["exportProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importIntoProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listConnections"];
+        put?: never;
+        post: operations["createConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/connections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateConnection"];
+        post?: never;
+        delete: operations["deleteConnection"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/connections/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{streamId}/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDestinations"];
+        put?: never;
+        post: operations["createDestination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/streams/{streamId}/destinations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateDestination"];
+        post?: never;
+        delete: operations["deleteDestination"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{projectId}/webhooks": {
         parameters: {
             query?: never;
@@ -868,6 +1156,11 @@ export interface components {
             unique: boolean;
             /** Base path of the resource this field points to, such as "/trainers"; null otherwise. */
             references: string | null;
+            /**
+             * "oneOf": how often each value comes out, in the order of args; [3, 1] makes the
+             * first three times as likely. Null or left out for all equally likely.
+             */
+            weights?: number[] | null;
             /** The value of a "fixed" field. */
             value?: unknown;
             /** OBJECT: its fields. */
@@ -987,6 +1280,8 @@ export interface components {
             replay: components["schemas"]["StreamReplay"] | null;
             /** Where the replay goes now; null unless the source is REPLAY. */
             playback: components["schemas"]["StreamPlayback"] | null;
+            /** Progress towards the rhythm's stop; null when it has none. */
+            run: components["schemas"]["StreamRun"] | null;
             /**
              * Secret for the control endpoints tests call on the mock server, in the X-Control-Key
              * header: send an event, force a source's state, pause, resume, restart.
@@ -1261,6 +1556,26 @@ export interface components {
             /** DAILY: the busiest hour, 0 to 23, and how many times the rate it reaches. Format: int32 */
             peakHour: number;
             peakFactor: number;
+            /** When the stream pauses on its own; null to send until it is paused by hand. */
+            stop: components["schemas"]["StreamStop"] | null;
+        };
+        /** A stream pauses itself after this many events or minutes of sending. */
+        StreamStop: {
+            /** @enum {string} */
+            kind: "EVENTS" | "MINUTES";
+            /** Format: int32 */
+            value: number;
+        };
+        /** How far a stream with a stop has gone since it started, counted up to countedAt. */
+        StreamRun: {
+            /** Format: int64 */
+            sent: number;
+            /** @description Seconds it has been sending, paused time left out. */
+            seconds: number;
+            /** Format: date-time */
+            countedAt: string;
+            /** @description It reached its stop and paused; resuming starts the count again. */
+            finished: boolean;
         };
         /** What a stream's events carry and how fast they go. */
         StreamUpdateRequest: {
@@ -1912,6 +2227,359 @@ export interface components {
             statusCode: number | null;
             /** Format: int32 */
             durationMs: number;
+        };
+        SnapshotKind: "MANUAL" | "AUTO";
+        /** What a snapshot taken on its own was taken before. */
+        SnapshotAction: "REGENERATE" | "IMPORT" | "DELETE_RECORDS" | "RESTORE";
+        SnapshotSummaryResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            kind: components["schemas"]["SnapshotKind"];
+            /** Only for automatic ones: the action it was taken before. */
+            action: components["schemas"]["SnapshotAction"] | null;
+            /** Only for automatic ones: the resource or snapshot the action was on. */
+            actionTarget: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            resourceCount: number;
+            /** Format: int32 */
+            recordCount: number;
+            /** Format: int64 */
+            sizeBytes: number;
+        };
+        SnapshotRequest: {
+            name: string;
+        };
+        SnapshotResourceDiff: {
+            /** Null when the resource no longer exists. */
+            resourceId: string | null;
+            name: string;
+            basePath: string;
+            status: "SAME" | "CHANGED" | "ONLY_IN_SNAPSHOT" | "ONLY_NOW";
+            /** Format: int32 */
+            added: number;
+            /** Format: int32 */
+            removed: number;
+            /** Format: int32 */
+            changed: number;
+            /** Format: int32 */
+            snapshotCount: number;
+            /** Format: int32 */
+            currentCount: number;
+        };
+        SnapshotCompareResponse: {
+            resources: components["schemas"]["SnapshotResourceDiff"][];
+        };
+        SnapshotRestoreResponse: {
+            /** Format: int32 */
+            restoredRecords: number;
+            /** The automatic snapshot of the data as it was just before. */
+            backup: components["schemas"]["SnapshotSummaryResponse"];
+        };
+        /** A snapshot as a file: what export gives and import takes. */
+        SnapshotFile: {
+            /** @enum {string} */
+            format: "mockupapi.snapshot";
+            /** Format: int32 */
+            version: number;
+            name: string;
+            /** Format: date-time */
+            createdAt: string;
+            resources: {
+                name: string;
+                basePath: string;
+                records: components["schemas"]["ResourceRecord"][];
+            }[];
+        };
+        /**
+         * @description Where a scenario's records come from: a template, a snapshot or a copy of
+         *     the data as it was when it was set.
+         * @enum {string}
+         */
+        ScenarioDataSource: "TEMPLATE" | "SNAPSHOT" | "CURRENT";
+        /**
+         * @description Data templates: no records, one per resource, as many as allowed, or with
+         *     optional fields left empty.
+         * @enum {string}
+         */
+        ScenarioTemplate: "EMPTY" | "SINGLE" | "BULK" | "SPARSE";
+        /**
+         * @description Ready-made scenarios a new one can start from.
+         * @enum {string}
+         */
+        ScenarioPreset:
+            | "NEW_USER"
+            | "BULK_DATA"
+            | "SPARSE_DATA"
+            | "SLOW_NETWORK"
+            | "FLAKY_SERVER"
+            | "SERVER_DOWN"
+            | "OFFLINE"
+            | "RATE_LIMITED"
+            | "LOGGED_OUT"
+            | "EXPIRED_TOKEN"
+            | "SALE_DAY";
+        /**
+         * @description How every request is refused: no session (401), an expired token (401) or
+         *     no permission (403).
+         * @enum {string}
+         */
+        ScenarioAuth: "UNAUTHORIZED" | "EXPIRED" | "FORBIDDEN";
+        ScenarioData: {
+            source: components["schemas"]["ScenarioDataSource"];
+            template: components["schemas"]["ScenarioTemplate"] | null;
+            /** Format: uuid */
+            snapshotId: string | null;
+            snapshotName: string | null;
+            /** Format: int32 */
+            resourceCount: number;
+            /** Format: int32 */
+            recordCount: number;
+        };
+        ScenarioDataRequest: {
+            source: components["schemas"]["ScenarioDataSource"];
+            template?: components["schemas"]["ScenarioTemplate"] | null;
+            /** Format: uuid */
+            snapshotId?: string | null;
+        };
+        /** @description Applied to every request of the project's p-endpoints. */
+        ScenarioNetwork: {
+            /** Format: int32 */
+            latencyMs: number;
+            /** @description Up to this much more latency, chosen at random per request. */
+            jitterMs: number;
+            /** @description Percentage of requests that fail with errorStatus. */
+            errorRate: number;
+            /** Format: int32 */
+            errorStatus: number;
+            /** @description Percentage of requests that never get an answer in time (504). */
+            timeoutRate: number;
+            /** @description Every request fails as if there were no connection. */
+            offline: boolean;
+            /** @description Requests per minute before answering 429; null for no limit. */
+            rateLimitPerMinute: number | null;
+        };
+        ScenarioEndpointOverride: {
+            /** Format: uuid */
+            endpointId: string;
+            /** @description The response sent whatever the rules say. */
+            responseId: string;
+        };
+        ScenarioStreamOverride: {
+            /** Format: uuid */
+            streamId: string;
+            paused: boolean;
+            /** @description Multiplies the stream's rhythm: 0.5 is half as many events, 5 is five times. */
+            speed: number;
+            dropRate: number;
+            duplicateRate: number;
+            disorderRate: number;
+        };
+        ScenarioWebhookOverride: {
+            /** Format: uuid */
+            webhookId: string;
+            paused: boolean;
+            /** Format: int32 */
+            delayMs: number;
+            duplicateRate: number;
+            disorderRate: number;
+        };
+        ScenarioResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Value of the X-Mockup-Scenario header that applies it to one request. */
+            slug: string;
+            /** @description Whether every request of the project is served with this scenario. */
+            active: boolean;
+            preset: components["schemas"]["ScenarioPreset"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Null keeps the real records. */
+            data: components["schemas"]["ScenarioData"] | null;
+            network: components["schemas"]["ScenarioNetwork"] | null;
+            auth: components["schemas"]["ScenarioAuth"] | null;
+            endpoints: components["schemas"]["ScenarioEndpointOverride"][];
+            streams: components["schemas"]["ScenarioStreamOverride"][];
+            webhooks: components["schemas"]["ScenarioWebhookOverride"][];
+        };
+        ScenarioCreateRequest: {
+            name: string;
+            slug: string;
+            preset?: components["schemas"]["ScenarioPreset"] | null;
+        };
+        ScenarioUpdateRequest: {
+            name: string;
+            slug: string;
+            data: components["schemas"]["ScenarioDataRequest"] | null;
+            network: components["schemas"]["ScenarioNetwork"] | null;
+            auth: components["schemas"]["ScenarioAuth"] | null;
+            endpoints: components["schemas"]["ScenarioEndpointOverride"][];
+            streams: components["schemas"]["ScenarioStreamOverride"][];
+            webhooks: components["schemas"]["ScenarioWebhookOverride"][];
+        };
+        /**
+         * @description A piece a MockupAPI document carries, or the whole project.
+         * @enum {string}
+         */
+        PortableKind: "project" | "resource" | "endpoint" | "stream" | "webhook" | "scenario" | "connection";
+        /** @enum {string} */
+        PortableFormat: "JSON" | "YAML";
+        ExportRequest: {
+            /** @description The pieces to export; null for the whole project. */
+            items: {
+                kind: components["schemas"]["PortableKind"];
+                /** Format: uuid */
+                id: string;
+            }[] | null;
+            /** @description Whether resources carry their records. */
+            records: boolean;
+            format: components["schemas"]["PortableFormat"];
+        };
+        ExportResponse: {
+            /** @description Suggested file name, such as "capturas.mockupapi.yaml". */
+            filename: string;
+            content: string;
+            warnings: components["schemas"]["PortableWarning"][];
+        };
+        /**
+         * @description What importing does with a piece: create it, create a copy under another
+         *     path or name, replace the one that exists, or leave it out.
+         * @enum {string}
+         */
+        ImportAction: "CREATE" | "COPY" | "REPLACE" | "SKIP";
+        ImportRequest: {
+            /** @description The document, as JSON or YAML text. */
+            content: string;
+            /** @description True to only tell what would happen, changing nothing. */
+            preview: boolean;
+            /** @description What to do with each piece, by its key; a piece left out gets its default. */
+            actions: {
+                [key: string]: components["schemas"]["ImportAction"];
+            };
+        };
+        /**
+         * @description Something the document could not carry or the import could not do, such as
+         *     a connection without its credentials. The client words it.
+         */
+        PortableWarning: {
+            /** @enum {string} */
+            code: "SECRETS_REMOVED" | "AUTH_REMOVED" | "SNAPSHOT_DROPPED" | "REPLAY_DROPPED" | "MISSING_REFERENCE" | "PROJECT_SETTINGS";
+            /** @description The piece it is about, as its kind and path or name; null for the document. */
+            item: string | null;
+            /** @description What is missing, such as a connection's name. */
+            detail: string | null;
+        };
+        ImportItem: {
+            /** @description Stable within the document, such as "resource:/captures". */
+            key: string;
+            kind: components["schemas"]["PortableKind"];
+            name: string;
+            /** @description Path, method and path, slug or name: what tells it apart in the project. */
+            ref: string;
+            /** @description A piece with the same ref exists in the project. */
+            conflict: boolean;
+            action: components["schemas"]["ImportAction"];
+            /** @description After importing: its ref, which differs for a copy; null in a preview. */
+            finalRef: string | null;
+            /** @description Why it could not be imported; the rest goes on. */
+            error: string | null;
+        };
+        ImportResponse: {
+            format: components["schemas"]["PortableFormat"];
+            /** @description The document's project, when it carries one. */
+            projectName: string | null;
+            items: components["schemas"]["ImportItem"][];
+            warnings: components["schemas"]["PortableWarning"][];
+            /** @description The project created by importing a whole one; null otherwise. */
+            projectId: string | null;
+        };
+        /** @description Values of a connection's settings, by the field names its service defines. */
+        ConnectionSettings: {
+            [key: string]: string | number | boolean;
+        };
+        /**
+         * @description Outcome of the last connection test: never tested, worked or failed.
+         * @enum {string}
+         */
+        ConnectionStatus: "UNTESTED" | "OK" | "ERROR";
+        ConnectionResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Service it connects to, such as "KAFKA" or "KINESIS". */
+            kind: string;
+            /** @description Settings that are not secret. Secrets are never sent back. */
+            settings: components["schemas"]["ConnectionSettings"];
+            /** @description Names of the secret fields that have a value. */
+            secretsSet: string[];
+            status: components["schemas"]["ConnectionStatus"];
+            lastError: string | null;
+            /** Format: date-time */
+            lastTestedAt: string | null;
+            /** @description How many stream destinations use it. */
+            usedBy: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ConnectionRequest: {
+            name: string;
+            kind: string;
+            settings: components["schemas"]["ConnectionSettings"];
+            /** @description Secret fields to set. A field left out keeps its saved value. */
+            secrets: {
+                [key: string]: string;
+            };
+        };
+        ConnectionTestResponse: {
+            ok: boolean;
+            message: string;
+            /** Format: int32 */
+            latencyMs: number;
+            connection: components["schemas"]["ConnectionResponse"];
+        };
+        /** @enum {string} */
+        DestinationFormat: "JSON" | "NDJSON" | "CSV" | "AVRO" | "PARQUET";
+        /** @enum {string} */
+        DestinationCompression: "NONE" | "GZIP" | "SNAPPY" | "LZ4" | "ZSTD";
+        /**
+         * @description What a destination is doing: sending, paused, failing, or waiting for the
+         *     stream to run.
+         * @enum {string}
+         */
+        DestinationStatus: "SENDING" | "PAUSED" | "ERROR" | "IDLE";
+        DestinationRequest: {
+            /** Format: uuid */
+            connectionId: string;
+            enabled: boolean;
+            /** @description Topic, queue, table, bucket... as the service calls it. */
+            target: string;
+            format: components["schemas"]["DestinationFormat"];
+            /** @description Event field whose value groups events, such as a source id. */
+            partitionKey: string | null;
+            /** Format: int32 */
+            batchSize: number;
+            /** Format: int32 */
+            batchIntervalMs: number;
+            compression: components["schemas"]["DestinationCompression"];
+            /** @description Whether the stream's chaos (drops, repeats...) also reaches it. */
+            applyChaos: boolean;
+        };
+        DestinationResponse: components["schemas"]["DestinationRequest"] & {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["DestinationStatus"];
+            /** Format: int64 */
+            sentCount: number;
+            /** @description Events sent per minute over the last 30 minutes, oldest first. */
+            sentPerMinute: number[];
+            lastError: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         WebhookSummaryResponse: {
             /** Format: uuid */
@@ -4590,6 +5258,782 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
+            };
+        };
+    };
+    listSnapshots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotSummaryResponse"][];
+                };
+            };
+        };
+    };
+    createSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnapshotRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotSummaryResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The project already has the most snapshots it can keep */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    importSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnapshotFile"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotSummaryResponse"];
+                };
+            };
+            /** @description The file is not a snapshot */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The project already has the most snapshots it can keep */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    renameSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnapshotRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotSummaryResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    restoreSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotRestoreResponse"];
+                };
+            };
+        };
+    };
+    compareSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotCompareResponse"];
+                };
+            };
+        };
+    };
+    exportSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotFile"];
+                };
+            };
+        };
+    };
+    listScenarios: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResponse"][];
+                };
+            };
+        };
+    };
+    createScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Another scenario of the project uses that header value */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The project already has the most scenarios it can keep */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResponse"];
+                };
+            };
+        };
+    };
+    updateScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Another scenario of the project uses that header value */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    activateScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResponse"];
+                };
+            };
+        };
+    };
+    deactivateScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: { projectId: string; };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    importIntoProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: { projectId: string; };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    importProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listConnections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionResponse"][];
+                };
+            };
+        };
+    };
+    createConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stream destinations still use it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    testConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionTestResponse"];
+                };
+            };
+        };
+    };
+    listDestinations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                streamId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationResponse"][];
+                };
+            };
+        };
+    };
+    createDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                streamId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                streamId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationResponse"];
+                };
+            };
+            /** @description The request is not valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                streamId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
