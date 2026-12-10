@@ -62,7 +62,7 @@ export const PROJECT_NAV: NavItem[] = [
   { labelKey: "nav.console", icon: NavConsole, to: "console" },
   { labelKey: "nav.inspector", icon: NavInspector, to: "inspector" },
   { labelKey: "nav.snapshots", icon: NavSnapshots, to: "snapshots", upcoming: true },
-  { labelKey: "nav.docs", icon: NavDocs, to: "docs", upcoming: true },
+  { labelKey: "nav.docs", icon: NavDocs, to: "docs" },
   { labelKey: "nav.settings", icon: NavSettings, to: "settings" },
 ];
 

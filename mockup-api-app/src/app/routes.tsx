@@ -22,6 +22,12 @@ const placeholder = (path: string, titleKey: PageHandle["titleKey"]): RouteObjec
 export const routes: RouteObject[] = [
   { path: "/", element: <LandingPage /> },
   {
+    path: "/docs/:publicId",
+    lazy: async () => ({
+      Component: (await import("@/features/docs/PublicDocsPage")).PublicDocsPage,
+    }),
+  },
+  {
     path: "/login",
     lazy: async () => ({ Component: (await import("@/features/auth/LoginPage")).LoginPage }),
   },
@@ -139,7 +145,13 @@ export const routes: RouteObject[] = [
                   Component: (await import("@/features/snapshots/SnapshotsPage")).SnapshotsPage,
                 }),
               },
-              placeholder("docs", "nav.docs"),
+              {
+                path: "docs",
+                handle: page("nav.docs"),
+                lazy: async () => ({
+                  Component: (await import("@/features/docs/DocsPage")).DocsPage,
+                }),
+              },
               {
                 path: "settings",
                 handle: page("nav.settings"),

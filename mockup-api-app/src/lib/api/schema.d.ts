@@ -825,6 +825,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/docs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getDocs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/docs/sharing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setDocsSharing"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/docs/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPublicDocs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{projectId}/scenario-sequences": {
         parameters: {
             query?: never;
@@ -2533,6 +2581,83 @@ export interface components {
             delayMs: number;
             duplicateRate: number;
             disorderRate: number;
+        };
+        /** @description A project's API as its docs show it: everything needed to call it, no secrets. */
+        DocsResponse: {
+            project: {
+                name: string;
+                description: string | null;
+                publicId: string;
+                auth: components["schemas"]["DocsAuth"];
+                paginationStyle: components["schemas"]["ProjectSettingsResponse"]["paginationStyle"];
+                responseEnvelope: components["schemas"]["ProjectSettingsResponse"]["responseEnvelope"];
+                errorFormat: components["schemas"]["ProjectSettingsResponse"]["errorFormat"];
+            };
+            /** @description Whether anyone with the link can read them at /docs/{publicId}. */
+            shared: boolean;
+            resources: components["schemas"]["DocsResource"][];
+            endpoints: components["schemas"]["DocsEndpoint"][];
+            streams: components["schemas"]["DocsStream"][];
+            webhooks: components["schemas"]["DocsWebhook"][];
+        };
+        DocsAuth: {
+            type: "NONE" | "API_KEY" | "BEARER" | "BASIC";
+            apiKeyHeader: string | null;
+        };
+        DocsResource: {
+            name: string;
+            icon: string | null;
+            basePath: string;
+            idField: string;
+            fields: components["schemas"]["ResourceFieldDto"][];
+            operations: components["schemas"]["ResourceOperation"][];
+            /** Format: int32 */
+            defaultPageSize: number;
+            /** Format: int32 */
+            maxPageSize: number;
+            /** @description One of its records, as an example. */
+            sample: {
+                [key: string]: unknown;
+            } | null;
+        };
+        DocsEndpoint: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string | null;
+            method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+            pathTemplate: string;
+            /** @description What a request needs to get in: the project's, its own, or null for nothing. */
+            auth: components["schemas"]["DocsAuth"] | null;
+            responses: components["schemas"]["EndpointResponseDto"][];
+        };
+        DocsStream: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            icon: string | null;
+            path: string;
+            channel: components["schemas"]["StreamChannel"];
+            fields: components["schemas"]["ResourceFieldDto"][];
+            sample: {
+                [key: string]: unknown;
+            };
+            /** Format: int32 */
+            eventsPerMinute: number;
+        };
+        DocsWebhook: {
+            name: string;
+            icon: string | null;
+            trigger: components["schemas"]["WebhookTrigger"];
+            eventType: string;
+            method: string;
+            /** @description Signature header and style (HMAC-SHA256), when deliveries are signed. */
+            signature: {
+                header: string;
+                style: components["schemas"]["WebhookSignatureStyle"];
+            } | null;
+            /** @description A body as deliveries carry it. */
+            sample: unknown;
         };
         ScenarioSequenceStep: {
             /**
@@ -5688,6 +5813,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SnapshotFile"];
+                };
+            };
+        };
+    };
+    getDocs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocsResponse"];
+                };
+            };
+        };
+    };
+    setDocsSharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    shared: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        shared: boolean;
+                    };
+                };
+            };
+        };
+    };
+    getPublicDocs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocsResponse"];
                 };
             };
         };

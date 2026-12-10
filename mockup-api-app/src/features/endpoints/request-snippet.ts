@@ -224,3 +224,52 @@ export function toFetch(request: SnippetRequest): string {
 
 export const toSnippet = (format: SnippetFormat, request: SnippetRequest) =>
   format === "curl" ? toCurl(request) : toFetch(request);
+
+/** A request with the `requests` library, the usual way to call an API from Python. */
+export function toPython(request: SnippetRequest): string {
+  const headers = request.headers.filter(([name]) => name.toLowerCase() !== "content-type");
+  const args = [`    ${JSON.stringify(request.url)},`];
+  if (headers.length > 0) {
+    const entries = headers.map(
+      ([name, value]) => `        ${JSON.stringify(name)}: ${JSON.stringify(value)},`,
+    );
+    args.push(`    headers={\n${entries.join("\n")}\n    },`);
+  }
+  if (request.body !== undefined) {
+    const json = JSON.stringify(request.body, null, 4)
+      .replaceAll("true", "True")
+      .replaceAll("false", "False")
+      .replaceAll("null", "None")
+      .split("\n")
+      .join("\n    ");
+    args.push(`    json=${json},`);
+  }
+  return [
+    "import requests",
+    "",
+    `response = requests.${request.method.toLowerCase()}(`,
+    ...args,
+    ")",
+    "print(response.status_code, response.text)",
+  ].join("\n");
+}
+
+/** A request with java.net.http, built into Java 11 and later. */
+export function toJava(request: SnippetRequest): string {
+  const body =
+    request.body === undefined
+      ? "HttpRequest.BodyPublishers.noBody()"
+      : `HttpRequest.BodyPublishers.ofString(${JSON.stringify(JSON.stringify(request.body))})`;
+  return [
+    "HttpClient client = HttpClient.newHttpClient();",
+    "HttpRequest request = HttpRequest.newBuilder()",
+    `    .uri(URI.create(${JSON.stringify(request.url)}))`,
+    ...request.headers.map(
+      ([name, value]) => `    .header(${JSON.stringify(name)}, ${JSON.stringify(value)})`,
+    ),
+    `    .method(${JSON.stringify(request.method)}, ${body})`,
+    "    .build();",
+    "HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());",
+    'System.out.println(response.statusCode() + " " + response.body());',
+  ].join("\n");
+}

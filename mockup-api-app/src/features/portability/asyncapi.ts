@@ -82,7 +82,8 @@ export function schemaOfField(field: ResourceField): JsonSchema {
   }
 }
 
-function objectSchema(fields: ResourceField[]): JsonSchema {
+/** Fields as the schema of an object, with the required ones listed. */
+export function objectSchema(fields: ResourceField[]): JsonSchema {
   const required = fields.filter((field) => field.required).map((field) => field.name);
   return {
     type: "object",

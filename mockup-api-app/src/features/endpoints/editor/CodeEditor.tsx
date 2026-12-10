@@ -91,6 +91,7 @@ export function CodeViewer({
   maxHeight = "32rem",
   wrap = false,
   fill = false,
+  frameless = false,
   folded,
 }: {
   value: string;
@@ -103,6 +104,8 @@ export function CodeViewer({
   wrap?: boolean;
   /** Fills the panel it sits in, without a frame of its own. */
   fill?: boolean;
+  /** Keeps its height limit but drops its frame, for panels that draw their own. */
+  frameless?: boolean;
 }) {
   const extensions: Extension[] = [
     editorTheme,
@@ -151,7 +154,7 @@ export function CodeViewer({
         searchKeymap: true,
       }}
       className={
-        fill
+        fill || frameless
           ? "min-h-0 min-w-0 flex-1 overflow-hidden"
           : "min-w-0 flex-1 overflow-hidden rounded-xl border border-line [&_.cm-editor]:rounded-xl"
       }

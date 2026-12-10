@@ -3697,5 +3697,93 @@
       "MISSING_REFERENCE": "«{{item}}» apunta a «{{detail}}», que no existe en el proyecto: esa parte se dejó fuera.",
       "PROJECT_SETTINGS": "Los ajustes del proyecto no se cambiaron."
     }
+  },
+  "docs": {
+    "title": "Documentación",
+    "help": "La API de este proyecto tal como la usa quien la consume: rutas, parámetros, respuestas, streams y webhooks, con ejemplos. Se genera sola y se actualiza con cada cambio.",
+    "index": "Índice de la documentación",
+    "overview": "Introducción",
+    "baseUrl": "URL base",
+    "authTitle": "Autenticación",
+    "auth": {
+      "NONE": "Las peticiones no necesitan credenciales.",
+      "API_KEY": "Envía tu clave en la cabecera {{header}}.",
+      "BEARER": "Envía un token en la cabecera Authorization: Bearer <token>.",
+      "BASIC": "Envía usuario y contraseña en la cabecera Authorization: Basic."
+    },
+    "authOwn": "Este p-endpoint pide su propia autenticación.",
+    "sections": {
+      "resources": "Recursos",
+      "endpoints": "p-endpoints",
+      "streams": "Streams",
+      "webhooks": "Webhooks"
+    },
+    "pathParam": "Parte de la ruta.",
+    "defaultResponse": "Cuando ninguna otra respuesta aplica",
+    "fields": "Campos",
+    "required": "Obligatorio",
+    "optional": "Opcional",
+    "params": "Parámetros",
+    "body": "Cuerpo de la petición",
+    "bodyFree": "Cualquier JSON: este p-endpoint no exige una forma.",
+    "responses": "Respuestas",
+    "noBody": "Sin cuerpo",
+    "languages": {
+      "curl": "cURL",
+      "javascript": "JavaScript",
+      "python": "Python",
+      "java": "Java"
+    },
+    "language": "Lenguaje del ejemplo",
+    "request": "Petición",
+    "response": "Respuesta",
+    "try": "Probar",
+    "trying": "Enviando…",
+    "tryResult": "{{status}} en {{ms}} ms",
+    "tryFailed": "No se pudo enviar la petición.",
+    "tryAgain": "Volver al ejemplo",
+    "copy": "Copiar el ejemplo",
+    "streams": {
+      "connect": "Conectarse",
+      "channel": {
+        "SSE": "Server-Sent Events: una conexión HTTP abierta que recibe cada evento como un mensaje.",
+        "WEBSOCKET": "WebSocket: una conexión abierta que recibe cada evento como un mensaje."
+      },
+      "rate": "Unos {{value}} eventos por minuto.",
+      "event": "Evento de ejemplo"
+    },
+    "webhooks": {
+      "description": "MockupAPI envía un {{method}} a la URL de tu app cada vez que ocurre.",
+      "when": "Cuándo se envía",
+      "signature": "Cada entrega lleva la cabecera {{header}} con una firma HMAC-SHA256 del cuerpo.",
+      "unsigned": "Las entregas no van firmadas.",
+      "arrives": "Así llega a tu app"
+    },
+    "download": "Descargar",
+    "downloads": {
+      "openapi": "OpenAPI",
+      "openapiHint": "p-endpoints y recursos",
+      "asyncapi": "AsyncAPI",
+      "asyncapiHint": "Streams",
+      "downloaded": "Archivo descargado"
+    },
+    "share": "Compartir",
+    "shareTitle": "Compartir la documentación",
+    "shareDescription": "Quien tenga el enlace la ve en modo lectura, sin cuenta. Puedes dejar de compartirla cuando quieras.",
+    "shareSwitch": "Cualquiera con el enlace puede verla",
+    "link": "Enlace",
+    "copyLink": "Copiar el enlace",
+    "sharedOn": "Documentación compartida",
+    "sharedOff": "La documentación ya no se comparte",
+    "loadError": "No pudimos cargar la documentación.",
+    "empty": {
+      "title": "Aún no hay nada que documentar",
+      "description": "Crea un recurso, un p-endpoint, un stream o un webhook y aparecerá aquí con sus ejemplos."
+    },
+    "public": {
+      "madeWith": "Hecha con MockupAPI",
+      "notFoundTitle": "Esta documentación no está disponible",
+      "notFoundDescription": "El enlace no existe o ya no se comparte."
+    }
   }
 }
