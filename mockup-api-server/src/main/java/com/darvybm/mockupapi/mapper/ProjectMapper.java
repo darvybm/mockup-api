@@ -2,7 +2,6 @@ package com.darvybm.mockupapi.mapper;
 
 import com.darvybm.mockupapi.dto.request.AuthSettingsRequest;
 import com.darvybm.mockupapi.dto.request.ProjectSettingsRequest;
-import com.darvybm.mockupapi.dto.response.AuthSettingsResponse;
 import com.darvybm.mockupapi.dto.response.ProjectResponse;
 import com.darvybm.mockupapi.dto.response.ProjectSettingsResponse;
 import com.darvybm.mockupapi.dto.response.ProjectSummaryResponse;
@@ -20,6 +19,8 @@ public class ProjectMapper {
         project.getId(),
         project.getName(),
         project.getDescription(),
+        project.getColor(),
+        project.getIcon(),
         project.getPublicId(),
         project.getEndpointCount(),
         project.getUpdatedAt());
@@ -30,9 +31,11 @@ public class ProjectMapper {
         project.getId(),
         project.getName(),
         project.getDescription(),
+        project.getColor(),
+        project.getIcon(),
         project.getPublicId(),
         toResponse(project.getSettings()),
-        toResponse(project.getAuth()),
+        AuthSettingsMapping.toResponse(project.getAuth()),
         project.getEndpointCount(),
         project.getCreatedAt(),
         project.getUpdatedAt());
@@ -56,18 +59,7 @@ public class ProjectMapper {
 
   /** Copies the request onto the settings; secret fields left {@code null} keep their value. */
   public void applyAuth(AuthSettingsRequest request, AuthSettings auth) {
-    auth.setType(request.type());
-    auth.setApiKeyHeader(blankToNull(request.apiKeyHeader()));
-    auth.setBasicUsername(blankToNull(request.basicUsername()));
-    if (request.apiKeyValue() != null) {
-      auth.setApiKeyValue(blankToNull(request.apiKeyValue()));
-    }
-    if (request.jwtSecret() != null) {
-      auth.setJwtSecret(blankToNull(request.jwtSecret()));
-    }
-    if (request.basicPassword() != null) {
-      auth.setBasicPassword(blankToNull(request.basicPassword()));
-    }
+    AuthSettingsMapping.apply(request, auth);
   }
 
   private ProjectSettingsResponse toResponse(ProjectSettings settings) {
@@ -79,16 +71,6 @@ public class ProjectMapper {
         settings.isCorsEnabled(),
         List.copyOf(settings.getAllowedOrigins()),
         settings.getDefaultDelayMs());
-  }
-
-  private AuthSettingsResponse toResponse(AuthSettings auth) {
-    return new AuthSettingsResponse(
-        auth.getType(),
-        auth.getApiKeyHeader(),
-        auth.getApiKeyValue() != null,
-        auth.getJwtSecret() != null,
-        auth.getBasicUsername(),
-        auth.getBasicPassword() != null);
   }
 
   private static String blankToNull(String value) {

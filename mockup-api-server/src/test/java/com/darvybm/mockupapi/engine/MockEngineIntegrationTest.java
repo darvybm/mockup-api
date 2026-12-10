@@ -39,6 +39,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -275,6 +276,36 @@ class MockEngineIntegrationTest {
         .perform(get(base + "/books").header("X-Api-Key", "demo-key"))
         .andExpect(status().isOk());
     mockMvc.perform(get(base + "/health")).andExpect(status().isOk());
+  }
+
+  @Test
+  void enforcesTheEndpointOwnAuthenticationOverTheProjectOne() throws Exception {
+    projectService.updateAuth(
+        projectId,
+        new AuthSettingsRequest(AuthType.API_KEY, "X-Api-Key", "demo-key", null, null, null),
+        owner);
+    endpointService.create(
+        projectId,
+        new EndpointRequest(
+            "Admin",
+            null,
+            HttpMethod.GET,
+            "/admin",
+            true,
+            null,
+            AuthMode.CUSTOM,
+            new AuthSettingsRequest(AuthType.BASIC, null, null, null, "root", "s3cret"),
+            List.of(response("Default", true, 200, "{}", null))),
+        owner);
+    String basic =
+        "Basic "
+            + Base64.getEncoder().encodeToString("root:s3cret".getBytes(StandardCharsets.UTF_8));
+
+    mockMvc
+        .perform(get(base + "/admin").header("X-Api-Key", "demo-key"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(header().exists("WWW-Authenticate"));
+    mockMvc.perform(get(base + "/admin").header("Authorization", basic)).andExpect(status().isOk());
   }
 
   @Test

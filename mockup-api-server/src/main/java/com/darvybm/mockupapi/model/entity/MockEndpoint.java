@@ -3,9 +3,11 @@ package com.darvybm.mockupapi.model.entity;
 import com.darvybm.mockupapi.model.enums.AuthMode;
 import com.darvybm.mockupapi.model.enums.HttpMethod;
 import com.darvybm.mockupapi.validation.SingleDefaultResponse;
+import com.darvybm.mockupapi.validation.ValidEndpointAuth;
 import com.darvybm.mockupapi.validation.ValidPathTemplate;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -43,6 +45,7 @@ import org.hibernate.annotations.Formula;
             name = "uk_endpoints_project_method_route",
             columnNames = {"project_id", "method", "route_key"}))
 @SingleDefaultResponse
+@ValidEndpointAuth
 public class MockEndpoint extends BaseEntity {
 
   public static final int MAX_RESPONSES = 20;
@@ -94,6 +97,9 @@ public class MockEndpoint extends BaseEntity {
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, length = 20)
   private AuthMode authMode = AuthMode.INHERIT;
+
+  /** The endpoint's own scheme and credentials, used only when the mode is {@code CUSTOM}. */
+  @Valid @NotNull @Embedded private AuthSettings auth = new AuthSettings();
 
   @Valid
   @Size(max = MAX_RESPONSES)

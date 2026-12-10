@@ -58,6 +58,13 @@ interface ClientResult<T> {
  * details when the server answers with an error or cannot be reached.
  */
 export async function request<T>(call: Promise<ClientResult<T>>): Promise<T> {
+  return (await requestWithResponse(call)).data;
+}
+
+/** Like {@link request}, also giving the response, for calls whose headers carry something. */
+export async function requestWithResponse<T>(
+  call: Promise<ClientResult<T>>,
+): Promise<{ data: T; response: Response }> {
   let result: ClientResult<T>;
   try {
     result = await call;
@@ -70,5 +77,5 @@ export async function request<T>(call: Promise<ClientResult<T>>): Promise<T> {
   // openapi-fetch leaves `data` undefined only for responses without a body (204), whose
   // operations declare no content, so callers never read it.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return result.data as T;
+  return { data: result.data as T, response: result.response };
 }

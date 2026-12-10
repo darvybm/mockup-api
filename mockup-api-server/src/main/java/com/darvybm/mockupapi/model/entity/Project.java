@@ -1,9 +1,12 @@
 package com.darvybm.mockupapi.model.entity;
 
+import com.darvybm.mockupapi.model.enums.ProjectColor;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
@@ -45,6 +48,10 @@ public class Project extends BaseEntity {
 
   public static final int PUBLIC_ID_LENGTH = 8;
   public static final int MAX_ENDPOINTS = 200;
+  public static final int ICON_MAX_LENGTH = 40;
+
+  /** Icon keys: lowercase words joined by hyphens, such as {@code heart-pulse}. */
+  public static final String ICON_PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$";
 
   private static final String PUBLIC_ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
   private static final SecureRandom RANDOM = new SecureRandom();
@@ -68,6 +75,17 @@ public class Project extends BaseEntity {
   @Size(max = 1000)
   @Column(length = 1000)
   private String description;
+
+  /** Folder color in the console; {@code null} lets the console derive it from the name. */
+  @Enumerated(EnumType.STRING)
+  @Column(length = 20)
+  private ProjectColor color;
+
+  /** Folder icon key in the console; {@code null} shows the default folder. */
+  @Size(max = ICON_MAX_LENGTH)
+  @Pattern(regexp = ICON_PATTERN)
+  @Column(length = ICON_MAX_LENGTH)
+  private String icon;
 
   @Valid @NotNull @Embedded private ProjectSettings settings = new ProjectSettings();
 

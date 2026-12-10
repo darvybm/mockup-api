@@ -2,10 +2,10 @@ package com.darvybm.mockupapi.engine;
 
 import com.darvybm.mockupapi.engine.Resolution.ProjectContext;
 import com.darvybm.mockupapi.engine.Resolution.ResponsePlan;
+import com.darvybm.mockupapi.model.entity.AuthSettings;
 import com.darvybm.mockupapi.model.entity.EndpointResponse;
 import com.darvybm.mockupapi.model.entity.MockEndpoint;
 import com.darvybm.mockupapi.model.entity.Project;
-import com.darvybm.mockupapi.model.enums.AuthMode;
 import com.darvybm.mockupapi.repository.MockEndpointRepository;
 import com.darvybm.mockupapi.repository.ProjectRepository;
 import java.time.Clock;
@@ -64,8 +64,14 @@ public class MockResolver {
     if (endpoint.isExpired(clock.instant())) {
       return new Resolution.Rejected(context, 410, "This endpoint has expired", new HttpHeaders());
     }
-    if (endpoint.getAuthMode() == AuthMode.INHERIT) {
-      var rejection = authVerifier.verify(project.getAuth(), request);
+    AuthSettings auth =
+        switch (endpoint.getAuthMode()) {
+          case INHERIT -> project.getAuth();
+          case CUSTOM -> endpoint.getAuth();
+          case NONE -> null;
+        };
+    if (auth != null) {
+      var rejection = authVerifier.verify(auth, request);
       if (rejection.isPresent()) {
         HttpHeaders headers = new HttpHeaders();
         if (rejection.get().challenge() != null) {

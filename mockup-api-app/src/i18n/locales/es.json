@@ -3,7 +3,17 @@
     "appName": "MockupAPI",
     "loading": "Cargando…",
     "retry": "Reintentar",
-    "backHome": "Volver al inicio"
+    "clearSearch": "Borrar búsqueda",
+    "backHome": "Volver al inicio",
+    "close": "Cerrar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "soon": "Pronto",
+    "search": "Buscar",
+    "openMenu": "Abrir menú",
+    "moreActions": "Más acciones"
   },
   "errors": {
     "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
@@ -13,10 +23,173 @@
     "maxLength": "Máximo {{max}} caracteres."
   },
   "landing": {
-    "tagline": "Tu API lista en 60 segundos.",
-    "description": "Describe qué datos tiene tu producto y obtén endpoints, datos realistas, paginación y validación al instante, mientras el backend real se construye.",
+    "nav": {
+      "label": "Secciones",
+      "howItWorks": "Cómo funciona",
+      "features": "Funciones",
+      "docs": "Documentación"
+    },
+    "themeToDark": "Cambiar a modo oscuro",
+    "themeToLight": "Cambiar a modo claro",
     "signIn": "Iniciar sesión",
-    "openConsole": "Entrar a la consola"
+    "hero": {
+      "highlights": {
+        "label": "Lo más importante",
+        "endpoints": "Mocking de APIs",
+        "streaming": "Streaming de datos",
+        "scenarios": "Simulación de escenarios"
+      },
+      "titleStart": "Simula el flujo\nde tus",
+      "titleHighlight": "datos",
+      "titleEnd": ".",
+      "tagline": "Anticípate a cualquier escenario.",
+      "description": "Simula APIs y flujos de datos para desarrollar, integrar y probar sistemas <em>bajo cualquier condición</em>. Controla respuestas, eventos, latencia y errores desde una plataforma autogestionada.",
+      "openConsole": "Entrar a la consola",
+      "viewOnGithub": "Open source en GitHub",
+      "opensInNewTab": "(se abre en una pestaña nueva)"
+    },
+    "modes": {
+      "title": "Genera en segundos.",
+      "titleSecondLine": "Personaliza sin límites.",
+      "description": "Dos formas de construir con el mismo peso: genera una API completa a partir de un esquema, o toma el control total de cada endpoint.",
+      "resources": {
+        "title": "Define tus recursos.",
+        "titleHighlight": "Nosotros generamos el resto.",
+        "description": "Define los campos o pega un JSON de ejemplo. MockupAPI genera los registros y un CRUD completo con paginación, filtros, orden y validación.",
+        "summary": "{{fields}} campos, {{count}} registros",
+        "endpoints": {
+          "list": "Lista paginada",
+          "detail": "Detalle",
+          "create": "Crear con validación",
+          "update": "Actualizar",
+          "remove": "Eliminar"
+        },
+        "responses": {
+          "list": "20 de 120, página 1",
+          "detail": "{ \"id\": 42, \"title\": … }",
+          "create": "creado con id 121",
+          "update": "actualizado",
+          "remove": "sin contenido"
+        }
+      },
+      "endpoints": {
+        "title": "Crea p-endpoints",
+        "titleHighlight": "a tu medida, regla por regla.",
+        "description": "Endpoints personalizados para cualquier ruta, como la necesites: respuestas condicionales con prioridad, plantillas con datos de la petición, latencia y fallos simulados.",
+        "if": "si",
+        "sometimes": "10 % de las veces"
+      }
+    },
+    "inDevelopment": "En desarrollo",
+    "generator": {
+      "title": "Adiós,",
+      "titleHighlight": "Tus datos de prueba, por fin creíbles.",
+      "description": "Llena tu API con datos que tu equipo creerá que salieron de producción: personas, direcciones, pedidos y fechas que encajan entre sí. Elige el idioma, fija una semilla y obtén siempre el mismo conjunto.",
+      "points": {
+        "localesTitle": "Multi-idioma",
+        "locales": "Nombres, direcciones y teléfonos con el formato de cada país.",
+        "coherentTitle": "Coherencia total",
+        "coherent": "El correo sale del nombre, las fechas respetan su orden y cada relación apunta a un registro que existe.",
+        "seedTitle": "Reproducible",
+        "seed": "La misma semilla genera siempre los mismos datos: pruebas estables y demos sin sorpresas."
+      },
+      "regenerate": "Regenerar",
+      "titleAccent": "lorem ipsum"
+    },
+    "realtime": {
+      "title": "Datos que no paran.",
+      "titleHighlight": "Prueba tu pipeline con streams en vivo.",
+      "description": "Alimenta tu pipeline, tu dashboard o tu app con eventos que no dejan de llegar: lecturas de sensores, telemetría o precios. Tú eliges el canal y el ritmo; MockupAPI genera el flujo.",
+      "points": {
+        "channelsTitle": "Tres canales",
+        "channels": "Server-Sent Events, WebSocket o webhooks hacia tu propia URL.",
+        "rateTitle": "A tu ritmo",
+        "rate": "Desde un evento por minuto hasta cientos por segundo.",
+        "seriesTitle": "Series realistas",
+        "series": "Tendencias, ruido y picos, como los de un sensor de verdad."
+      },
+      "eventsPerSecond": "{{count}} ev/s",
+      "action": "Construye tu data stream"
+    },
+    "features": {
+      "title": "Y todo lo demás.",
+      "highlight": "Lo que hace falta para probar en serio.",
+      "description": "Escenarios, reglas, autenticación y plantillas para que tu frontend se enfrente a una API que se comporta como la real, antes de que exista.",
+      "inspector": {
+        "title": "Inspector en vivo",
+        "description": "Cada petición aparece al instante, con la respuesta y la regla que la resolvió.",
+        "listening": "escuchando"
+      },
+      "latency": {
+        "title": "Latencia y fallos",
+        "description": "Redes lentas y errores 5xx para probar los casos difíciles."
+      },
+      "rules": {
+        "title": "Escenarios y reglas",
+        "description": "Respuestas según header, query, body o ruta, con prioridad.",
+        "route": "ruta"
+      },
+      "contract": {
+        "title": "Contrato configurable",
+        "description": "Paginación, envoltorio, convención de nombres y formato de errores a tu medida."
+      },
+      "snapshots": {
+        "title": "Snapshots",
+        "description": "Guarda el estado de tus datos y vuelve a él cuando quieras."
+      },
+      "docs": {
+        "title": "Documentación OpenAPI",
+        "description": "Referencia legible para tu equipo, generada y descargable."
+      },
+      "auth": {
+        "title": "Autenticación simulada",
+        "description": "Protege cada mock con API key, Bearer JWT o Basic, y configura CORS por proyecto.",
+        "noCredentials": "sin credenciales"
+      },
+      "portability": {
+        "title": "Importa y exporta",
+        "description": "Empieza desde un OpenAPI o un cURL, y lleva tus proyectos a donde quieras en JSON."
+      },
+      "templates": {
+        "title": "Plantillas dinámicas",
+        "description": "Respuestas que usan datos de la petición: parámetros de ruta, query, headers o body."
+      }
+    },
+    "tryIt": {
+      "title": "¿Qué estás construyendo?",
+      "description": "Elige un tipo de proyecto y mira la API que MockupAPI prepara: esquema, datos de ejemplo y endpoints listos para usar.",
+      "options": {
+        "store": "Tienda online",
+        "blog": "Blog",
+        "fitness": "App de fitness",
+        "payments": "Pagos"
+      },
+      "steps": {
+        "schema": "Esquema",
+        "data": "Datos de ejemplo",
+        "endpoints": "Endpoints"
+      },
+      "generating": "Generando…",
+      "ready": "Lista",
+      "cta": "Entrar a la consola",
+      "ctaHint": "Open source y corre en tu máquina",
+      "moreFields": "+{{count}} campos"
+    },
+    "footer": {
+      "license": "Licencia MIT",
+      "icons": "Iconos de Solar (CC BY 4.0) y Tabler",
+      "links": "Enlaces del sitio"
+    },
+    "preview": {
+      "label": "Vista previa de la consola de MockupAPI",
+      "records": "registros, 5 campos y 7 endpoints",
+      "regenerate": "Regenerar datos",
+      "schema": "Esquema",
+      "data": "Datos",
+      "generatedEndpoints": "Endpoints generados",
+      "settings": "Configuración",
+      "copy": "Copiar"
+    }
   },
   "auth": {
     "login": {
@@ -27,17 +200,3912 @@
       "submit": "Iniciar sesión",
       "submitting": "Iniciando sesión…",
       "invalidCredentials": "Usuario o contraseña incorrectos. Revisa tus datos e inténtalo de nuevo.",
-      "accountsNote": "Las cuentas las crea un administrador de tu equipo."
+      "accountsNote": "Las cuentas las crea un administrador de tu equipo.",
+      "forgot": "¿La olvidaste?",
+      "remember": "Mantener la sesión iniciada",
+      "rememberHelp": "Marcada, la sesión dura 7 días aunque cierres el navegador. Sin marcar, termina al cerrarlo; es lo mejor en un equipo compartido.",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
+      "taglineStart": "Tu",
+      "taglineHighlight": "API",
+      "taglineEnd": ", lista mientras el backend se construye.",
+      "license": "MockupAPI, licencia MIT",
+      "listening": "Inspector escuchando",
+      "realApi": "api-real en construcción",
+      "response": "respuesta",
+      "if": "si"
     },
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "forgot": {
+      "title": "¿Olvidaste tu contraseña?",
+      "description": "En MockupAPI las cuentas las gestiona un administrador de tu equipo. Él puede darte una nueva en un momento.",
+      "steps": {
+        "ask": "Envía este mensaje a un administrador de tu equipo.",
+        "reset": "Desde Administración, pulsa Restablecer contraseña en tu usuario y te pasa la nueva.",
+        "change": "Entra con ella y cámbiala por una tuya en Mi cuenta."
+      },
+      "messageLabel": "Mensaje para el administrador",
+      "copy": "Copiar el mensaje",
+      "message": "Hola, olvidé mi contraseña de MockupAPI ({{url}}). ¿Puedes restablecerla desde Administración > Usuarios? Gracias.",
+      "messageNamed": "Hola, olvidé mi contraseña de MockupAPI ({{url}}). Mi usuario es {{username}}. ¿Puedes restablecerla desde Administración > Usuarios? Gracias.",
+      "why": "Así nadie puede cambiar tu contraseña sin pasar por tu equipo, y la instalación no necesita un servidor de correo.",
+      "done": "Entendido"
+    }
+  },
+  "nav": {
+    "main": "Navegación principal",
+    "projects": "Proyectos",
+    "account": "Mi cuenta",
+    "admin": "Administración",
+    "overview": "Resumen",
+    "resources": "Recursos",
+    "endpoints": "p-endpoints",
+    "console": "Consola",
+    "inspector": "Inspector",
+    "snapshots": "Snapshots",
+    "docs": "Documentación",
+    "settings": "Configuración",
+    "project": "Proyecto",
+    "switchProject": "Cambiar de proyecto",
+    "allProjects": "Ver todos los proyectos",
+    "newResource": "Nuevo recurso",
+    "newEndpoint": "Nuevo p-endpoint",
+    "uiKit": "Kit de interfaz",
+    "groups": {
+      "build": "Construir",
+      "observe": "Observar",
+      "project": "Proyecto",
+      "general": "General",
+      "projects": "Tus proyectos"
+    },
+    "copyMockUrl": "Copiar la URL del mock",
+    "pickProject": "Elige un proyecto",
+    "pickProjectHint": "Para ver sus secciones",
+    "pickProjectCount_one": "{{count}} proyecto",
+    "pickProjectCount_other": "{{count}} proyectos",
+    "streams": "Streams",
+    "webhooks": "Webhooks",
+    "scenarios": "Escenarios",
+    "collapse": "Plegar la barra lateral",
+    "expand": "Desplegar la barra lateral",
+    "seeAllProjects_one": "Ver todos ({{count}})",
+    "seeAllProjects_other": "Ver todos ({{count}})"
+  },
+  "placeholder": {
+    "title": "Pantalla en diseño",
+    "description": "Esta vista se construye en la fase de diseño, a partir de las referencias aprobadas."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
   },
   "projects": {
     "title": "Proyectos",
-    "welcome": "Hola, {{name}}.",
-    "placeholder": "Aquí estará la lista de tus proyectos."
+    "endpoints_one": "{{count}} p-endpoint",
+    "endpoints_other": "{{count}} p-endpoints",
+    "updated": "Actualizado {{time}}",
+    "new": "Nuevo proyecto",
+    "newHint": "Un espacio para la API de una app o un servicio.",
+    "search": "Buscar proyectos",
+    "noDescription": "Sin descripción",
+    "noEndpoints": "Todavía sin p-endpoints",
+    "loadError": "No pudimos cargar tus proyectos.",
+    "empty": {
+      "title": "Crea tu primer proyecto",
+      "description": "Un proyecto agrupa los recursos y p-endpoints de una API, con su propia URL de mock."
+    },
+    "noResults": {
+      "title": "Sin resultados",
+      "description": "Ningún proyecto coincide con «{{query}}».",
+      "filtered": "Ningún proyecto coincide con este filtro."
+    },
+    "create": {
+      "title": "Crea tu API simulada",
+      "description": "Un proyecto agrupa los recursos y p-endpoints de una API, con su propia URL de mock.",
+      "name": "Nombre",
+      "namePlaceholder": "Ej. Tienda online",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Para qué es esta API",
+      "optional": "Opcional",
+      "submit": "Crear proyecto",
+      "created": "Proyecto creado",
+      "nameTaken": "Ya tienes un proyecto con ese nombre.",
+      "start": "Empezar desde",
+      "starts": {
+        "blank": "En blanco",
+        "template": "Una plantilla",
+        "import": "Importar OpenAPI"
+      },
+      "settingsHint": "Paginación, errores y autenticación, después en Configuración.",
+      "previewName": "Mi proyecto",
+      "previewJustNow": "Recién creado",
+      "previewCaption": "Así se verá en tu lista",
+      "color": "Color",
+      "icon": "Icono",
+      "pickIcon": "Elegir icono",
+      "moreIcons": "{{count}} más",
+      "fewerIcons": "Menos",
+      "searchIcons": "Buscar iconos",
+      "noIcons": "Ningún icono coincide.",
+      "saving": "Creando…"
+    },
+    "subtitle": "Cada proyecto es una API simulada con su propia URL.",
+    "filters": {
+      "label": "Filtrar proyectos",
+      "all": "Todos",
+      "active": "Activos",
+      "idle": "Inactivos"
+    },
+    "sort": {
+      "label": "Ordenar proyectos",
+      "recent": "Más recientes",
+      "name": "Nombre",
+      "endpoints": "Más p-endpoints"
+    },
+    "views": {
+      "label": "Vista",
+      "grid": "Carpetas",
+      "list": "Lista"
+    },
+    "columns": {
+      "project": "Proyecto",
+      "mock": "URL del mock",
+      "endpoints": "p-endpoints",
+      "updated": "Actualizado"
+    },
+    "colors": {
+      "ORANGE": "Naranja",
+      "GREEN": "Verde",
+      "BLUE": "Azul",
+      "PURPLE": "Morado",
+      "AMBER": "Ámbar",
+      "RED": "Rojo",
+      "LIME": "Lima",
+      "TEAL": "Verde azulado",
+      "SKY": "Celeste",
+      "INDIGO": "Índigo",
+      "PINK": "Rosa",
+      "SLATE": "Pizarra"
+    },
+    "stats": {
+      "projects_one": "proyecto",
+      "projects_other": "proyectos",
+      "endpoints_one": "p-endpoint",
+      "endpoints_other": "p-endpoints",
+      "active_one": "activo esta semana",
+      "active_other": "activos esta semana"
+    },
+    "figures": {
+      "projects": "Proyectos",
+      "endpoints": "p-endpoints",
+      "active": "Activos 7 días"
+    },
+    "card": {
+      "actions": "Acciones de {{name}}",
+      "open": "Abrir proyecto",
+      "copyUrl": "Copiar URL del mock",
+      "settings": "Configuración",
+      "copied": "URL copiada",
+      "active": "Activo",
+      "idle": "Inactivo",
+      "edit": "Editar"
+    },
+    "edit": {
+      "title": "Ajusta tu proyecto",
+      "description": "Cambia el nombre, la descripción, el color o el icono. La URL del mock no cambia.",
+      "submit": "Guardar cambios",
+      "saving": "Guardando…",
+      "saved": "Proyecto actualizado"
+    }
+  },
+  "forbidden": {
+    "title": "No tienes acceso a esta sección",
+    "description": "Solo los administradores pueden ver esta página."
   },
   "notFound": {
     "title": "Página no encontrada",
     "description": "La dirección que buscas no existe o se ha movido."
+  },
+  "mocks": {
+    "badge": "Modo mock",
+    "description": "La API responde desde el navegador con datos ficticios.",
+    "scenario": "Escenario",
+    "scenarios": {
+      "normal": "Normal",
+      "empty": "Listas vacías",
+      "server-error": "Error del servidor",
+      "slow": "Red lenta"
+    },
+    "reset": "Restablecer datos"
+  },
+  "endpoints": {
+    "title": "p-endpoints",
+    "new": "Nuevo p-endpoint",
+    "search": "Buscar por ruta o nombre",
+    "loadError": "No pudimos cargar los p-endpoints.",
+    "responses_one": "{{count}} respuesta",
+    "responses_other": "{{count}} respuestas",
+    "groupCount_one": "{{count}} p-endpoint",
+    "groupCount_other": "{{count}} p-endpoints",
+    "expires": "Caduca {{time}}",
+    "toggle": "Activar o desactivar {{route}}",
+    "actions": "Acciones de {{route}}",
+    "copyUrl": "Copiar URL",
+    "duplicate": "Duplicar",
+    "delete": "Eliminar",
+    "status": {
+      "all": "Todos",
+      "enabled": "Activos",
+      "disabled": "Desactivados",
+      "expired": "Caducados"
+    },
+    "filters": {
+      "status": "Filtrar por estado",
+      "methods": "Filtrar por método",
+      "method": "Método",
+      "allMethods": "Todos los métodos",
+      "any": "Todos"
+    },
+    "sort": {
+      "label": "Ordenar p-endpoints",
+      "path": "Por ruta",
+      "recent": "Más recientes",
+      "name": "Nombre"
+    },
+    "import": {
+      "label": "Importar",
+      "from": "Importar desde",
+      "openapi": "OpenAPI / Swagger",
+      "postman": "Colección de Postman",
+      "curl": "Comando cURL",
+      "mockupapi": "Archivo de MockupAPI"
+    },
+    "empty": {
+      "title": "Crea tu primer p-endpoint",
+      "description": "Un p-endpoint es un endpoint personalizado: una ruta de tu API simulada con sus respuestas, reglas y latencia."
+    },
+    "noResults": {
+      "title": "Sin resultados",
+      "description": "Ningún p-endpoint coincide con la búsqueda o los filtros."
+    },
+    "confirmDelete": {
+      "title": "Eliminar p-endpoint",
+      "description": "{{route}} dejará de responder y se borrarán sus respuestas y reglas. No se puede deshacer.",
+      "submit": "Eliminar"
+    },
+    "toasts": {
+      "enabled": "p-endpoint activado",
+      "disabled": "p-endpoint desactivado",
+      "toggleFailed": "No se pudo cambiar el estado",
+      "copied": "URL copiada",
+      "duplicated": "p-endpoint duplicado",
+      "duplicateFailed": "No se pudo duplicar",
+      "deleted": "p-endpoint eliminado",
+      "deleteFailed": "No se pudo eliminar"
+    },
+    "create": {
+      "title": "Crea un p-endpoint",
+      "description": "Define la ruta y sus ajustes básicos. Después podrás añadir respuestas, reglas y latencia.",
+      "method": "Método",
+      "path": "Ruta",
+      "name": "Nombre",
+      "namePlaceholder": "Ej. Obtener un pokémon",
+      "invalidPath": "Usa segmentos como /pokemon o parámetros como {id}, sin barra final.",
+      "routeTaken": "Ya existe un p-endpoint con ese método y esa ruta.",
+      "defaultResponse": "Respuesta por defecto",
+      "hint": "Se crea con una respuesta de éxito por defecto.",
+      "submit": "Crear p-endpoint",
+      "saving": "Creando…",
+      "created": "p-endpoint creado",
+      "routeColumn": "Ruta",
+      "settingsColumn": "Ajustes",
+      "descriptionLabel": "Descripción (opcional)",
+      "state": "Estado",
+      "stateHelpLabel": "Por qué empieza desactivado",
+      "stateHelp": "Un p-endpoint desactivado no responde en la URL del mock. Empieza así para que lo configures con calma; actívalo aquí, desde el editor o desde el listado cuando esté listo.",
+      "createdOff": "p-endpoint creado, desactivado"
+    },
+    "expiredBadge": "Caducado",
+    "snippet": {
+      "copyAs": "Copiar como",
+      "as": {
+        "curl": "Copiar como cURL",
+        "fetch": "Copiar como fetch"
+      },
+      "basic": "Petición básica",
+      "triggers": "Que active «{{name}}»",
+      "copied": {
+        "curl": "cURL copiado",
+        "fetch": "fetch copiado"
+      },
+      "copyFailed": "No pudimos copiar al portapapeles"
+    },
+    "test": "Probar {{route}}",
+    "testTitle": "Probar",
+    "usage": {
+      "lastDays": "Últimos {{days}} días",
+      "requests_one": "{{formatted}} petición",
+      "requests_other": "{{formatted}} peticiones",
+      "requestsWord_one": "petición",
+      "requestsWord_other": "peticiones",
+      "trendLabel_one": "{{formatted}} petición en los últimos {{days}} días",
+      "trendLabel_other": "{{formatted}} peticiones en los últimos {{days}} días",
+      "errors": "con error",
+      "latency": "de media",
+      "shareTitle": "Parte de las peticiones que respondió en los últimos 7 días",
+      "noData": "Sin datos de uso todavía",
+      "noDataLabel": "Por qué no hay datos",
+      "noDataHelp": "El servidor todavía no registra el uso de los mocks. Las estadísticas aparecerán cuando lo haga; en modo mock se muestran datos de ejemplo."
+    },
+    "helpLabel": "Qué es un p-endpoint",
+    "help": "Un p-endpoint es un endpoint personalizado (programmable endpoint): una ruta hecha a mano, con sus respuestas, reglas, escenarios y latencia. Los recursos, en cambio, generan sus endpoints CRUD solos."
+  },
+  "editor": {
+    "newTitle": "Nuevo p-endpoint",
+    "loadError": "No pudimos cargar el p-endpoint.",
+    "switchEndpoint": "Ir a otro p-endpoint",
+    "previous": "p-endpoint anterior",
+    "next": "p-endpoint siguiente",
+    "enabled": "Activo",
+    "disabled": "Desactivado",
+    "params": "Parámetros detectados",
+    "noParams": "Sin parámetros",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Qué hace este p-endpoint (opcional)",
+    "auth": {
+      "label": "Autenticación",
+      "inherit": "Heredar del proyecto ({{type}})",
+      "none": "Sin autenticación",
+      "types": {
+        "NONE": "sin autenticación",
+        "API_KEY": "API key",
+        "BEARER": "Bearer JWT",
+        "BASIC": "Basic"
+      },
+      "custom": "Propia",
+      "customOf": "Propia ({{type}})",
+      "customLabel": "Autenticación propia",
+      "customHelp": "Este p-endpoint pide sus propias credenciales en lugar de las del proyecto. Los secretos no se vuelven a mostrar: deja el campo vacío para conservar el guardado.",
+      "pickScheme": "Elige un tipo"
+    },
+    "expiry": {
+      "label": "Vencimiento",
+      "none": "Sin vencimiento",
+      "1h": "En 1 hora",
+      "1d": "En 1 día",
+      "7d": "En 7 días",
+      "30d": "En 30 días",
+      "custom": "Fecha concreta",
+      "clear": "Quitar"
+    },
+    "responses": "Respuestas",
+    "dragHint": "Arrastra para cambiar la prioridad",
+    "default": "Por defecto",
+    "untitled": "Sin nombre",
+    "newResponseName": "Nueva respuesta",
+    "addResponse": "Agregar respuesta",
+    "moveUp": "Más prioridad",
+    "moveDown": "Menos prioridad",
+    "unreachable": "Nunca se usará: la #{{index}} tiene las mismas condiciones",
+    "hasErrors": "Tiene campos por revisar",
+    "response": "Respuesta",
+    "removeResponse": "Eliminar respuesta",
+    "responseName": "Nombre",
+    "responseNamePlaceholder": "Ej. Pokémon no encontrado",
+    "status": "Código de estado",
+    "contentType": "Content-Type",
+    "rules": {
+      "title": "Reglas",
+      "priority": "Prioridad {{priority}} de {{total}}",
+      "answerWhen": "Enviar esta respuesta cuando se cumplan",
+      "ofTheRules": "las reglas",
+      "mode": {
+        "ALL": "todas",
+        "ANY": "cualquiera"
+      },
+      "if": "Si",
+      "and": "y",
+      "or": "o",
+      "source": "Origen",
+      "key": "Clave",
+      "operator": "Operador",
+      "value": "Valor",
+      "remove": "Quitar regla",
+      "add": "Agregar regla",
+      "sources": {
+        "HEADER": "Header",
+        "QUERY": "Query",
+        "PATH_PARAM": "Parámetro de ruta",
+        "BODY": "Body (JSON path)"
+      },
+      "operators": {
+        "EQUALS": "es igual a",
+        "NOT_EQUALS": "no es igual a",
+        "CONTAINS": "contiene",
+        "REGEX": "cumple la regex",
+        "EXISTS": "existe",
+        "NOT_EXISTS": "no existe"
+      },
+      "count_one": "{{count}} regla de {{max}}",
+      "count_other": "{{count}} reglas de {{max}}"
+    },
+    "summary": {
+      "default": "Siempre que ninguna otra respuesta coincida",
+      "noRules": "Sin reglas todavía",
+      "if": "Si",
+      "and": "y",
+      "or": "o",
+      "source": {
+        "HEADER": "el header",
+        "QUERY": "el query",
+        "PATH_PARAM": "el parámetro",
+        "BODY": "el campo"
+      },
+      "operator": {
+        "EQUALS": "es igual a",
+        "NOT_EQUALS": "no es igual a",
+        "CONTAINS": "contiene",
+        "REGEX": "cumple",
+        "EXISTS": "existe",
+        "NOT_EXISTS": "no existe"
+      }
+    },
+    "body": {
+      "title": "Cuerpo",
+      "validJson": "JSON válido",
+      "invalidJson": "JSON inválido",
+      "format": "Formatear",
+      "templated": "Plantilla",
+      "variables": "Variables",
+      "variablesHint": "Haz clic en una variable para insertarla donde está el cursor, o escribe {{open}} en el editor para ver las sugerencias. Al usarlas se activa el modo plantilla. El servidor todavía no las sustituye.",
+      "insert": "Insertar en el cursor",
+      "variablesHelpLabel": "Cómo usar las variables",
+      "vars": {
+        "path": "Parámetro de la ruta",
+        "query": "Parámetro de query",
+        "header": "Header de la petición",
+        "body": "Campo del body",
+        "fullName": "Nombre completo falso",
+        "email": "Correo falso",
+        "uuid": "Identificador único",
+        "now": "Fecha y hora actual"
+      },
+      "invalidHere": "El JSON deja de ser válido aquí."
+    },
+    "headers": {
+      "title": "Headers",
+      "empty": "Sin headers adicionales. El Content-Type se define arriba.",
+      "name": "Nombre del header",
+      "value": "Valor del header",
+      "remove": "Quitar header",
+      "add": "Agregar header",
+      "count_one": "{{count}} header de {{max}}",
+      "count_other": "{{count}} headers de {{max}}"
+    },
+    "behavior": {
+      "title": "Comportamiento",
+      "latency": "Latencia simulada",
+      "minDelay": "Latencia mínima",
+      "maxDelay": "Latencia máxima",
+      "min": "Mín. (ms)",
+      "max": "Máx. (ms)",
+      "failures": "Fallos simulados",
+      "failureRate": "Porcentaje de fallos",
+      "answerWith": "Responder con",
+      "failureStatus": "Código de fallo",
+      "whenFails": "cuando falle",
+      "mode": {
+        "fixed": "Fija",
+        "random": "Aleatoria"
+      },
+      "fixed": "Latencia (ms)",
+      "fixedValue": "Siempre {{ms}} ms",
+      "rangeValue": "Entre {{min}} y {{max}} ms"
+    },
+    "errors": {
+      "regex": "No es una expresión regular válida.",
+      "jsonPath": "Usa un JSON path como $.user.email.",
+      "delay": "La latencia mínima no puede superar la máxima.",
+      "json": "El cuerpo no es JSON válido para este Content-Type.",
+      "noRules": "Una respuesta condicional necesita al menos una regla."
+    },
+    "unsaved": "Cambios sin guardar",
+    "discard": "Descartar",
+    "test": {
+      "open": "Probar",
+      "title": "Probar",
+      "description": "Envía una petición de prueba y mira qué respondería el mock con lo que tienes en pantalla, aunque no esté guardado.",
+      "openInConsole": "Abrir en la consola",
+      "request": "Petición",
+      "preset": "Rellenar con",
+      "params": "Parámetros de ruta",
+      "tabs": {
+        "query": "Query",
+        "headers": "Headers",
+        "body": "Body"
+      },
+      "queryName": "Parámetro",
+      "headerName": "Header",
+      "addQuery": "Agregar parámetro",
+      "addHeader": "Agregar header",
+      "remove": "Quitar",
+      "send": "Enviar",
+      "result": "Resultado",
+      "empty": "Envía la petición para ver la respuesta.",
+      "waiting": "Esperando {{ms}} ms de latencia simulada",
+      "latency": "{{ms}} ms",
+      "answeredBy": "Responde",
+      "failed": "Fallo simulado ({{rate}} %)",
+      "rejected": {
+        "disabled": "El p-endpoint está desactivado: el mock no lo atiende.",
+        "expired": "El p-endpoint está caducado.",
+        "auth": "Falta la credencial que pide el proyecto."
+      },
+      "matched": "Se cumple",
+      "notMatched": "No se cumple",
+      "missing": "no viene",
+      "received": "recibido «{{value}}»",
+      "responseHeaders": "Headers de la respuesta",
+      "responseBody": "Cuerpo de la respuesta",
+      "emptyBody": "Sin cuerpo",
+      "enableAndRetry": "Activar y volver a probar"
+    },
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "toasts": {
+      "saved": "p-endpoint guardado",
+      "invalid": "Revisa los campos marcados"
+    },
+    "leave": {
+      "title": "¿Salir sin guardar?",
+      "description": "Tienes cambios en este p-endpoint que todavía no has guardado. Si sales, se perderán.",
+      "stay": "Seguir editando",
+      "leave": "Salir sin guardar"
+    },
+    "settings": "Ajustes",
+    "tabs": {
+      "body": "Cuerpo",
+      "headers": "Headers",
+      "behavior": "Comportamiento"
+    },
+    "sentWhenDefault": "Se envía cuando no se cumple ninguna otra respuesta.",
+    "howChosen": "Las respuestas se evalúan en orden de prioridad: responde la primera cuyas reglas se cumplan. Si ninguna se cumple, responde la de por defecto. Arrastra las pestañas para cambiar el orden.",
+    "howChosenLabel": "Cómo se elige la respuesta",
+    "duplicateResponse": "Duplicar respuesta",
+    "copyOf": "Copia de {{name}}",
+    "templates": {
+      "blank": "Respuesta en blanco",
+      "label": "Desde plantilla",
+      "notFound": "No encontrado",
+      "unauthorized": "Sin autenticación",
+      "forbidden": "Sin permiso",
+      "validation": "Error de validación",
+      "rateLimited": "Límite de peticiones",
+      "serverError": "Error del servidor"
+    }
+  },
+  "settings": {
+    "index": "Secciones de la configuración",
+    "loadError": "No pudimos cargar la configuración del proyecto.",
+    "helpFor": "Ayuda sobre {{section}}",
+    "unsaved": "Cambios sin guardar",
+    "sections": {
+      "general": "General",
+      "url": "URL del mock",
+      "auth": "Autenticación",
+      "responses": "Respuestas",
+      "cors": "CORS",
+      "connections": "Conexiones",
+      "snapshots": "Snapshots automáticos",
+      "portability": "Importar y exportar",
+      "danger": "Zona de peligro"
+    },
+    "general": {
+      "noDescription": "Sin descripción",
+      "created": "Creado el {{date}}"
+    },
+    "url": {
+      "help": "La dirección base a la que llaman tus clientes. Cada endpoint cuelga de ella con su ruta.",
+      "regenerate": "Regenerar",
+      "confirmTitle": "¿Regenerar la URL del mock?",
+      "confirmDescription": "El proyecto tendrá una URL nueva y la actual dejará de responder. Quien la use tendrá que actualizarla.",
+      "regenerated": "URL regenerada"
+    },
+    "auth": {
+      "help": "Lo que el mock pide a quien lo llama. Cada p-endpoint puede heredarla, no pedir ninguna o usar una propia; si faltan las credenciales, responde 401. Los secretos no se vuelven a mostrar: deja el campo vacío para conservar el guardado.",
+      "type": "Tipo de autenticación",
+      "types": {
+        "NONE": "Ninguna",
+        "API_KEY": "API key",
+        "BEARER": "Bearer (JWT)",
+        "BASIC": "Basic"
+      },
+      "sends": {
+        "NONE": "sin credenciales",
+        "API_KEY": "header propio",
+        "BEARER": "Authorization: Bearer",
+        "BASIC": "Authorization: Basic"
+      },
+      "header": "Header",
+      "apiKey": "Valor de la API key",
+      "jwtSecret": "Secreto para firmar los JWT (HS256)",
+      "username": "Usuario",
+      "password": "Contraseña",
+      "configured": "Configurado",
+      "keepSecret": "Guardado. Escribe para cambiarlo",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "generate": "Generar",
+      "secretTooShort": "Debe tener al menos {{min}} bytes",
+      "saved": "Autenticación guardada"
+    },
+    "responses": {
+      "errorFormat": "Formato de errores",
+      "errorFormatHelp": "Cómo responde el mock cuando él mismo genera un error: p-endpoint desactivado o caducado, credenciales que faltan o un fallo simulado. Tus respuestas configuradas no cambian.",
+      "formats": {
+        "PROBLEM_DETAILS": "Problem Details (RFC 9457)",
+        "SIMPLE": "Simple"
+      },
+      "defaultDelay": "Latencia por defecto",
+      "defaultDelayHelp": "Se aplica a las respuestas que no definen su propia latencia.",
+      "delayRange": "Entre 0 y {{max}} ms",
+      "lists": "Listas de recursos",
+      "listsHelp": "Cómo se forman las listas que generan los recursos: nombres de los campos, paginación y envoltorio.",
+      "naming": "Nombres de campos",
+      "pagination": "Paginación",
+      "paginations": {
+        "PAGE": "Por página (page, size)",
+        "OFFSET": "Por desplazamiento (offset, limit)",
+        "CURSOR": "Por cursor"
+      },
+      "envelope": "Envoltorio",
+      "envelopes": {
+        "NONE": "Array sin envolver",
+        "DATA_META": "Objeto con data y meta"
+      },
+      "saved": "Respuestas guardadas"
+    },
+    "cors": {
+      "help": "Permite que páginas de otros dominios llamen al mock desde el navegador. Sin orígenes en la lista se acepta cualquiera.",
+      "enabled": "Permitir llamadas desde el navegador",
+      "origins": "Orígenes permitidos",
+      "originsHelp": "Esquema, dominio y puerto, como https://app.example.com. Usa * para aceptar cualquiera.",
+      "add": "Agregar",
+      "remove": "Quitar {{origin}}",
+      "invalidOrigin": "Escribe un origen como https://app.example.com o *",
+      "anyOrigin": "Lista vacía: se acepta cualquier origen (*)",
+      "saved": "CORS guardado"
+    },
+    "danger": {
+      "delete": "Eliminar proyecto",
+      "deleteSummary_one": "Se borra con su p-endpoint y su URL deja de responder.",
+      "deleteSummary_other": "Se borra con sus {{count}} p-endpoints y su URL deja de responder.",
+      "confirmTitle": "¿Eliminar «{{name}}»?",
+      "confirmDescription_one": "Se borrarán el proyecto y su p-endpoint. No se puede deshacer.",
+      "confirmDescription_other": "Se borrarán el proyecto y sus {{count}} p-endpoints. No se puede deshacer.",
+      "typeName": "Escribe «{{name}}» para confirmar",
+      "deleted": "Proyecto eliminado"
+    },
+    "portability": {
+      "help": "El archivo es JSON o YAML y sirve para guardar una copia, pasarla a otra persona o versionarla junto a tu código. Las claves y contraseñas nunca salen en el archivo.",
+      "export": "Exportar el proyecto",
+      "exportSummary": "Un archivo con todo: recursos, p-endpoints, streams, webhooks, escenarios y conexiones.",
+      "import": "Importar en este proyecto",
+      "importSummary": "Añade las piezas de un archivo. Si algo ya existe, se crea una copia."
+    },
+    "snapshots": {
+      "help": "Antes de regenerar, importar, borrar varios registros o restaurar, se guarda una copia de los datos del proyecto. Así puedes deshacer el cambio desde el aviso o desde Snapshots.",
+      "auto": "Guardar antes de cambios grandes",
+      "autoHint": "Regenerar, importar, borrar varios registros y restaurar.",
+      "keep": "Cuántos conservar",
+      "keepHint": "Al pasar el límite se borran los más antiguos. Los que guardas tú no cuentan.",
+      "keepValue_one": "El último",
+      "keepValue_other": "Los últimos {{count}}",
+      "saved": "Snapshots automáticos guardados"
+    }
+  },
+  "console": {
+    "searchEndpoints": "Buscar p-endpoint",
+    "noEndpoints": "Sin p-endpoints",
+    "pickEndpoint": "Elegir un p-endpoint",
+    "history": "Historial",
+    "noHistory": "Todavía no has enviado peticiones.",
+    "clearHistory": "Limpiar",
+    "noStatus": "Error",
+    "method": "Método",
+    "path": "Ruta",
+    "sending": "Enviando…",
+    "failed": "No llegó al mock",
+    "tabs": {
+      "params": "Params",
+      "headers": "Headers",
+      "body": "Body",
+      "auth": "Auth",
+      "code": "Código"
+    },
+    "enableRow": "Enviar {{name}}",
+    "value": "Valor",
+    "valueOf": "Valor de {{name}}",
+    "noBody": "Las peticiones {{method}} no llevan cuerpo.",
+    "authType": "Autenticación",
+    "projectScheme": "Proyecto",
+    "authHelp": "La consola añade el header de estas credenciales a la petición. Si el endpoint o el proyecto piden autenticación, el mock responde 401 cuando faltan.",
+    "token": "Token",
+    "formats": {
+      "curl": "cURL",
+      "fetch": "fetch",
+      "axios": "axios"
+    },
+    "copyCode": "Copiar",
+    "copied": "Código copiado",
+    "response": "Respuesta",
+    "responseBody": "Cuerpo de la respuesta",
+    "views": {
+      "json": "JSON",
+      "raw": "Raw",
+      "headers": "Headers"
+    },
+    "empty": "Envía una petición para ver la respuesta",
+    "endpoints": "p-endpoints",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "copyResponse": "Copiar la respuesta",
+    "responseCopied": "Respuesta copiada",
+    "downloadResponse": "Descargar la respuesta",
+    "wrapLines": "Ajustar líneas"
+  },
+  "resources": {
+    "new": "Nuevo recurso",
+    "search": "Buscar recursos",
+    "fields_one": "{{count}} campo",
+    "fields_other": "{{count}} campos",
+    "records_one": "{{count}} registro",
+    "records_other": "{{count}} registros",
+    "routes": "Rutas generadas",
+    "related": "Relacionado con",
+    "operations": {
+      "LIST": "Listar",
+      "GET": "Obtener uno",
+      "CREATE": "Crear",
+      "REPLACE": "Reemplazar",
+      "UPDATE": "Actualizar",
+      "DELETE": "Eliminar"
+    },
+    "loadError": "No se pudieron cargar los recursos.",
+    "noResults": "Ningún recurso coincide con la búsqueda.",
+    "empty": {
+      "title": "Aún no hay recursos",
+      "description": "Un recurso es una colección de datos con su CRUD completo: listar, ver, crear, editar y borrar."
+    },
+    "create": {
+      "title": "Nuevo recurso",
+      "name": "Nombre",
+      "namePlaceholder": "Entrenadores",
+      "path": "Ruta",
+      "invalidPath": "Empieza con / y sin parámetros, por ejemplo /trainers.",
+      "pathTaken": "Ya hay un recurso en esta ruta.",
+      "start": "Empezar",
+      "starts": {
+        "blank": {
+          "label": "En blanco",
+          "description": "Con id, nombre y fecha; luego agregas tus campos."
+        },
+        "json": {
+          "label": "Desde un JSON",
+          "description": "Pega un objeto o una lista y se detectan los campos."
+        }
+      },
+      "json": {
+        "label": "JSON de ejemplo",
+        "detected_one": "{{fields}} campos detectados y {{count}} registro.",
+        "detected_other": "{{fields}} campos detectados y {{count}} registros.",
+        "invalid": "No es un JSON válido.",
+        "shape": "Debe ser un objeto o una lista de objetos.",
+        "empty": "El ejemplo no tiene campos."
+      },
+      "endpoints": "Endpoints",
+      "noOperations": "Activa al menos un endpoint.",
+      "submit": "Crear recurso",
+      "saving": "Creando…",
+      "created": "Recurso creado"
+    },
+    "types": {
+      "STRING": "Texto",
+      "INTEGER": "Entero",
+      "NUMBER": "Decimal",
+      "BOOLEAN": "Booleano",
+      "DATE": "Fecha",
+      "UUID": "UUID",
+      "OBJECT": "Objeto",
+      "ARRAY": "Lista"
+    },
+    "generators": {
+      "person.fullName": "Nombre completo",
+      "person.firstName": "Nombre",
+      "person.lastName": "Apellido",
+      "person.jobTitle": "Puesto",
+      "person.bio": "Biografía",
+      "date.birthdate": "Fecha de nacimiento",
+      "internet.email": "Email",
+      "internet.username": "Usuario",
+      "internet.password": "Contraseña",
+      "internet.url": "URL",
+      "internet.domainName": "Dominio",
+      "internet.ip": "IP v4",
+      "internet.ipv6": "IP v6",
+      "phone.number": "Teléfono",
+      "location.streetAddress": "Dirección",
+      "location.city": "Ciudad",
+      "location.state": "Estado",
+      "location.country": "País",
+      "location.countryCode": "Código de país",
+      "location.zipCode": "Código postal",
+      "location.latitude": "Latitud",
+      "location.longitude": "Longitud",
+      "company.name": "Empresa",
+      "company.catchPhrase": "Eslogan",
+      "commerce.productName": "Producto",
+      "commerce.department": "Departamento",
+      "commerce.price": "Precio",
+      "commerce.isbn": "ISBN",
+      "finance.amount": "Monto",
+      "finance.currencyCode": "Moneda",
+      "finance.accountNumber": "Número de cuenta",
+      "book.title": "Título de libro",
+      "book.author": "Autor",
+      "book.genre": "Género literario",
+      "book.publisher": "Editorial",
+      "music.genre": "Género musical",
+      "music.songName": "Canción",
+      "lorem.word": "Palabra",
+      "lorem.words": "Palabras",
+      "lorem.sentence": "Frase",
+      "lorem.paragraph": "Párrafo",
+      "lorem.slug": "Slug",
+      "word.noun": "Sustantivo",
+      "word.adjective": "Adjetivo",
+      "word.verb": "Verbo",
+      "number.int": "Entero en un rango",
+      "number.float": "Decimal en un rango",
+      "datatype.boolean": "Sí o no",
+      "date.recent": "Fecha reciente",
+      "date.soon": "Fecha próxima",
+      "date.past": "Fecha pasada",
+      "date.future": "Fecha futura",
+      "date.anytime": "Cualquier fecha",
+      "string.uuid": "UUID",
+      "string.alphanumeric": "Alfanumérico",
+      "string.numeric": "Dígitos",
+      "helpers.fromRegExp": "Desde un patrón",
+      "image.avatar": "Avatar",
+      "image.url": "Imagen",
+      "color.human": "Color",
+      "color.rgb": "Color hex",
+      "animal.type": "Animal",
+      "food.dish": "Platillo",
+      "vehicle.vehicle": "Vehículo",
+      "stream.wave": "Señal en onda",
+      "stream.walk": "Señal en caminata",
+      "source.id": "Id de la fuente",
+      "source.trait": "Característica de la fuente",
+      "source.state": "Valor en vivo de la fuente",
+      "source.status": "Estado de la fuente"
+    },
+    "field": {
+      "name": "Nombre",
+      "namePlaceholder": "nombre_del_campo",
+      "type": "Tipo",
+      "values": "Generación",
+      "required": "Requerido",
+      "drag": "Arrastrar para ordenar",
+      "remove": "Quitar",
+      "add": "Agregar campo",
+      "errors": {
+        "required": "Ponle un nombre.",
+        "invalid": "Solo letras, números y _; sin empezar con número.",
+        "repeated": "Ya hay un campo con este nombre."
+      },
+      "requiredShort": "Req.",
+      "unnamed": "sin nombre",
+      "rules": "Reglas de {{name}}",
+      "more": "Más acciones de {{name}}",
+      "duplicate": "Duplicar",
+      "addChild": "Agregar subcampo",
+      "subfields_one": "{{count}} subcampo",
+      "subfields_other": "{{count}} subcampos",
+      "listOf": "Lista de {{type}}",
+      "itemType": "Cada ítem",
+      "itemValues": "Valores de cada ítem",
+      "options": "Opciones",
+      "optionsPlaceholder": "borrador, publicado, archivado",
+      "weighted": "Unas salen más que otras",
+      "weightedHelp": "Da a cada opción un peso: con 3 y 1, la primera sale tres veces más que la segunda. Sirve para datos realistas, como un 90 % de pagos aprobados y un 10 % rechazados.",
+      "fixedValue": "Valor",
+      "unique": "Sin repetir",
+      "example": "Ejemplo",
+      "dropHere": "Soltar aquí",
+      "fromSource": "Viene de la fuente",
+      "addBelow": "Agregar debajo",
+      "search": "Buscar campo",
+      "shown_one": "{{count}} de {{total}} campo",
+      "shown_other": "{{count}} de {{total}} campos",
+      "total_one": "{{count}} campo",
+      "total_other": "{{count}} campos"
+    },
+    "detail": {
+      "tabs": {
+        "fields": "Campos",
+        "data": "Datos",
+        "endpoints": "Endpoints",
+        "settings": "Ajustes"
+      },
+      "try": "Probar",
+      "more": "Más acciones",
+      "copyUrl": "Copiar URL",
+      "saved": "Recurso guardado",
+      "delete": "Eliminar recurso",
+      "deleteTitle": "¿Eliminar {{name}}?",
+      "deleteDescription": "Se borran sus campos y registros, y sus rutas dejan de responder.",
+      "deleted": "Recurso eliminado",
+      "leaveTitle": "Tienes cambios sin guardar",
+      "leaveDescription": "Si sales ahora, se pierden.",
+      "leave": "Salir sin guardar",
+      "loadError": "No se pudo cargar el recurso.",
+      "notFoundTitle": "Este recurso no existe",
+      "notFoundDescription": "Pudo haberse eliminado o el enlace es de otro proyecto.",
+      "backToList": "Ver los recursos",
+      "createStream": "Crear stream"
+    },
+    "categories": {
+      "person": "Persona",
+      "internet": "Internet y contacto",
+      "location": "Ubicación",
+      "company": "Empresa",
+      "commerce": "Comercio",
+      "finance": "Finanzas",
+      "book": "Libros y música",
+      "text": "Texto",
+      "number": "Números",
+      "date": "Fechas",
+      "identifier": "Identificadores y códigos",
+      "media": "Imágenes y color",
+      "other": "Otros",
+      "stream": "Tiempo real",
+      "source": "De la fuente"
+    },
+    "params": {
+      "min": "Mínimo",
+      "max": "Máximo",
+      "decimals": "Decimales",
+      "length": "Largo",
+      "count": "Cantidad",
+      "words": "Palabras",
+      "sentences": "Frases",
+      "days": "Días",
+      "years": "Años",
+      "minAge": "Edad mínima",
+      "maxAge": "Edad máxima",
+      "pattern": "Patrón",
+      "probability": "Probabilidad de sí",
+      "width": "Ancho",
+      "height": "Alto",
+      "base": "Base",
+      "swing": "Oscilación",
+      "step": "Paso máximo",
+      "noise": "Ruido",
+      "spikeEvery": "Pico cada (eventos)",
+      "spike": "Tamaño del pico",
+      "prefix": "Prefijo",
+      "name": "Nombre"
+    },
+    "source": {
+      "automatic": "Automático",
+      "oneOf": "Uno de una lista",
+      "oneOfShort": "uno de",
+      "fixed": "Valor fijo",
+      "fixedShort": "fijo",
+      "relation": "Relación con {{name}}",
+      "ref": "ref",
+      "search": "Buscar generador",
+      "noResults": "Ningún generador coincide",
+      "special": "Básicos",
+      "relations": "Relaciones",
+      "fromSource": "De la fuente",
+      "sourceShort": "fuente",
+      "sourceId": "id",
+      "missingLink": "Ya no existe en la fuente",
+      "kinds": {
+        "id": "Id",
+        "trait": "Característica",
+        "state": "Valor en vivo",
+        "status": "Estado"
+      },
+      "status": "estado"
+    },
+    "views": {
+      "label": "Vista de los campos",
+      "visual": "Visual",
+      "template": "Plantilla"
+    },
+    "template": {
+      "label": "Plantilla del objeto",
+      "helpLabel": "Cómo escribir la plantilla",
+      "help": "Escribe un registro tal como se verá. $ llama a un generador de Faker.js y entre paréntesis van sus reglas; una clave con ? es opcional; lo demás es un valor fijo. Una lista con un número o dos indica cuántos ítems tiene.",
+      "plain": "Valor del tipo",
+      "issues_one": "{{count}} error en la plantilla",
+      "issues_other": "{{count}} errores en la plantilla",
+      "fixFirst": "Corrige la plantilla para volver a Visual",
+      "fixBeforeSave": "Corrige la plantilla antes de guardar",
+      "errors": {
+        "syntax": "El JSON no es válido.",
+        "root": "La plantilla debe ser un objeto.",
+        "expression": "No se entiende {{detail}}.",
+        "unknown": "No existe el generador {{detail}}.",
+        "args": "Demasiados argumentos; acepta: {{detail}}.",
+        "argType": "{{detail}} debe ser un número.",
+        "oneOf": "oneOf necesita al menos una opción.",
+        "ref": "ref necesita la ruta de un recurso, como /trainers.",
+        "name": "{{detail}} no es un nombre válido: solo letras, números y _.",
+        "repeated": "{{detail}} está repetido.",
+        "idMissing": "Falta el campo {{detail}}.",
+        "idType": "{{detail}} debe ser \"$uuid\" o \"$integer\" y requerido.",
+        "empty": "La plantilla no tiene campos.",
+        "depth": "Demasiados niveles: hasta {{detail}}. Lo más profundo suele ser otro recurso con $ref.",
+        "state": "Valor no válido"
+      },
+      "suggestions": "Generadores",
+      "insert": "Insertar en el cursor",
+      "all": "Ver todos"
+    },
+    "data": {
+      "views": {
+        "label": "Vista de los datos",
+        "table": "Tabla",
+        "json": "JSON"
+      },
+      "search": "Buscar en los registros",
+      "add": "Registro",
+      "regenerate": "Regenerar",
+      "more": "Más acciones de datos",
+      "import": "Importar JSON",
+      "export": "Exportar JSON",
+      "loadError": "No se pudieron cargar los registros.",
+      "noResults": "Ningún registro coincide",
+      "empty": {
+        "title": "Este recurso no tiene registros",
+        "description": "Agrega uno o regenera los datos a partir de los campos."
+      },
+      "items_one": "{{count}} ítem",
+      "items_other": "{{count}} ítems",
+      "selected_one": "{{count}} seleccionado",
+      "selected_other": "{{count}} seleccionados",
+      "clearSelection": "Quitar selección",
+      "deleteSelected": "Eliminar",
+      "selectPage": "Seleccionar los registros de esta página",
+      "select": "Seleccionar {{id}}",
+      "open": "Abrir {{id}}",
+      "record": "Registro",
+      "none": "Sin valor",
+      "deleteOne": "Eliminar",
+      "deleteTitle_one": "¿Eliminar este registro?",
+      "deleteTitle_other": "¿Eliminar {{count}} registros?",
+      "deleteDescription": "Las rutas del recurso dejan de devolverlos. No se puede deshacer.",
+      "deleteConfirm": "Eliminar",
+      "deleted_one": "Registro eliminado",
+      "deleted_other": "{{count}} registros eliminados",
+      "created": "Registro creado",
+      "regenerateTitle": "Regenerar datos",
+      "regenerateDescription": "Los {{count}} registros actuales se reemplazan por nuevos, generados con las reglas de los campos.",
+      "count": "Cantidad de registros",
+      "regenerated_one": "{{count}} registro generado",
+      "regenerated_other": "{{count}} registros generados",
+      "importTitle": "Importar JSON",
+      "importDescription": "Los {{current}} registros actuales se reemplazan por los {{count}} del archivo.",
+      "importConfirm": "Reemplazar",
+      "importInvalid": "El archivo debe ser un JSON con un objeto o una lista de objetos.",
+      "replaced": "Registros reemplazados",
+      "saveJson": "Guardar datos",
+      "jsonLabel": "Registros en JSON",
+      "jsonInvalid": "El JSON debe ser una lista de objetos",
+      "jsonCount_one": "{{count}} registro",
+      "jsonCount_other": "{{count}} registros",
+      "errors": {
+        "required": "Este campo es requerido.",
+        "integer": "Debe ser un número entero.",
+        "number": "Debe ser un número.",
+        "date": "Debe ser una fecha, como 2026-12-07T10:30:00Z.",
+        "list": "Debe ser una lista JSON."
+      },
+      "reference": {
+        "search": "Buscar por id o texto",
+        "noResults": "Ningún registro coincide",
+        "missing": "No existe",
+        "shown": "{{shown}} de {{total}}, escribe para filtrar",
+        "pick": "Elegir un registro de {{target}}"
+      },
+      "columns": "Columnas {{from}}-{{to}} de {{total}}",
+      "scrollColumns": {
+        "left": "Columnas anteriores",
+        "right": "Columnas siguientes"
+      },
+      "showValue": "Ver {{field}}",
+      "showReference": "Ver el registro {{id}} de {{name}}",
+      "referenceMissing": "Este registro no existe en {{name}}.",
+      "openReference": "Abrir el registro",
+      "columnPicker": "Columnas",
+      "columnsShown": "{{shown}} de {{total}}",
+      "showAllColumns": "Mostrar todas"
+    },
+    "crud": {
+      "groups": {
+        "collection": "Colección",
+        "record": "Un registro"
+      },
+      "enable": "Activar {{operation}}",
+      "lastOne": "Un recurso necesita al menos una ruta activa",
+      "disabled": "Desactivada",
+      "try": "Probar",
+      "copy": "Copiar URL o cURL",
+      "copyUrl": "Copiar URL",
+      "copyCurl": "Copiar cURL",
+      "copiedUrl": "URL copiada",
+      "copiedCurl": "cURL copiado",
+      "copyBody": "Copiar cuerpo",
+      "copyResponse": "Copiar respuesta",
+      "expand": "Ver detalle",
+      "collapse": "Ocultar detalle",
+      "params": "Parámetros",
+      "statuses": "Códigos de estado",
+      "body": "Cuerpo de la petición",
+      "response": "Respuesta {{status}}",
+      "noBody": "Sin cuerpo: solo el código 204.",
+      "idParam": "El {{field}} del registro, de tipo {{type}}.",
+      "descriptions": {
+        "LIST": "Devuelve los registros, con paginación, orden, búsqueda y filtros por campo. El formato sigue los ajustes de respuestas del proyecto.",
+        "CREATE": "Crea un registro con el cuerpo enviado. Si no trae id, se asigna uno; los campos que falten se generan.",
+        "GET": "Devuelve un registro por su id.",
+        "REPLACE": "Reemplaza el registro completo por el cuerpo enviado.",
+        "UPDATE": "Cambia solo los campos enviados y deja el resto igual.",
+        "DELETE": "Elimina el registro."
+      },
+      "query": {
+        "page": "Número de página, desde 1. Ejemplo: {{example}}.",
+        "size": "Registros por página; sin él, {{example}}.",
+        "offset": "Cuántos registros saltar. Ejemplo: {{example}}.",
+        "limit": "Cuántos registros devolver; sin él, {{example}}.",
+        "cursor": "El cursor que devolvió la página anterior.",
+        "sort": "Campo y sentido del orden. Ejemplo: {{example}}.",
+        "q": "Busca el texto en cualquier campo.",
+        "filter": "Cualquier campo filtra por igualdad: {{example}}=valor.",
+        "expand": "Incluye el registro relacionado. Ejemplo: {{example}}."
+      },
+      "status": {
+        "list": "Devuelve la lista; la paginación va en la cabecera {{header}}.",
+        "200": "Devuelve el registro.",
+        "201": "Creado: devuelve el registro con su id.",
+        "204": "Eliminado.",
+        "400": "El cuerpo no cumple los campos del recurso.",
+        "404": "No hay un registro con ese id.",
+        "409": "Ya existe un registro con ese id.",
+        "405": "Si la ruta está desactivada.",
+        "listMeta": "Devuelve la lista en data y su paginación en meta."
+      }
+    },
+    "settings": {
+      "identity": "Identidad",
+      "name": "Nombre",
+      "icon": "Icono",
+      "basePath": "Ruta base",
+      "basePathHelp": "De ella salen todas las rutas del recurso: la colección y la de un registro.",
+      "pathChanged": "Los clientes que usan {{path}} dejarán de encontrar el recurso.",
+      "ids": "ID de los registros",
+      "idsHelp": "El campo que identifica cada registro en las rutas de un registro, como /captures/{id}.",
+      "idField": "Campo del ID",
+      "pickIdField": "Elige un campo",
+      "idFieldMissing": "Elige un campo de tipo entero, UUID o texto.",
+      "onCreate": "Al crear",
+      "strategies": {
+        "increment": "Autoincremental: el siguiente número, salvo que el cuerpo traiga uno.",
+        "uuid": "UUID aleatorio, salvo que el cuerpo traiga uno."
+      },
+      "lists": "Listas y latencia",
+      "defaultPageSize": "Tamaño de página",
+      "defaultPageSizeHelp": "Registros que devuelve una lista cuando la petición no pide un tamaño.",
+      "defaultPageSizeRange": "Entre 1 y {{max}}",
+      "maxPageSize": "Tamaño máximo",
+      "maxPageSizeHelp": "Lo más que devuelve una lista, aunque la petición pida más.",
+      "maxPageSizeRange": "Entre 1 y {{max}}",
+      "delay": "Latencia",
+      "projectDelay": "Usar la del proyecto ({{ms}} ms)",
+      "format": "Formato de las listas",
+      "formatHelp": "La paginación y el envoltorio son del proyecto, iguales para todos sus recursos.",
+      "changeInProject": "Cambiar en el proyecto",
+      "danger": "Zona de peligro",
+      "empty": "Vaciar registros",
+      "emptyDescription_one": "Borra su registro; los campos y las rutas se quedan.",
+      "emptyDescription_other": "Borra sus {{count}} registros; los campos y las rutas se quedan.",
+      "emptyTitle": "¿Vaciar los registros?",
+      "emptyConfirm_one": "Se borrará su registro. No se puede deshacer.",
+      "emptyConfirm_other": "Se borrarán sus {{count}} registros. No se puede deshacer.",
+      "emptied": "Registros borrados",
+      "fixBeforeSave": "Revisa los ajustes del recurso antes de guardar.",
+      "identityDescription": "Cómo se llama el recurso en el panel y en qué ruta responde.",
+      "listsDescription": "Cuántos registros devuelven las listas y cuánto tardan las respuestas.",
+      "dangerDescription": "Acciones que no se pueden deshacer."
+    }
+  },
+  "streams": {
+    "new": "Nuevo stream",
+    "search": "Buscar streams",
+    "loadError": "No se pudieron cargar los streams.",
+    "noResults": "Ningún stream coincide con la búsqueda.",
+    "empty": {
+      "title": "Aún no hay streams",
+      "description": "Un stream envía eventos sin parar, como lecturas de sensores o precios, para probar tu pipeline o tu dashboard en tiempo real."
+    },
+    "filter": {
+      "legend": "Estado",
+      "all": "Todos",
+      "running": "Activos",
+      "paused": "Pausados"
+    },
+    "channel": {
+      "SSE": "SSE",
+      "WEBSOCKET": "WebSocket"
+    },
+    "rate": {
+      "perSecond": "{{count}} ev/s",
+      "perMinute": "{{count}} ev/min"
+    },
+    "paused": "Pausado",
+    "entities_one": "{{count}} fuente",
+    "entities_other": "{{count}} fuentes",
+    "clients_one": "{{count}} cliente",
+    "clients_other": "{{count}} clientes",
+    "fromResource": "Desde {{name}}",
+    "pause": "Pausar {{name}}",
+    "resume": "Reanudar {{name}}",
+    "chart": "Últimos valores de {{field}}",
+    "events": "eventos",
+    "ago": {
+      "now": "Ahora",
+      "seconds": "Hace {{count}} s",
+      "minutes": "Hace {{count}} min"
+    },
+    "statusError": "No se pudo cambiar el estado del stream.",
+    "feed": {
+      "title": "Eventos",
+      "paused": "Sin eventos: el stream está pausado.",
+      "freeze": "Congelar",
+      "follow": "Seguir",
+      "frozen": "Congelado",
+      "waiting": "Esperando eventos…",
+      "entity": "Fuente del feed",
+      "allEntities": "Todas",
+      "newEvents_one": "+{{value}} evento nuevo",
+      "newEvents_other": "+{{value}} eventos nuevos",
+      "showAll": "Ver todos",
+      "seq": "seq {{value}}",
+      "copy": "Copiar",
+      "closeEvent": "Cerrar evento",
+      "type": "Tipo de evento",
+      "allTypes": "Todos los tipos",
+      "search": "Buscar en los eventos",
+      "noMatches": "Ningún evento coincide con la búsqueda.",
+      "manual": "manual"
+    },
+    "create": {
+      "title": "Nuevo stream",
+      "name": "Nombre",
+      "namePlaceholder": "Sensores de humedad",
+      "path": "Ruta",
+      "origin": "Origen",
+      "origins": {
+        "FIELDS": {
+          "label": "Campos propios",
+          "description": "Defines los datos y cómo cambian con el tiempo."
+        },
+        "RESOURCE": {
+          "label": "Desde un recurso",
+          "description": "Usa los campos y registros de un recurso del proyecto."
+        },
+        "REPLAY": {
+          "label": "Reproducir eventos",
+          "description": "Envía los eventos de un archivo tuyo o de una grabación."
+        }
+      },
+      "template": "Plantilla",
+      "templates": {
+        "BLANK": "En blanco",
+        "SENSORS": "Sensores",
+        "STOCKS": "Bolsa",
+        "TRANSACTIONS": "Transacciones",
+        "GPS": "GPS",
+        "LOGS": "Logs",
+        "WEB_ANALYTICS": "Analítica web",
+        "ORDERS": "Pedidos",
+        "SMART_HOME": "Casa inteligente"
+      },
+      "resource": "Recurso",
+      "mode": "Qué envía",
+      "modes": {
+        "NEW": "Registros nuevos",
+        "CHANGES": "Cambios",
+        "SAMPLE": "Muestreo"
+      },
+      "channel": "Canal",
+      "rate": "Ritmo",
+      "rateUnit": "Unidad del ritmo",
+      "perSecond": "ev/s",
+      "perMinute": "ev/min",
+      "entities": "Fuentes",
+      "startRunning": "Empezar activo",
+      "preview": "Vista previa",
+      "submit": "Crear stream",
+      "created": "Stream creado",
+      "invalidPath": "Empieza con / y sin parámetros, por ejemplo /humedad.",
+      "pathTaken": "Ya hay un stream en esta ruta.",
+      "between": "Entre 1 y {{max}}.",
+      "noResources": "Este proyecto aún no tiene recursos.",
+      "fromResourceName": "{{name}} en vivo"
+    },
+    "detail": {
+      "tabs": {
+        "live": "En vivo",
+        "emitter": "Fuente",
+        "schema": "Eventos",
+        "rhythm": "Ritmo",
+        "chaos": "Caos",
+        "connection": "Conexión",
+        "destinations": "Destinos",
+        "settings": "Configuración"
+      },
+      "copyUrl": "Copiar URL",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "today": "{{value}} eventos hoy",
+      "notFoundTitle": "No encontramos este stream",
+      "notFoundDescription": "Puede que se haya eliminado o que la dirección no sea correcta.",
+      "backToList": "Volver a streams",
+      "saved": "Stream guardado",
+      "intro": {
+        "emitter": "Una fuente es el dispositivo o proceso que envía los eventos: un sensor, un servidor, un rastreador GPS. Ponle nombre y di cuántas hay, agrega las características que nunca cambian y los valores en vivo que cambian con el tiempo. A la derecha ves cómo queda una de ellas.",
+        "schema": "Aquí defines qué lleva cada evento que reciben los clientes conectados: campos propios, que toman datos de la fuente o generan su propio valor; los registros de un recurso; o eventos tuyos que se reproducen desde un archivo o una grabación. A la derecha ves un ejemplo del evento.",
+        "destinations": "Además de los clientes conectados, el stream puede enviar sus eventos a otros servicios: una cola, una base de datos, una herramienta de analítica. Cada destino usa una conexión del proyecto."
+      },
+      "goTo": "Ir a {{tab}}",
+      "tabProblem": "Tiene algo por revisar"
+    },
+    "schema": {
+      "chart": "La gráfica sigue",
+      "count": "Cantidad de eventos",
+      "unit": "Unidad",
+      "example": "Evento de ejemplo",
+      "another": "Generar otro",
+      "fixFields": "Corrige los campos para ver un ejemplo.",
+      "noRecords": "El recurso no tiene registros todavía.",
+      "resourceFields": "Campos de {{name}}",
+      "editResource": "Editar en Recursos",
+      "noFields": "Agrega al menos un campo.",
+      "needsResource": "Elige un recurso.",
+      "fixBeforeSave": "Corrige el esquema antes de guardar.",
+      "addFromSource": "Agregar desde la fuente",
+      "allLinked": "Todo lo de la fuente ya está en el evento",
+      "linkKinds": {
+        "id": "Id",
+        "trait": "Características",
+        "state": "Valores en vivo",
+        "status": "Estado"
+      },
+      "brokenLinks": "Hay campos que toman algo que ya no existe en la fuente.",
+      "inEvent": "Ya está en el evento",
+      "noResourcesDetail": "Crea uno en Recursos y vuelve: cada evento enviará uno de sus registros.",
+      "goToResources": "Ir a Recursos"
+    },
+    "rhythm": {
+      "mode": "Cómo varía",
+      "modes": {
+        "CONSTANT": {
+          "label": "Constante",
+          "description": "Siempre el mismo ritmo."
+        },
+        "RANDOM": {
+          "label": "Aleatorio",
+          "description": "Cambia al azar entre un mínimo y un máximo."
+        },
+        "BURSTS": {
+          "label": "Ráfagas",
+          "description": "Un ritmo base con picos cada cierto tiempo."
+        },
+        "DAILY": {
+          "label": "Por horas",
+          "description": "Sube hacia una hora pico y baja después."
+        }
+      },
+      "rate": "Ritmo",
+      "min": "Ritmo mínimo",
+      "max": "Ritmo máximo",
+      "between": "Ritmo entre ráfagas",
+      "every": "Una ráfaga cada",
+      "lasts": "Cada ráfaga dura",
+      "burstRate": "Ritmo durante la ráfaga",
+      "quiet": "Ritmo fuera de la hora pico",
+      "peakHour": "Hora pico",
+      "peakFactor": "En la hora pico, el ritmo por",
+      "perEntity": "Cada fuente envía uno cada {{seconds}} s.",
+      "next": "Próximos 10 minutos",
+      "day": "Un día",
+      "in": "En {{time}}",
+      "average": "Promedio",
+      "peak": "Máximo",
+      "perHour": "Eventos por hora",
+      "fixBeforeSave": "Corrige el ritmo antes de guardar.",
+      "errors": {
+        "rate": "Entre 1 ev/min y 1000 ev/s.",
+        "range": "El mínimo no puede superar el máximo.",
+        "burstEverySeconds": "Entre 2 y 3600 segundos.",
+        "burstSeconds": "Debe durar menos que el tiempo entre ráfagas.",
+        "peakFactor": "Entre 1 y 20.",
+        "minPerMinute": "Entre 1 ev/min y 1000 ev/s.",
+        "maxPerMinute": "Entre 1 ev/min y 1000 ev/s.",
+        "burstPerMinute": "Entre 1 ev/min y 1000 ev/s.",
+        "total": "Con todas las fuentes supera 1.000 ev/s en su punto más alto.",
+        "stop": "Escribe un número entero dentro del límite."
+      },
+      "scope": "El ritmo es",
+      "scopes": {
+        "TOTAL": "Del stream completo",
+        "PER_ENTITY_one": "Por fuente",
+        "PER_ENTITY_other": "Por fuente ({{count}})"
+      },
+      "inTotal": "En total, {{rate}}.",
+      "replayTitle": "El ritmo lo marcan los tiempos de {{name}}",
+      "replayDetail": "Los eventos salen con el espacio que tenían entre sí en el archivo, a {{speed}}×. Si prefieres decidir tú cuántos se envían y cómo varían, usa el ritmo del stream.",
+      "useRhythm": "Usar el ritmo del stream"
+    },
+    "chaos": {
+      "data": "Datos",
+      "connection": "Conexión",
+      "about": "Qué hace {{name}}",
+      "example": "Así podría llegar",
+      "altered": "De los eventos llegan alterados",
+      "fixBeforeSave": "Corrige el caos antes de guardar.",
+      "kinds": {
+        "DUPLICATES": {
+          "label": "Duplicados",
+          "help": "El mismo evento llega dos veces seguidas. Sirve para probar que tu sistema no lo cuenta dos veces.",
+          "badge": "Duplicado"
+        },
+        "OUT_OF_ORDER": {
+          "label": "Desordenados",
+          "help": "Algunos eventos llegan después de otros más nuevos, con un retraso de hasta los segundos que indiques.",
+          "badge": "Desordenado"
+        },
+        "MISSING_FIELDS": {
+          "label": "Campos faltantes",
+          "help": "Al evento le falta un campo que normalmente trae.",
+          "badge": "Falta {{field}}"
+        },
+        "WRONG_TYPES": {
+          "label": "Tipos incorrectos",
+          "help": "Un campo llega con otro tipo, como un número escrito como texto.",
+          "badge": "{{field}} como texto"
+        },
+        "BROKEN_JSON": {
+          "label": "JSON roto",
+          "help": "El evento llega cortado y no se puede leer como JSON.",
+          "badge": "JSON roto"
+        },
+        "SPLIT_MESSAGES": {
+          "label": "Mensajes partidos",
+          "help": "El evento llega en dos trozos: en SSE en dos escrituras y en WebSocket en dos frames. Tu cliente tiene que juntarlos antes de leerlo.",
+          "badge": "Partido en 2"
+        },
+        "SCHEMA_DRIFT": {
+          "label": "Cambio de esquema",
+          "help": "Cada cierto tiempo aparece un campo nuevo o un campo cambia de tipo, sin avisar. Sirve para probar que tu sistema tolera eventos que no esperaba.",
+          "badge": "Campo nuevo: {{field}}"
+        },
+        "DISCONNECTS": {
+          "label": "Cortes de conexión",
+          "help": "La conexión se cae cada cierto tiempo y vuelve después de unos segundos. Los clientes tienen que reconectarse.",
+          "badge": "Corte"
+        },
+        "MASS_DISCONNECT": {
+          "label": "Desconexión masiva",
+          "help": "Todos los clientes se desconectan a la vez. Sirve para probar que no se reconectan todos en el mismo instante.",
+          "badge": "Corte masivo"
+        },
+        "SLOW_CONSUMER": {
+          "label": "Pausas y avalanchas",
+          "help": "Cada cierto tiempo el envío se detiene y, al volver, llega de golpe todo lo acumulado. Así se comporta un servidor con un cliente que lee más lento de lo que recibe.",
+          "badge": "En bloque"
+        },
+        "TOKEN_EXPIRY": {
+          "label": "Token que expira",
+          "help": "Pasado ese tiempo, la conexión se cierra como no autorizada. Tu cliente tiene que renovar el token y volver a conectarse.",
+          "badge": "Expirado"
+        },
+        "REJECT_CONNECTIONS": {
+          "label": "Conexiones rechazadas",
+          "help": "Una parte de las conexiones nuevas se rechaza con 401 (no autorizado), 429 (demasiadas peticiones) o 503 (no disponible). Sirve para probar los reintentos al conectar.",
+          "badge": "Rechazada"
+        },
+        "SLOW_HANDSHAKE": {
+          "label": "Conexión lenta",
+          "help": "Las conexiones nuevas tardan unos segundos en recibir el primer byte. Sirve para probar los tiempos de espera al conectar.",
+          "badge": "Lenta"
+        }
+      },
+      "connect": "Al conectar",
+      "settings": {
+        "share": "De los eventos",
+        "connections": "De las conexiones",
+        "maxDelay": "Retraso hasta",
+        "every": "Cada",
+        "lasts": "Dura",
+        "holds": "Retiene",
+        "after": "Tras",
+        "status": "Responde"
+      },
+      "range": "Entre {{min}} y {{max}} {{unit}}.",
+      "notes": {
+        "REJECT_CONNECTIONS": "{{percent}} % de las conexiones reciben {{status}}",
+        "SLOW_HANDSHAKE": "acepta la conexión tras {{seconds}} s",
+        "SLOW_CONSUMER": "envío detenido {{seconds}} s",
+        "DISCONNECTS": "conexión cortada {{seconds}} s",
+        "TOKEN_EXPIRY": "token expirado a los {{minutes}} min, cierre 401",
+        "MASS_DISCONNECT": "todos los clientes desconectados"
+      }
+    },
+    "connection": {
+      "connectedNow": "Conectados ahora",
+      "nobody": "Nadie conectado",
+      "disconnect": "Desconectar {{address}}",
+      "disconnected": "Cliente desconectado",
+      "protocol": "Protocolo",
+      "protocols": {
+        "SSE": "HTTP con text/event-stream",
+        "WEBSOCKET": "WebSocket, un JSON por mensaje"
+      },
+      "auth": "Autenticación",
+      "noAuth": "Sin autenticación",
+      "apiKey": "API key en {{header}}",
+      "code": "Cómo conectarse",
+      "formats": {
+        "javascript": "JavaScript",
+        "python": "Python"
+      },
+      "controls": {
+        "SSE": "Parámetros que acepta",
+        "WEBSOCKET": "Mensajes que acepta"
+      },
+      "control": {
+        "entities": "Recibe solo los eventos de esas fuentes.",
+        "lastEventId": "Al reconectar, retoma desde el último evento recibido.",
+        "subscribe": "Recibe solo los eventos de esas fuentes.",
+        "pause": "Deja de recibir eventos sin cerrar la conexión.",
+        "resume": "Vuelve a recibir eventos."
+      },
+      "received_one": "{{events}} evento",
+      "received_other": "{{events}} eventos",
+      "connectedFor": "Tiempo conectado",
+      "openClient": "Ver detalle de {{address}}",
+      "client": {
+        "title": "Cliente {{address}}",
+        "description": "Qué pidió este cliente, qué le pasó a su conexión y los últimos eventos que recibió.",
+        "agent": "Programa",
+        "connectedFor": "Conectado hace",
+        "received": "Recibidos",
+        "subscription": "Suscripción",
+        "sources": "Fuentes",
+        "types": "Tipos",
+        "all": "Todas",
+        "allTypes": "Todos",
+        "history": "Conexión",
+        "recent": "Últimos eventos",
+        "noRecent": "Todavía no recibió eventos.",
+        "disconnect": "Desconectar",
+        "kinds": {
+          "CONNECTED": "Se conectó",
+          "SUBSCRIBED": "Se suscribió",
+          "PAUSED": "Pausado",
+          "RESUMED": "Reanudado",
+          "DROPPED": "Se cayó",
+          "RECONNECTED": "Se reconectó"
+        },
+        "byChaos": "por {{chaos}}"
+      }
+    },
+    "settings": {
+      "identity": "Identidad",
+      "identityDescription": "Cómo se llama el stream en el panel y en qué ruta responde.",
+      "name": "Nombre",
+      "icon": "Icono",
+      "path": "Ruta",
+      "pathHelp": "Se suma a la dirección de streams del proyecto. Debe ser única entre sus streams.",
+      "pathChanged": "Los clientes conectados a {{path}} dejarán de recibir eventos.",
+      "delivery": "Envío",
+      "deliveryDescription": "Por qué canal llegan los eventos y cuántas fuentes simula a la vez.",
+      "channel": "Canal",
+      "channelHelp": "SSE envía en una sola dirección sobre HTTP. WebSocket abre un canal en ambos sentidos, así el cliente puede pausar o suscribirse a fuentes.",
+      "channelChanged": "Los clientes conectados se desconectan y tendrán que usar la nueva dirección.",
+      "danger": "Zona de peligro",
+      "dangerDescription": "Acciones que no se pueden deshacer.",
+      "delete": "Eliminar stream",
+      "deleteDescription_zero": "Deja de responder en su ruta.",
+      "deleteDescription_one": "Desconecta a su cliente y deja de responder en su ruta.",
+      "deleteDescription_other": "Desconecta a sus {{count}} clientes y deja de responder en su ruta.",
+      "deleteTitle": "¿Eliminar {{name}}?",
+      "deleted": "Stream eliminado",
+      "fixBeforeSave": "Revisa la configuración del stream antes de guardar.",
+      "testing": "Pruebas",
+      "testingDescription": "Para que tus pruebas puedan esperar valores concretos.",
+      "repeat": "Mismos datos cada vez",
+      "repeatHelp": "Con una semilla, el stream genera los mismos valores, fuentes y caos, en el mismo orden, cada vez que empieza de nuevo. Sin ella, los datos cambian en cada vuelta.",
+      "seed": "Semilla",
+      "seedAnother": "Generar otra",
+      "seedInvalid": "Escribe un número entero entre 0 y 2.147.483.647."
+    },
+    "liveTab": {
+      "current": "{{field}} ahora",
+      "perInterval": "Eventos por intervalo",
+      "average": "Promedio {{value}}",
+      "rate": "Eventos ahora",
+      "today": "Eventos hoy",
+      "perHour": "{{value}} por hora al ritmo base",
+      "clients": "Clientes conectados",
+      "seeClients": "Ver conexiones",
+      "entity": "Fuente",
+      "allEntities": "Todas",
+      "max": "máx {{value}}",
+      "min": "mín {{value}}"
+    },
+    "emitter": {
+      "icon": "Icono",
+      "kind": "Tipo de fuente",
+      "kindPlaceholder": "Sensor, servidor, rastreador GPS…",
+      "prefix": "Prefijo del id",
+      "count": "Fuentes",
+      "ids": "De {{first}} a {{last}}",
+      "traits": "Características",
+      "traitsHelp": "Datos del dispositivo que nunca cambian, como el modelo de un sensor o la región de un servidor. Cada fuente recibe los suyos al empezar.",
+      "state": "Valores en vivo",
+      "stateHelp": "Lo que la fuente reporta y cambia mientras el stream corre, como la humedad de un sensor o el CPU de un servidor. Defines su rango, cómo varía y dónde empieza; cada fuente lleva su propia serie.",
+      "addState": "Agregar valor",
+      "noState": "Sin valores en vivo. Agrega uno para que cada fuente reporte algo que cambie con el tiempo.",
+      "stateName": "Nombre",
+      "change": "Cómo varía",
+      "startMin": "Empieza desde",
+      "startMax": "Empieza hasta",
+      "amount": "Cuánto",
+      "period": "Cada",
+      "more": "Unidad y decimales",
+      "removeState": "Quitar {{name}}",
+      "unit": "Unidad",
+      "decimals": "Decimales",
+      "changes": {
+        "STEADY": "No cambia",
+        "WAVE": "Sube y baja",
+        "DRIFT": "Varía al azar",
+        "DOWN": "Baja",
+        "UP": "Sube",
+        "CYCLE": "Sube y reinicia"
+      },
+      "errors": {
+        "taken": "Ya hay un valor o característica con ese nombre",
+        "start": "Debe estar dentro del rango, de menor a mayor",
+        "amount": "Debe ser 0 o más",
+        "period": "Al menos 1 minuto",
+        "prefix": "Solo letras, números, - y _",
+        "name": "Usa letras, números y _",
+        "range": "Indica el rango: el mínimo debe ser menor que el máximo"
+      },
+      "oneSource": "Así se ve una fuente",
+      "previous": "Fuente anterior",
+      "next": "Fuente siguiente",
+      "stateChart": "Cómo cambia {{name}}",
+      "inMinutes_one": "En {{count}} minuto",
+      "inMinutes_other": "En {{count}} minutos",
+      "nextHours": "Próximas 2 horas",
+      "emptyPreview": "Agrega características o valores en vivo para ver una fuente de ejemplo.",
+      "generateOthers": "Generar otras",
+      "fromResource": "Los eventos llevan registros de {{name}}",
+      "fromResourceDetail": "Cada evento envía un registro del recurso tal como está en tus datos. Lo que lleva cada registro se define en Recursos.",
+      "fixBeforeSave": "Revisa la fuente antes de guardar.",
+      "amounts": {
+        "WAVE": "Cuánto sube y baja",
+        "DRIFT": "Cuánto varía por minuto",
+        "DOWN": "Cuánto baja por hora",
+        "UP": "Cuánto sube por hora",
+        "CYCLE": "Cuánto sube por hora"
+      },
+      "sentAs": "En el evento como {{names}}",
+      "notSent": "No se envía",
+      "offTitle": "Simula los dispositivos que envían tus eventos",
+      "offDetail": "Cada fuente tiene características fijas y valores en vivo que cambian con el tiempo, como 40 paneles solares o 20 sensores. Sin fuentes, cada evento se genera por separado.",
+      "turnOn": "Usar fuentes",
+      "turnOff": "Dejar de usar fuentes",
+      "offToast": "Ya no se usan fuentes",
+      "offToastDetail": "Los campos de Eventos que tomaban datos de la fuente ahora generan sus propios valores.",
+      "brokenBanner": "Eventos usa algo que ya no existe en la fuente: {{names}}.",
+      "brokenAction": "Ir a Eventos",
+      "stateTemplate": "Valores en vivo como plantilla",
+      "templateErrors": {
+        "entry": "Cada valor es un objeto, como { \"change\": \"wave\", \"start\": [40, 60] }",
+        "key": "Clave desconocida: usa change, min, max, start, amount, every, unit o decimals",
+        "change": "change es steady, wave, drift, down, up o cycle",
+        "start": "start es un número o dos dentro del rango, como [40, 60]; sin start empieza al azar en el rango",
+        "number": "Debe ser un número",
+        "whole": "Debe ser un número entero",
+        "unit": "unit es un texto, como \"%\"",
+        "range": "min y max son obligatorios y min debe ser menor que max"
+      },
+      "optional": "Es opcional",
+      "flowEvents": "eventos",
+      "stateIntro": "Lo que la fuente reporta y cambia mientras el stream corre. Cada fuente lleva su propia serie.",
+      "range": "Rango",
+      "rangeMin": "Mínimo del rango",
+      "rangeMax": "Máximo del rango",
+      "to": "a",
+      "amountAndPeriod": "Cuánto y cada cuánto",
+      "startAt": "Empieza en",
+      "startRandom": "Al azar en el rango",
+      "startOwn": "Elegir dónde empieza",
+      "startBackToRandom": "Volver a al azar en el rango",
+      "viewSources": "Ver las {{count}} fuentes",
+      "viewSource": "Ver la fuente",
+      "sources": {
+        "title": "Las {{count}} fuentes",
+        "pinnedCount_one": "{{count}} valor fijado a mano",
+        "pinnedCount_other": "{{count}} valores fijados a mano",
+        "help": "Se generan solas. Edita una celda para fijar ese valor en esa fuente; \"Generar otras\" sortea de nuevo todo lo que no esté fijado.",
+        "search": "Buscar fuente",
+        "source": "Fuente",
+        "startsAt": "{{name}} al empezar",
+        "unpin": "Quitar el valor fijado de {{name}} en {{source}}",
+        "pinned": "Fijado a mano",
+        "shown": "Mostrando {{shown}} de {{total}}",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "noResults": "Ninguna fuente coincide",
+        "close": "Cerrar",
+        "edit": "{{name}} de {{source}}"
+      },
+      "flowRecord": "registro {{number}}",
+      "countHelp": "Cuántos dispositivos simula el stream. Cada uno tiene su id, sus características y sus valores en vivo. Si subes el número aparecen fuentes nuevas sin cambiar las que ya hay; si lo bajas, las últimas dejan de enviar y conservan lo fijado a mano por si vuelves a subirlo.",
+      "flowMore_one": "+ {{count}} más",
+      "flowMore_other": "+ {{count}} más",
+      "fromReplay": "Los eventos vienen de {{name}}",
+      "fromReplayNone": "Los eventos se reproducen desde un archivo",
+      "fromReplayDetail": "El stream envía tus eventos tal como vienen, en orden, en lugar de generarlos. Qué se reproduce y cómo se elige en Eventos.",
+      "flowEvent": "evento {{number}}"
+    },
+    "pausedToast": "{{name}} en pausa",
+    "pausedToastDetail": "Los clientes siguen conectados, pero no reciben eventos hasta que lo reanudes.",
+    "resumedToast": "{{name}} reanudado",
+    "resumedToastDetail": "Los eventos vuelven a enviarse a los clientes conectados.",
+    "states": {
+      "title": "Estados",
+      "help": "Cada fuente está en un estado a la vez, como «conduciendo», «estacionado» o «sin conexión». Se queda un tiempo y pasa a otro. Los tipos de evento pueden enviarse solo en ciertos estados o al entrar y salir de ellos. Un estado puede no enviar nada, como una fuente sin conexión.",
+      "add": "Agregar estado",
+      "empty": "Sin estados: todas las fuentes se comportan igual todo el tiempo.",
+      "name": "Nombre",
+      "start": "Empiezan aquí",
+      "stays": "Se queda",
+      "then": "Después pasa a",
+      "staysForGood": "Se queda en este estado",
+      "addNext": "Agregar destino",
+      "weight": "Peso: cuántas veces más probable es este destino que los demás",
+      "removeNext": "Quitar el destino {{name}}",
+      "remove": "Quitar el estado {{name}}",
+      "hold": "Valores fijos en este estado",
+      "holdHelp": "Mientras está en este estado, estos valores en vivo se quedan fijos.",
+      "holdValue": "Valor en vivo",
+      "holdTo": "Valor fijo de {{name}}",
+      "addHold": "Fijar un valor",
+      "removeHold": "Dejar de fijar {{name}}",
+      "errors": {
+        "name": "Usa letras, números y _, sin empezar con número.",
+        "taken": "Otro estado ya se llama así.",
+        "duration": "Desde 1 minuto, y el máximo no puede ser menor que el mínimo.",
+        "next": "Revisa los destinos: cada uno debe ser un estado y tener peso de 1 o más.",
+        "hold": "Cada valor fijo necesita un valor en vivo y un número.",
+        "starts": "Los porcentajes de inicio deben sumar 100 (ahora suman {{total}})."
+      },
+      "weightShort": "peso",
+      "silent": "No envía nada en este estado",
+      "andMore": "{{list}} y {{count}} más",
+      "pick": "Elegir estados",
+      "search": "Buscar estado",
+      "noMatch": "Ningún estado coincide.",
+      "fold": "Plegar o abrir el estado {{name}}",
+      "silentShort": "No envía nada",
+      "full": "Hasta {{max}} estados por fuente."
+    },
+    "notices": {
+      "title": "Avisos",
+      "help": "Eventos que se envían en un momento puntual, además de los normales: al entrar o salir de un estado, cuando un valor cruza un límite o cada cierto tiempo. Llevan los mismos campos y, si quieres, algunos propios. El campo del tipo dice qué evento es cada uno, por ejemplo order.delivered.",
+      "add": "Agregar aviso",
+      "empty": "Sin avisos: solo se envían los eventos normales.",
+      "name": "Nombre",
+      "unnamed": "sin nombre",
+      "regular": "Evento normal",
+      "when": "Cuándo se envía",
+      "kinds": {
+        "ENTER": "Al entrar a un estado",
+        "EXIT": "Al salir de un estado",
+        "WHEN": "Cuando se cumple una condición",
+        "EVERY": "Cada cierto tiempo"
+      },
+      "summary": {
+        "ENTER": "Al entrar a {{states}}",
+        "EXIT": "Al salir de {{states}}",
+        "WHEN": "Cuando {{condition}}",
+        "EVERY": "Cada {{seconds}} s"
+      },
+      "every": "Cada",
+      "condition": "Condición",
+      "conditionValue": "Valor en vivo",
+      "operator": "Comparación",
+      "conditionNumber": "Número",
+      "states": "Estados",
+      "ownFields": "Campos propios, además de los de todos los eventos",
+      "noOwnFields": "Sin campos propios.",
+      "addField": "Agregar campo",
+      "fieldCount_one": "+{{count}} campo",
+      "fieldCount_other": "+{{count}} campos",
+      "remove": "Quitar el aviso {{name}}",
+      "typeField": "Campo del tipo",
+      "eventName": "Nombre del evento normal",
+      "exampleOf": "Evento del ejemplo",
+      "fixBeforeSave": "Revisa los eventos y avisos antes de guardar.",
+      "errors": {
+        "name": "Usa hasta 40 letras, números, _, ., : o -.",
+        "taken": "Otro aviso o el evento normal ya se llama así.",
+        "states": "Elige al menos un estado.",
+        "condition": "Completa la condición.",
+        "fields": "Revisa sus campos: no pueden repetir un campo de todos los eventos ni el del tipo.",
+        "typeField": "El campo del tipo usa letras, números y _, y no puede ser uno de los campos.",
+        "eventName": "El nombre del evento normal usa hasta 40 letras, números, _, ., : o -."
+      },
+      "search": "Buscar aviso"
+    },
+    "regular": {
+      "regularFields": "Campos",
+      "onlyInAdd": "Solo con valor en ciertos estados",
+      "onlyIn": "Solo en",
+      "onlyInLabel": "Estados en los que {{name}} tiene valor",
+      "onlyInRemove": "Que {{name}} tenga valor siempre",
+      "onlyInSummary": "Solo tiene valor en {{states}}; en los demás estados llega null",
+      "done": "Listo"
+    },
+    "recordings": {
+      "title": "Grabaciones",
+      "help": "Guarda los eventos que salen, hasta 5 minutos o 10.000 eventos, para descargarlos como NDJSON: un evento por línea, con la hora en que salió. Sirve para reproducirlos en tus pruebas o compartir lo que viste.",
+      "record": "Grabar",
+      "stop": "Detener",
+      "recording": "Grabando",
+      "events_one": "{{value}} evento",
+      "events_other": "{{value}} eventos",
+      "limit": "Límite alcanzado",
+      "download": "Descargar NDJSON",
+      "delete": "Eliminar grabación",
+      "deleted": "Grabación eliminada",
+      "downloadFailed": "No se pudo descargar la grabación",
+      "paused": "El stream está pausado: no se grabará nada hasta que lo reanudes.",
+      "count_one": "{{value}} grabación",
+      "count_other": "{{value}} grabaciones",
+      "kept_one": "{{count}} de {{max}}",
+      "kept_other": "{{count}} de {{max}}",
+      "keptHelp": "Se guardan las últimas {{value}}: al grabar otra se borra la más antigua."
+    },
+    "replay": {
+      "what": "Eventos a reproducir",
+      "how": "Cómo se reproducen",
+      "drop": "Suelta aquí un archivo o haz clic para elegirlo",
+      "formats": "NDJSON o CSV, hasta 10 MB o 50.000 eventos",
+      "reading": "Leyendo el archivo…",
+      "orRecording": "O usa una grabación de este stream",
+      "pickRecording": "Elegir grabación",
+      "recordingName": "Grabación del {{name}}",
+      "change": "Cambiar",
+      "missing": "Sube un archivo o elige una grabación.",
+      "tooLarge": "El archivo pesa más de 10 MB.",
+      "unreadable": "No se pudo leer ningún evento. Revisa que sea NDJSON (un objeto JSON por línea) o CSV con encabezados.",
+      "uploadFailed": "No se pudo subir el archivo. Inténtalo de nuevo.",
+      "skipped_one": "{{value}} línea omitida",
+      "skipped_other": "{{value}} líneas omitidas",
+      "skippedHelp": "Líneas omitidas",
+      "line": "Línea {{line}}:",
+      "reasons": {
+        "INVALID_JSON": "no es JSON válido.",
+        "NOT_AN_OBJECT": "no es un objeto JSON.",
+        "WRONG_COLUMNS": "no tiene las mismas columnas que el encabezado."
+      },
+      "timing": "Espaciado",
+      "timings": {
+        "ORIGINAL": "Tiempos del archivo",
+        "RHYTHM": "Ritmo del stream"
+      },
+      "noTimes": "Sin horas en el archivo: sigue el ritmo del stream",
+      "speed": "Velocidad",
+      "loop": "Repetir al terminar",
+      "noExample": "Elige qué reproducir para ver un evento."
+    },
+    "playback": {
+      "event": "Evento {{value}} de {{total}}",
+      "ended": "Terminó",
+      "pass": "vuelta {{value}}",
+      "progress": "Progreso de la reproducción",
+      "fromStart": "Desde el principio",
+      "again": "Reproducir de nuevo"
+    },
+    "control": {
+      "open": "Controlar",
+      "title": "Controlar el stream",
+      "description": "Envía un evento ahora, pon una fuente en un estado o empieza de nuevo, como lo haría una prueba.",
+      "send": "Enviar un evento ahora",
+      "startFrom": "Partir de",
+      "regular": "Evento normal ({{name}})",
+      "invalidJson": "JSON inválido",
+      "reset": "Volver al ejemplo",
+      "sendNow": "Enviar",
+      "sent_one": "Evento enviado a {{value}} cliente",
+      "sent_other": "Evento enviado a {{value}} clientes",
+      "sendFailed": "No se pudo enviar el evento",
+      "force": "Cambiar el estado de una fuente",
+      "source": "Fuente",
+      "state": "Estado",
+      "apply": "Aplicar",
+      "forced": "{{source}} pasó a {{state}}",
+      "forceFailed": "No se pudo cambiar el estado",
+      "restart": "Empezar de nuevo",
+      "restartSeed": "Vuelve a enviar exactamente los mismos eventos, en el mismo orden, desde el principio.",
+      "restartReplay": "La reproducción vuelve al primer evento del archivo.",
+      "restartNow": "Reiniciar",
+      "restarted": "El stream empezó de nuevo",
+      "restartFailed": "No se pudo reiniciar el stream",
+      "fromTests": "Hacer esto desde tus pruebas",
+      "restartFresh": "Vuelve a empezar con datos nuevos. Para que se repitan los mismos, activa «Mismos datos cada vez» en Configuración."
+    },
+    "controlApi": {
+      "title": "Controlar desde tus pruebas",
+      "help": "Tus pruebas automáticas pueden pedirle al stream que haga algo en el momento justo: enviar un evento, cambiar el estado de una fuente, pausar, reanudar o empezar de nuevo. Cada llamada lleva la clave de control en el encabezado X-Control-Key.",
+      "key": "Clave de control",
+      "keyPlaceholder": "<clave de control>",
+      "show": "Mostrar clave",
+      "hide": "Ocultar clave",
+      "copyKey": "Copiar clave",
+      "rotate": "Generar otra",
+      "rotated": "Clave de control nueva",
+      "rotatedDetail": "Las pruebas que usaban la anterior dejan de funcionar.",
+      "anyJson": "cualquier objeto JSON",
+      "example": "Enviar un evento",
+      "endpoints": {
+        "events": "Envía el JSON del cuerpo como evento, ahora.",
+        "state": "Pone esa fuente en ese estado.",
+        "pause": "Pausa el stream sin desconectar a nadie.",
+        "resume": "Lo reanuda.",
+        "restart": "Empieza de nuevo: los mismos datos si tiene semilla, o la reproducción desde el primer evento."
+      }
+    },
+    "destinations": {
+      "add": "Añadir destino",
+      "addHint": "Envía los eventos también a Kafka, Kinesis, BigQuery y más de 50 servicios",
+      "edit": "Editar",
+      "delete": "Quitar",
+      "toggle": "Enviar a {{target}}",
+      "menu": "Más acciones de {{target}}",
+      "status": {
+        "SENDING": "Enviando",
+        "PAUSED": "Pausado",
+        "ERROR": "Con error",
+        "IDLE": "Esperando al stream"
+      },
+      "sent": "{{value}} enviados",
+      "perMinute": "{{value}} por minuto",
+      "minutesAgo_one": "hace {{count}} minuto",
+      "minutesAgo_other": "hace {{count}} minutos",
+      "sparkline": "Eventos enviados por minuto en la última media hora",
+      "clients": {
+        "title": "Clientes conectados",
+        "always": "Siempre activo",
+        "show": "Ver clientes"
+      },
+      "dialog": {
+        "newTitle": "Añadir destino",
+        "editTitle": "Editar destino",
+        "noConnections": "Para enviar eventos a otro servicio primero hay que conectarlo. Las conexiones quedan guardadas en el proyecto.",
+        "connectService": "Conectar un servicio"
+      },
+      "form": {
+        "connection": "Conexión",
+        "newConnection": "Nueva conexión…",
+        "format": "Formato",
+        "partitionKey": "Clave de partición",
+        "partitionKeyHint": "Los eventos con el mismo valor van a la misma partición y conservan su orden.",
+        "noPartitionKey": "Ninguna",
+        "batchSize": "Tamaño del lote",
+        "events": "eventos",
+        "batchInterval": "Enviar cada",
+        "compression": "Compresión",
+        "noCompression": "Ninguna",
+        "applyChaos": "Aplicar el caos del stream",
+        "applyChaosHelp": "Si está activo, los duplicados, desórdenes y eventos rotos de la pestaña Caos también llegan a este destino. Si no, recibe los eventos limpios."
+      },
+      "toasts": {
+        "created": "Destino añadido",
+        "updated": "Destino actualizado",
+        "deleted": "Destino quitado"
+      },
+      "confirmDelete": {
+        "title": "¿Quitar el destino {{target}}?",
+        "description": "El stream deja de enviarle eventos. La conexión sigue guardada en el proyecto."
+      }
+    },
+    "stop": {
+      "title": "Detener",
+      "help": "El stream se pausa solo al llegar al límite. Sirve para pruebas que necesitan un número exacto de eventos o una duración fija. Al reanudarlo o empezar de nuevo, la cuenta vuelve a cero.",
+      "choices": {
+        "NEVER": "Nunca",
+        "EVENTS": "Tras N eventos",
+        "MINUTES": "Tras N minutos"
+      },
+      "events": "Eventos",
+      "eventsUnit": "eventos",
+      "minutes": "Minutos",
+      "takes": "A este ritmo tarda unos {{time}} min",
+      "takesSeconds": "A este ritmo tarda unos {{seconds}} s",
+      "sends": "A este ritmo envía unos {{value}} eventos",
+      "progress": "Avance hasta detenerse",
+      "afterEvents_one": "Se detiene tras {{value}} evento",
+      "afterEvents_other": "Se detiene tras {{value}} eventos",
+      "afterMinutes_one": "Se detiene tras {{value}} minuto",
+      "afterMinutes_other": "Se detiene tras {{value}} minutos",
+      "finishedEvents_one": "Detenido al llegar a {{value}} evento",
+      "finishedEvents_other": "Detenido al llegar a {{value}} eventos",
+      "finishedMinutes_one": "Detenido tras {{value}} minuto",
+      "finishedMinutes_other": "Detenido tras {{value}} minutos",
+      "again": "Empezar de nuevo",
+      "restarted": "El stream empezó de nuevo"
+    }
+  },
+  "inspector": {
+    "state": {
+      "live": "En vivo",
+      "connecting": "Conectando…",
+      "offline": "Sin conexión",
+      "paused": "En pausa"
+    },
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "clear": "Limpiar",
+    "search": "Buscar en rutas, headers y cuerpos",
+    "method": "Método",
+    "allMethods": "Todos los métodos",
+    "status": "Estado",
+    "allStatuses": "Todos",
+    "tryConsole": "Enviar una desde la consola",
+    "noMatches": "Ninguna petición coincide con los filtros.",
+    "pick": "Elige una petición para ver el detalle.",
+    "openInConsole": "Abrir en la consola",
+    "endpoint": "Endpoint",
+    "noEndpoint": "Ninguno",
+    "answeredWith": "Respondió",
+    "engineAnswer": "Error del mock",
+    "sides": {
+      "request": "Petición",
+      "response": "Respuesta"
+    },
+    "query": "Query",
+    "headers": "Headers",
+    "body": "Body",
+    "noBody": "Sin cuerpo",
+    "truncated": "Cortado a 64 KB",
+    "detail": "Detalle de la petición",
+    "listening": "Escuchando en",
+    "ranges": {
+      "all": "Últimos 7 días",
+      "15m": "Últimos 15 min",
+      "1h": "Última hora",
+      "24h": "Últimas 24 h",
+      "custom": "Personalizado"
+    },
+    "filters": {
+      "button": "Filtros",
+      "time": "Tiempo",
+      "endpoint": "Endpoint",
+      "anyEndpoint": "Cualquier endpoint",
+      "unmatched": "Sin endpoint",
+      "response": "Respuesta",
+      "anyResponse": "Cualquier respuesta",
+      "from": "Desde",
+      "to": "Hasta",
+      "remove": "Quitar {{filter}}",
+      "clear": "Limpiar filtros"
+    },
+    "newRequests_one": "{{count}} petición nueva",
+    "newRequests_other": "{{count}} peticiones nuevas",
+    "listEnd": "{{count}} peticiones",
+    "timeline": {
+      "label_one": "Línea de tiempo, {{count}} petición. Arrastra para filtrar ese tramo.",
+      "label_other": "Línea de tiempo, {{count}} peticiones. Arrastra para filtrar ese tramo.",
+      "requests_one": "petición",
+      "requests_other": "peticiones",
+      "none": "Sin peticiones",
+      "series": {
+        "ok": "Correctas",
+        "client": "4xx",
+        "server": "5xx"
+      }
+    }
+  },
+  "pagination": {
+    "label": "Paginación",
+    "range": "{{first}}-{{last}} de {{total}}",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "page": "Página {{page}}",
+    "size": "Registros por página",
+    "perPage_one": "{{count}} por página",
+    "perPage_other": "{{count}} por página"
+  },
+  "icons": {
+    "search": "Buscar icono",
+    "noResults": "Ningún icono coincide",
+    "categories": {
+      "general": "General",
+      "commerce": "Comercio",
+      "finance": "Finanzas",
+      "analytics": "Datos y análisis",
+      "people": "Personas",
+      "communication": "Comunicación",
+      "content": "Contenido",
+      "media": "Multimedia",
+      "education": "Educación",
+      "health": "Salud",
+      "sports": "Deporte",
+      "food": "Comida y bebida",
+      "travel": "Viajes y lugares",
+      "transport": "Transporte y logística",
+      "home": "Hogar e inmuebles",
+      "tech": "Tecnología",
+      "security": "Seguridad",
+      "games": "Juegos y ocio",
+      "time": "Eventos y tiempo",
+      "nature": "Naturaleza y clima",
+      "animals": "Animales",
+      "work": "Trabajo y empresa"
+    },
+    "items": {
+      "folder": "Carpeta",
+      "database": "Base de datos",
+      "box": "Caja",
+      "layers": "Capas",
+      "grid": "Cuadrícula",
+      "star": "Estrella",
+      "heart": "Corazón",
+      "bookmark": "Marcador",
+      "flag": "Bandera",
+      "tag": "Etiqueta",
+      "bolt": "Rayo",
+      "sparkles": "Destellos",
+      "target": "Objetivo",
+      "puzzle": "Rompecabezas",
+      "lightbulb": "Idea",
+      "rocket": "Cohete",
+      "crown": "Corona",
+      "store": "Tienda",
+      "cart": "Carrito",
+      "bag": "Bolsa de compras",
+      "basket": "Canasta",
+      "gift": "Regalo",
+      "sale": "Oferta",
+      "price-tag": "Precio",
+      "barcode": "Código de barras",
+      "qr-code": "Código QR",
+      "package": "Paquete",
+      "receipt": "Recibo",
+      "coupon": "Cupón",
+      "t-shirt": "Ropa",
+      "payments": "Tarjeta",
+      "wallet": "Billetera",
+      "bank": "Banco",
+      "money": "Billete",
+      "coins": "Monedas",
+      "piggy-bank": "Alcancía",
+      "dollar": "Dólar",
+      "bitcoin": "Bitcoin",
+      "invoice": "Factura",
+      "transfer": "Transferencia",
+      "safe": "Caja fuerte",
+      "hand-money": "Pago",
+      "calculator": "Calculadora",
+      "trading": "Bolsa de valores",
+      "chart": "Gráfica",
+      "bar-chart": "Barras",
+      "pie-chart": "Gráfica circular",
+      "growth": "Crecimiento",
+      "trend": "Tendencia",
+      "presentation": "Presentación",
+      "ranking": "Ranking",
+      "speedometer": "Indicador",
+      "table": "Tabla",
+      "sheet": "Hoja de cálculo",
+      "people": "Personas",
+      "user": "Usuario",
+      "profile": "Perfil",
+      "team": "Equipo",
+      "id-card": "Identificación",
+      "user-check": "Verificado",
+      "sign-up": "Registro",
+      "handshake": "Acuerdo",
+      "volunteer": "Voluntariado",
+      "accessibility": "Accesibilidad",
+      "chat": "Chat",
+      "message": "Mensaje",
+      "mail": "Correo",
+      "inbox": "Bandeja de entrada",
+      "phone": "Teléfono",
+      "call": "Llamada",
+      "bell": "Notificación",
+      "megaphone": "Anuncio",
+      "microphone": "Micrófono",
+      "video-call": "Videollamada",
+      "send": "Enviar",
+      "share": "Compartir",
+      "translate": "Traducción",
+      "content": "Documento",
+      "documents": "Documentos",
+      "file": "Archivo",
+      "notebook": "Cuaderno",
+      "notes": "Notas",
+      "list": "Lista",
+      "checklist": "Checklist",
+      "archive": "Archivero",
+      "pen": "Escritura",
+      "posts": "Publicaciones",
+      "library": "Biblioteca",
+      "spreadsheet": "Planilla",
+      "image": "Imagen",
+      "camera": "Cámara",
+      "video": "Video",
+      "cinema": "Cine",
+      "music": "Música",
+      "playlist": "Lista de reproducción",
+      "headphones": "Audífonos",
+      "podcast": "Podcast",
+      "radio": "Radio",
+      "tv": "Televisión",
+      "play": "Reproducir",
+      "palette": "Paleta",
+      "theater": "Teatro",
+      "education": "Libro",
+      "reading": "Lectura",
+      "graduation": "Graduación",
+      "school": "Escuela",
+      "course": "Curso",
+      "science": "Ciencia",
+      "lab": "Laboratorio",
+      "telescope": "Astronomía",
+      "globe": "Geografía",
+      "certificate": "Certificado",
+      "brain": "Cerebro",
+      "homework": "Tarea",
+      "achievement": "Logro",
+      "health": "Salud",
+      "hospital": "Hospital",
+      "stethoscope": "Consulta",
+      "pill": "Pastilla",
+      "pills": "Medicamentos",
+      "syringe": "Vacuna",
+      "medical-kit": "Botiquín",
+      "thermometer": "Termómetro",
+      "dna": "ADN",
+      "virus": "Virus",
+      "bandage": "Curita",
+      "medical-record": "Historia clínica",
+      "sleep": "Descanso",
+      "meditation": "Meditación",
+      "fitness": "Gimnasio",
+      "running": "Correr",
+      "cycling": "Ciclismo",
+      "swimming": "Natación",
+      "yoga": "Yoga",
+      "football": "Fútbol",
+      "basketball": "Básquetbol",
+      "tennis": "Tenis",
+      "hiking": "Senderismo",
+      "boxing": "Boxeo",
+      "trophy": "Trofeo",
+      "stopwatch": "Cronómetro",
+      "stadium": "Estadio",
+      "restaurant": "Restaurante",
+      "chef": "Chef",
+      "pizza": "Pizza",
+      "burger": "Hamburguesa",
+      "coffee": "Café",
+      "tea": "Té",
+      "wine": "Vino",
+      "cocktail": "Cóctel",
+      "bottle": "Bebida",
+      "ice-cream": "Helado",
+      "cake": "Pastel",
+      "fruit": "Fruta",
+      "seafood": "Pescado",
+      "vegan": "Vegano",
+      "places": "Ubicación",
+      "map": "Mapa",
+      "flight": "Vuelo",
+      "luggage": "Equipaje",
+      "hotel": "Hotel",
+      "compass": "Brújula",
+      "route": "Ruta",
+      "world": "Mundo",
+      "mountains": "Montaña",
+      "beach": "Playa",
+      "camping": "Campamento",
+      "amusement-park": "Parque de diversiones",
+      "city": "Ciudad",
+      "buildings": "Edificios",
+      "logistics": "Entregas",
+      "truck": "Camión",
+      "car": "Auto",
+      "bus": "Autobús",
+      "motorbike": "Moto",
+      "gas-station": "Gasolinera",
+      "ev-charging": "Carga eléctrica",
+      "parking": "Estacionamiento",
+      "traffic": "Tráfico",
+      "container": "Contenedor",
+      "factory": "Fábrica",
+      "tracking": "Rastreo",
+      "home": "Casa",
+      "house": "Vivienda",
+      "apartments": "Departamentos",
+      "furniture": "Muebles",
+      "key": "Llave",
+      "smart-home": "Casa inteligente",
+      "laundry": "Lavandería",
+      "bath": "Baño",
+      "cleaning": "Limpieza",
+      "plants": "Plantas",
+      "maintenance": "Mantenimiento",
+      "tools": "Herramientas",
+      "construction": "Construcción",
+      "garden": "Jardín",
+      "air-conditioning": "Aire acondicionado",
+      "code": "Código",
+      "mobile": "Móvil",
+      "laptop": "Laptop",
+      "monitor": "Monitor",
+      "tablet": "Tableta",
+      "server": "Servidor",
+      "cloud": "Nube",
+      "cpu": "Procesador",
+      "programming": "Programación",
+      "bug": "Bug",
+      "bot": "Bot",
+      "git": "Git",
+      "integration": "Integración",
+      "wifi": "Wi-Fi",
+      "bluetooth": "Bluetooth",
+      "workflow": "Flujo de trabajo",
+      "devices": "Dispositivos",
+      "shield": "Escudo",
+      "protected": "Protegido",
+      "lock": "Candado",
+      "password": "Contraseña",
+      "fingerprint": "Huella",
+      "face-id": "Reconocimiento facial",
+      "access": "Acceso",
+      "private": "Cuenta privada",
+      "risk": "Riesgo",
+      "forbidden": "Prohibido",
+      "verified": "Verificación",
+      "games": "Videojuegos",
+      "dice": "Dados",
+      "chess": "Ajedrez",
+      "ghost": "Fantasma",
+      "party": "Fiesta",
+      "celebration": "Celebración",
+      "skateboard": "Skate",
+      "magic": "Magia",
+      "fishing": "Pesca",
+      "ticket": "Boleto",
+      "events": "Calendario",
+      "appointment": "Cita",
+      "date": "Fecha",
+      "reminder": "Recordatorio",
+      "clock": "Reloj",
+      "alarm": "Alarma",
+      "hourglass": "Reloj de arena",
+      "history": "Historial",
+      "day": "Día",
+      "night": "Noche",
+      "weather": "Clima",
+      "rain": "Lluvia",
+      "snow": "Nieve",
+      "wind": "Viento",
+      "temperature": "Temperatura",
+      "water": "Agua",
+      "fire": "Fuego",
+      "tree": "Árbol",
+      "planet": "Planeta",
+      "stars": "Estrellas",
+      "pets": "Mascotas",
+      "dog": "Perro",
+      "cat": "Gato",
+      "bird": "Ave",
+      "butterfly": "Mariposa",
+      "rabbit": "Conejo",
+      "turtle": "Tortuga",
+      "briefcase": "Maletín",
+      "company": "Empresa",
+      "kanban": "Kanban",
+      "tasks": "Tareas",
+      "approval": "Aprobación",
+      "signature": "Firma",
+      "legal": "Legal",
+      "justice": "Justicia",
+      "human-resources": "Recursos humanos",
+      "contract": "Contrato",
+      "support": "Soporte"
+    }
+  },
+  "webhooks": {
+    "new": "Nuevo webhook",
+    "search": "Buscar webhooks",
+    "filter": {
+      "legend": "Estado",
+      "all": "Todos",
+      "active": "Activos",
+      "paused": "Pausados"
+    },
+    "noResults": "Ningún webhook coincide con la búsqueda",
+    "loadError": "No se pudieron cargar los webhooks.",
+    "empty": {
+      "title": "Todavía no hay webhooks",
+      "description": "Un webhook avisa a tu aplicación cuando pasa algo: un registro nuevo en un recurso, un evento de un stream o cada cierto tiempo."
+    },
+    "trigger": {
+      "resource": "Cuando se {{events}} un registro en {{name}}",
+      "events": {
+        "CREATED": "crea",
+        "UPDATED": "edita",
+        "DELETED": "borra"
+      },
+      "stream": "Cuando {{name}} envía {{type}}",
+      "streamAny": "Con cada evento de {{name}}",
+      "missingStream": "un stream borrado",
+      "everyHours_one": "Cada hora",
+      "everyHours_other": "Cada {{count}} horas",
+      "everyMinutes_one": "Cada minuto",
+      "everyMinutes_other": "Cada {{count}} minutos",
+      "everySeconds_one": "Cada segundo",
+      "everySeconds_other": "Cada {{count}} segundos",
+      "manual": "Solo cuando lo envías tú"
+    },
+    "noDeliveries": "Sin entregas",
+    "delivered_one": "llegó bien, de {{value}} en las últimas 24 h",
+    "delivered_other": "llegaron bien, de {{value}} en las últimas 24 h",
+    "chart": "Entregas de las últimas 24 horas, una barra por hora",
+    "bucket": "{{time}}: {{ok}} bien, {{failed}} fallidas",
+    "neverSent": "Nunca se ha enviado",
+    "timeout": "Sin respuesta",
+    "today": "{{value}} hoy",
+    "paused": "Pausado",
+    "pause": "Pausar {{name}}",
+    "resume": "Reanudar {{name}}",
+    "pausedToast": "{{name}} en pausa: no se envía nada",
+    "resumedToast": "{{name}} vuelve a enviar",
+    "statusError": "No se pudo cambiar el estado del webhook.",
+    "last24h": "en las últimas 24 h",
+    "create": {
+      "title": "Nuevo webhook",
+      "name": "Nombre",
+      "namePlaceholder": "Pago confirmado",
+      "url": "URL de tu app",
+      "invalidUrl": "Escribe una dirección que empiece por http:// o https://.",
+      "when": "Cuándo se envía",
+      "kinds": {
+        "RESOURCE": {
+          "label": "Cambia un recurso",
+          "description": "Cuando se crea, edita o borra un registro."
+        },
+        "STREAM": {
+          "label": "Llega un evento",
+          "description": "Cuando un stream envía un evento."
+        },
+        "SCHEDULE": {
+          "label": "Cada cierto tiempo",
+          "description": "Siempre con la misma frecuencia."
+        },
+        "MANUAL": {
+          "label": "Cuando lo envíes",
+          "description": "Desde el panel o desde tus pruebas."
+        }
+      },
+      "resource": "Recurso",
+      "events": "Qué cambios",
+      "eventNames": {
+        "CREATED": "Se crea",
+        "UPDATED": "Se edita",
+        "DELETED": "Se borra"
+      },
+      "noEvents": "Elige al menos un cambio.",
+      "noResources": "Este proyecto todavía no tiene recursos.",
+      "stream": "Stream",
+      "eventType": "Qué eventos",
+      "anyEvent": "Todos",
+      "noStreams": "Este proyecto todavía no tiene streams.",
+      "every": "Cada",
+      "unit": "Unidad",
+      "units": {
+        "seconds": "segundos",
+        "minutes": "minutos",
+        "hours": "horas"
+      },
+      "everyInvalid": "Entre 10 segundos y 7 días.",
+      "manualHint": "Lo envías con un botón en su página o desde tus pruebas, con la clave de control.",
+      "startActive": "Activo al crearlo",
+      "preview": "Así llega a tu app",
+      "urlMissing": "tu URL",
+      "submit": "Crear webhook",
+      "created": "Webhook {{name}} creado"
+    },
+    "detail": {
+      "tabs": {
+        "deliveries": "Entregas",
+        "content": "Contenido",
+        "delivery": "Entrega",
+        "chaos": "Caos",
+        "settings": "Configuración"
+      },
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "send": "Enviar ahora",
+      "sent": "Enviado: tu app respondió {{code}}",
+      "sentFailed": "Enviado, pero falló: {{code}}",
+      "sendError": "No se pudo enviar el webhook.",
+      "saved": "Webhook guardado",
+      "copyUrl": "Copiar la URL",
+      "rate": "{{value}} % bien en 24 h",
+      "loadError": "No se pudo cargar el webhook.",
+      "notFoundTitle": "Este webhook no existe",
+      "notFoundDescription": "Puede que lo hayan borrado o que la dirección no sea correcta.",
+      "backToList": "Volver a los webhooks"
+    },
+    "content": {
+      "default": "Por defecto",
+      "variants": "Evento por defecto y variantes",
+      "addVariant": "Variante",
+      "newVariant": "Nueva variante",
+      "copyOf": "{{name}} (copia)",
+      "dragHint": "Arrastra para cambiar el orden: gana la primera que se cumpla",
+      "variantName": "Nombre de la variante",
+      "eventType": "Tipo de evento",
+      "moveUp": "Revisar antes",
+      "moveDown": "Revisar después",
+      "duplicate": "Duplicar variante",
+      "remove": "Quitar variante",
+      "rules": {
+        "useWhen": "Enviar esta variante cuando se cumplan",
+        "key": "Campo (JSON path)",
+        "empty": "Sin reglas, esta variante nunca se envía.",
+        "helpLabel": "Cómo se elige qué se envía",
+        "help": "Las reglas miran los datos de lo que dispara el webhook. Las variantes se revisan en orden y se envía la primera que se cumpla; si ninguna se cumple, se envía el evento por defecto.",
+        "actual": "En el ejemplo, {{key}} vale «{{value}}»",
+        "missing": "En el ejemplo no hay {{key}}",
+        "holds": "Se cumple con el ejemplo",
+        "fails": "No se cumple con el ejemplo"
+      },
+      "body": {
+        "title": "Cuerpo",
+        "visual": "Visual",
+        "code": "Código",
+        "same": "Igual que por defecto",
+        "own": "Propio",
+        "sameHint": "Envía el mismo cuerpo que el evento por defecto, con el tipo de esta variante.",
+        "envelope": "Formato del cuerpo",
+        "variable": "Variable del evento",
+        "variablesHelp": "Escribe {{open}} en el cuerpo para ver las variables. Entre comillas y solas, mantienen su tipo: \"{{open}}data.amount}}\" envía un número."
+      },
+      "envelopes": {
+        "STANDARD": {
+          "label": "Estándar",
+          "shape": "{ id, type, created, data }"
+        },
+        "NONE": {
+          "label": "Solo los datos",
+          "shape": "{ ...data }"
+        }
+      },
+      "headers": {
+        "title": "Headers extra",
+        "helpLabel": "Qué cabeceras se envían",
+        "help": "Se suman a las que lleva cada entrega: Content-Type, User-Agent, el tipo de evento y la firma."
+      },
+      "preview": {
+        "title": "Así llega a tu app",
+        "request": "Petición",
+        "data": "Datos",
+        "body": "Cuerpo de la petición",
+        "another": "Otro ejemplo",
+        "thisOne": "El ejemplo envía esta",
+        "sendsThis": "Con este ejemplo se envía lo que ves.",
+        "sendsOther": "Con este ejemplo se enviaría «{{name}}».",
+        "noData": "Este disparador no trae datos."
+      },
+      "errors": {
+        "eventType": "Escribe el tipo de evento.",
+        "jsonPath": "Usa una ruta como $.amount.",
+        "regex": "La expresión regular no es válida.",
+        "body": "El cuerpo no es JSON válido.",
+        "fix": "Revisa los campos marcados en Contenido."
+      },
+      "manual": {
+        "title": "Datos al enviar a mano",
+        "helpLabel": "Qué datos lleva un envío a mano",
+        "help": "Son los datos del evento cuando lo envías tú, con Enviar ahora o desde tus tests. Las reglas, las variables {{data}} y la vista previa los usan.",
+        "invalid": "Tiene que ser un objeto JSON"
+      }
+    },
+    "delivery": {
+      "on": "Activados",
+      "off": "Desactivados",
+      "send": {
+        "title": "Envío",
+        "method": "Método",
+        "delay": "Espera antes de enviar",
+        "delayHelpLabel": "Para qué sirve la espera",
+        "delayHelp": "Simula el tiempo que tarda el proveedor en avisar, como un pago que se confirma unos segundos después. Con un rango, cada envío espera un tiempo distinto dentro de él.",
+        "instant": "Al instante",
+        "seconds": "Unos segundos",
+        "custom": "Propia",
+        "to": "a",
+        "timeout": "Tiempo máximo de respuesta",
+        "timeoutHelpLabel": "Qué pasa si tu app tarda",
+        "timeoutHelp": "Si tu app no responde en este tiempo, el intento cuenta como fallido y, si hay reintentos, se vuelve a intentar."
+      },
+      "retries": {
+        "title": "Reintentos",
+        "attempts": "Intentos en total",
+        "firstWait": "Primera espera",
+        "unit": "Unidad",
+        "units": {
+          "seconds": "segundos",
+          "minutes": "minutos",
+          "hours": "horas"
+        },
+        "multiplier": "Cada espera se multiplica por",
+        "multiplierHelpLabel": "Cómo crecen las esperas",
+        "multiplierHelp": "Cada espera es la anterior por este número, para no saturar una app que está caída. Con 1, todas las esperas son iguales.",
+        "timeline": "Intentos de un evento y las esperas entre ellos",
+        "once": "Un solo intento: si tu app falla, el evento se pierde.",
+        "givesUp": "Si tu app sigue fallando, se rinde tras {{time}}.",
+        "attempt": "Intento {{n}}",
+        "atOnce": "Al instante",
+        "waited": "+{{time}}"
+      },
+      "signature": {
+        "title": "Firma",
+        "style": "Formato de la firma",
+        "styles": {
+          "TIMESTAMPED": "Estándar",
+          "PREFIXED": "Solo el hash con prefijo",
+          "PLAIN": "Solo el hash"
+        },
+        "header": "Header",
+        "secret": "Secreto",
+        "secretHelpLabel": "Para qué sirve el secreto",
+        "secretHelp": "Tu app lo guarda y lo usa para calcular el HMAC-SHA256 del cuerpo. Si coincide con la firma, la petición viene de MockupAPI y nadie la cambió.",
+        "show": "Mostrar el secreto",
+        "hide": "Ocultar el secreto",
+        "copy": "Copiar el secreto",
+        "rotate": "Rotar",
+        "rotateTitle": "¿Rotar el secreto?",
+        "rotateDescription": "Se crea uno nuevo al momento y el actual deja de valer. Tu app rechazará las entregas hasta que uses el nuevo.",
+        "rotateConfirm": "Rotar secreto",
+        "rotated": "Secreto rotado. Actualízalo en tu app.",
+        "rotateError": "No se pudo rotar el secreto.",
+        "verify": "Verifícala en tu app",
+        "language": "Lenguaje",
+        "copyCode": "Copiar el código",
+        "offHint": "Las entregas llegan sin firma: tu app no puede comprobar que vienen de MockupAPI."
+      },
+      "errors": {
+        "delay": "Usa entre 0 y 300 s, y que el final no sea menor que el inicio.",
+        "timeout": "Usa entre 1 y 60 s.",
+        "attempts": "Usa entre 2 y 10 intentos.",
+        "initialDelay": "Usa entre 1 segundo y 1 día.",
+        "multiplier": "Usa un número entre 1 y 10.",
+        "header": "Solo letras, números y guiones.",
+        "fix": "Revisa los campos marcados en Entrega."
+      }
+    },
+    "deliveries": {
+      "search": "Buscar por evento o id",
+      "filter": "Resultado",
+      "all": "Todas",
+      "outcomes": {
+        "OK": "Bien",
+        "FAILED": "Fallida",
+        "RETRYING": "Reintentando"
+      },
+      "manual": "A mano",
+      "chaos": {
+        "DUPLICATES": "Duplicado",
+        "OUT_OF_ORDER": "Desordenado",
+        "DELAY": "Retrasado",
+        "INVALID_SIGNATURE": "Firma inválida",
+        "BROKEN_JSON": "JSON roto",
+        "MISSING_FIELDS": "Faltan campos",
+        "BURST": "Ráfaga"
+      },
+      "attempts_one": "{{count}} intento",
+      "attempts_other": "{{count}} intentos",
+      "attemptsTitle_one": "{{count}} intento",
+      "attemptsTitle_other": "{{count}} intentos",
+      "attempt": "Intento {{number}}",
+      "after": "{{time}} después",
+      "nextAt": "Siguiente intento: {{time}}",
+      "copyId": "Copiar el id del evento",
+      "redeliver": "Reenviar",
+      "side": "Qué ver",
+      "request": "Petición",
+      "response": "Respuesta",
+      "headers": "Headers",
+      "body": "Cuerpo",
+      "requestBody": "Cuerpo de la petición",
+      "responseBody": "Cuerpo de la respuesta",
+      "noAnswer": "Tu app no respondió en {{seconds}} s.",
+      "detail": "Detalle de la entrega",
+      "emptyTitle": "Aún no hay entregas",
+      "emptyDescription": "Cuando el webhook envíe un evento, aquí verás qué recibió tu app y qué respondió.",
+      "noMatches": "Ninguna entrega coincide con la búsqueda.",
+      "filters": {
+        "OK": "Bien",
+        "FAILED": "Fallidas",
+        "RETRYING": "Reintentando"
+      }
+    },
+    "chaos": {
+      "content": "Contenido",
+      "delivery": "Entrega",
+      "about": "Qué hace {{name}}",
+      "example": "Así podría llegar",
+      "altered": "De las entregas llegan alteradas",
+      "fix": "Revisa los campos marcados en Caos.",
+      "range": "Entre {{min}} y {{max}} {{unit}}.",
+      "burstNote": "ráfaga: {{count}} entregas a la vez",
+      "settings": {
+        "share": "De las entregas",
+        "extraWait": "Espera extra",
+        "together": "A la vez"
+      },
+      "kinds": {
+        "INVALID_SIGNATURE": {
+          "label": "Firma inválida",
+          "help": "La firma no corresponde al cuerpo. Sirve para comprobar que tu app rechaza lo que no viene de MockupAPI.",
+          "badge": "Firma inválida"
+        },
+        "BROKEN_JSON": {
+          "label": "JSON roto",
+          "help": "El cuerpo llega cortado y no se puede leer como JSON. Sirve para probar que tu app responde con un error en vez de caerse.",
+          "badge": "JSON roto"
+        },
+        "MISSING_FIELDS": {
+          "label": "Faltan campos",
+          "help": "Del cuerpo desaparecen algunos campos de los datos. Sirve para probar que tu app no da por hecho que siempre están.",
+          "badge": "Faltan campos"
+        },
+        "DUPLICATES": {
+          "label": "Duplicados",
+          "help": "El mismo evento llega dos veces, con el mismo id. Sirve para probar que tu app no lo procesa dos veces.",
+          "badge": "Duplicado"
+        },
+        "OUT_OF_ORDER": {
+          "label": "Desordenados",
+          "help": "Un evento llega antes que otro que pasó primero. Sirve para probar que tu app no depende del orden de llegada.",
+          "badge": "Antes de su turno"
+        },
+        "DELAY": {
+          "label": "Retrasos",
+          "help": "Algunas entregas esperan más de lo normal antes de salir. Sirve para probar los tiempos de espera de tu app.",
+          "badge": "+{{seconds}} s"
+        },
+        "BURST": {
+          "label": "Ráfagas",
+          "help": "De vez en cuando se juntan varios eventos y llegan todos a la vez. Sirve para probar que tu app aguanta picos.",
+          "badge": "Ráfaga"
+        }
+      }
+    },
+    "settings": {
+      "identity": "Identidad",
+      "identityDescription": "Cómo se llama el webhook en el panel y a qué dirección envía.",
+      "name": "Nombre",
+      "icon": "Icono",
+      "url": "URL de destino",
+      "urlHelp": "La dirección de tu app que recibe cada evento. Puede ser local, como http://localhost:3000/webhooks.",
+      "trigger": "Cuándo se envía",
+      "triggerDescription": "Qué hace que el webhook envíe un evento. Siempre puedes enviarlo también a mano.",
+      "triggerChanged": "Las variantes del contenido usan los datos del disparador anterior. Revisa sus reglas.",
+      "testing": "Pruebas",
+      "testingDescription": "Para que tus pruebas automáticas disparen el webhook cuando lo necesiten y comprueben qué llegó.",
+      "controlApi": {
+        "example": "Enviar un evento",
+        "endpoints": {
+          "send": "Envía un evento ahora. Con data en el cuerpo, la usa en lugar del ejemplo.",
+          "pause": "Pausa el webhook: deja de enviar hasta que lo reanudes.",
+          "resume": "Lo reanuda.",
+          "deliveries": "Devuelve las últimas entregas, para comprobar qué recibió tu app."
+        }
+      },
+      "danger": "Zona de peligro",
+      "dangerDescription": "Acciones que no se pueden deshacer.",
+      "delete": "Eliminar webhook",
+      "deleteDescription": "Deja de enviar eventos y se borra su historial de entregas.",
+      "deleteTitle": "¿Eliminar {{name}}?",
+      "deleted": "Webhook eliminado",
+      "deleteError": "No se pudo eliminar el webhook.",
+      "fix": "Revisa la configuración del webhook antes de guardar."
+    }
+  },
+  "snapshots": {
+    "helpLabel": "Qué es un snapshot",
+    "help": "Un snapshot guarda los registros de todos los recursos del proyecto tal como están. Puedes volver a ese estado cuando quieras. Antes de regenerar, importar o borrar registros se guarda uno automático.",
+    "save": "Guardar snapshot",
+    "import": "Importar",
+    "search": "Buscar snapshots",
+    "filter": {
+      "legend": "Tipo de snapshot",
+      "all": "Todos",
+      "manual": "Manuales",
+      "auto": "Automáticos"
+    },
+    "auto": "Automático",
+    "reason": {
+      "REGENERATE": "Antes de regenerar {{target}}",
+      "IMPORT": "Antes de importar en {{target}}",
+      "DELETE_RECORDS": "Antes de borrar registros de {{target}}",
+      "RESTORE": "Antes de restaurar {{target}}"
+    },
+    "resources_one": "{{count}} recurso",
+    "resources_other": "{{count}} recursos",
+    "records_one": "{{count}} registro",
+    "records_other": "{{count}} registros",
+    "restore": "Restaurar",
+    "restoreNamed": "Restaurar {{name}}",
+    "actions": "Acciones de {{name}}",
+    "compare": {
+      "menu": "Comparar con ahora"
+    },
+    "download": "Descargar",
+    "rename": "Renombrar",
+    "delete": "Eliminar",
+    "renameTitle": "Renombrar snapshot",
+    "loadError": "No se pudieron cargar los snapshots.",
+    "noResults": "Ningún snapshot coincide con la búsqueda.",
+    "empty": {
+      "title": "Aún no hay snapshots",
+      "description": "Guarda el estado de tus datos para volver a él después de probar cambios."
+    },
+    "name": {
+      "label": "Nombre",
+      "required": "Escribe un nombre."
+    },
+    "create": {
+      "title": "Guardar snapshot",
+      "submit": "Guardar",
+      "defaultName": "Snapshot del {{date}}"
+    },
+    "confirmRestore": {
+      "title": "¿Restaurar {{name}}?",
+      "description": "Los registros actuales se reemplazan por los del snapshot. Antes se guarda un snapshot automático por si quieres deshacerlo."
+    },
+    "confirmDelete": {
+      "title": "¿Eliminar el snapshot?",
+      "description": "{{name}} se elimina y ya no podrás volver a ese estado."
+    },
+    "toasts": {
+      "created": "Snapshot guardado",
+      "createFailed": "No se pudo guardar el snapshot",
+      "imported": "Snapshot importado",
+      "importFailed": "No se pudo importar el snapshot",
+      "invalidFile": "El archivo no es un snapshot de MockupAPI",
+      "renamed": "Snapshot renombrado",
+      "renameFailed": "No se pudo renombrar el snapshot",
+      "restored": "Snapshot restaurado",
+      "restoreFailed": "No se pudo restaurar el snapshot",
+      "deleted": "Snapshot eliminado",
+      "deleteFailed": "No se pudo eliminar el snapshot",
+      "downloadFailed": "No se pudo descargar el snapshot"
+    },
+    "compareDialog": {
+      "title": "Comparar con los datos actuales",
+      "description": "Qué cambió en cada recurso desde {{name}}.",
+      "resource": "Recurso",
+      "inSnapshot": "Snapshot",
+      "now": "Ahora",
+      "changes": "Cambios",
+      "same": "Sin cambios",
+      "onlyInSnapshot": "Ya no existe",
+      "onlyNow": "Nuevo",
+      "added_one": "{{count}} nuevo",
+      "added_other": "{{count}} nuevos",
+      "removed_one": "{{count}} borrado",
+      "removed_other": "{{count}} borrados",
+      "changed_one": "{{count}} modificado",
+      "changed_other": "{{count}} modificados",
+      "allSame": "Los datos actuales son iguales a los del snapshot.",
+      "error": "No se pudo comparar el snapshot."
+    },
+    "undo": {
+      "action": "Deshacer",
+      "done": "Cambio deshecho",
+      "failed": "No se pudo deshacer. Puedes restaurar el snapshot desde Snapshots."
+    }
+  },
+  "scenarios": {
+    "helpLabel": "Qué es un escenario",
+    "help": "Un escenario es una situación que quieres probar, como \"Servidor inestable\" o \"Sesión caducada\". Reúne cambios en varias partes del proyecto (datos, red, acceso, endpoints, streams y webhooks) y los enciende o apaga todos a la vez. Al desactivarlo, todo vuelve a como lo tienes configurado. Para aplicarlo a una sola petición, envía la cabecera X-Mockup-Scenario con su identificador.",
+    "new": "Nuevo escenario",
+    "search": "Buscar escenarios",
+    "active": "Activo",
+    "activeLabel": "Escenario activo",
+    "activate": "Activar",
+    "activateNamed": "Activar {{name}}",
+    "deactivate": "Desactivar",
+    "deactivateNamed": "Desactivar el escenario {{name}}",
+    "topbar": "Escenario activo: {{name}}",
+    "others": "Otros escenarios",
+    "actions": "Acciones de {{name}}",
+    "copyHeader": "Copiar la cabecera",
+    "delete": "Eliminar",
+    "loadError": "No se pudieron cargar los escenarios.",
+    "noResults": "Ningún escenario coincide con la búsqueda.",
+    "confirmDelete": {
+      "title": "¿Eliminar el escenario?",
+      "description": "{{name}} se elimina con todos sus cambios.",
+      "active": "{{name}} está activo: al eliminarlo, todo vuelve a como lo tienes configurado."
+    },
+    "rename": "Renombrar",
+    "renameTitle": "Renombrar escenario",
+    "renameDescription": "El identificador es el valor de la cabecera {{header}}.",
+    "unchanged": "Sin cambios",
+    "removePart": "Quitar",
+    "empty": {
+      "title": "Aún no hay escenarios",
+      "description": "Un escenario reúne situaciones para probar tu app, como red lenta, servidor caído o usuario sin datos, y las activa de un golpe."
+    },
+    "parts": {
+      "label": "Qué cambia",
+      "none": "Aún no cambia nada",
+      "offline": "Sin conexión",
+      "down": "Todo responde {{status}}",
+      "latency": "Latencia {{value}} s",
+      "errors": "{{value}} % errores",
+      "timeouts": "{{value}} % sin respuesta",
+      "rateLimit": "Límite {{value}}/min",
+      "networkCalm": "Red sin cambios",
+      "snapshot": "snapshot {{name}}",
+      "copy": "copia de los registros",
+      "endpoints_one": "{{count}} endpoint",
+      "endpoints_other": "{{count}} endpoints",
+      "streams_one": "{{count}} stream",
+      "streams_other": "{{count}} streams",
+      "webhooks_one": "{{count}} webhook",
+      "webhooks_other": "{{count}} webhooks",
+      "data": "Recursos: {{value}}"
+    },
+    "templates": {
+      "EMPTY": {
+        "name": "Listas vacías",
+        "description": "Todos los recursos sin registros, para estados vacíos y primer uso."
+      },
+      "SINGLE": {
+        "name": "Un solo registro",
+        "description": "Uno por recurso, para singulares y casos límite."
+      },
+      "BULK": {
+        "name": "Muchos datos",
+        "description": "El máximo por recurso, para paginación y rendimiento."
+      },
+      "SPARSE": {
+        "name": "Datos incompletos",
+        "description": "Campos opcionales vacíos, para ver cómo aguanta la interfaz."
+      }
+    },
+    "presetGroups": {
+      "data": "Datos de recursos",
+      "network": "Red y servidor",
+      "access": "Acceso",
+      "mixed": "Combinados"
+    },
+    "presets": {
+      "EMPTY_DATA": {
+        "name": "Sin datos",
+        "description": "Todas las listas vacías, como en una cuenta recién creada."
+      },
+      "BULK_DATA": {
+        "name": "Carga masiva",
+        "description": "El máximo de registros por recurso."
+      },
+      "SPARSE_DATA": {
+        "name": "Datos incompletos",
+        "description": "Campos opcionales vacíos."
+      },
+      "SLOW_NETWORK": {
+        "name": "Red lenta",
+        "description": "Entre 1,5 y 2,5 s por petición."
+      },
+      "FLAKY_SERVER": {
+        "name": "Servidor inestable",
+        "description": "Latencia variable y 25 % de errores."
+      },
+      "SERVER_DOWN": {
+        "name": "Servidor caído",
+        "description": "Todo responde 503."
+      },
+      "OFFLINE": {
+        "name": "Sin conexión",
+        "description": "Las peticiones no llegan."
+      },
+      "RATE_LIMITED": {
+        "name": "Límite de peticiones",
+        "description": "429 a partir de 10 por minuto."
+      },
+      "LOGGED_OUT": {
+        "name": "Sin sesión",
+        "description": "Todo responde 401."
+      },
+      "EXPIRED_TOKEN": {
+        "name": "Sesión caducada",
+        "description": "401 con token caducado."
+      },
+      "SALE_DAY": {
+        "name": "Día de rebajas",
+        "description": "Muchos datos, más latencia y streams x5."
+      }
+    },
+    "auth": {
+      "UNAUTHORIZED": {
+        "short": "Sin sesión (401)",
+        "description": "Todas las peticiones responden 401, como si no se hubiera iniciado sesión."
+      },
+      "EXPIRED": {
+        "short": "Token caducado (401)",
+        "description": "Todas las peticiones responden 401 con el aviso de token caducado, para probar la renovación de sesión."
+      },
+      "FORBIDDEN": {
+        "short": "Sin permisos (403)",
+        "description": "Todas las peticiones responden 403, como un usuario sin permisos."
+      }
+    },
+    "sections": {
+      "helpLabel": "Qué hace esta parte",
+      "data": {
+        "title": "Datos de recursos",
+        "subtitle": "Qué registros de tus recursos reciben las peticiones mientras está activo.",
+        "add": "Cambiar registros",
+        "help": "Cambia los registros de los recursos (las colecciones de la sección Recursos) por otros: listas vacías, muchos datos, un snapshot… Tus registros reales no se tocan. Las respuestas que escribiste en los endpoints y los eventos de los streams no cambian aquí; esos se ajustan en sus propias secciones."
+      },
+      "network": {
+        "title": "Red y servidor",
+        "subtitle": "Lentitud, errores o caídas en todas las peticiones.",
+        "add": "Simular problemas",
+        "help": "Latencia, errores, peticiones sin respuesta, límite de peticiones o sin conexión, en todas las peticiones a tus p-endpoints."
+      },
+      "auth": {
+        "title": "Acceso",
+        "subtitle": "Rechaza todas las peticiones por falta de sesión o permisos.",
+        "add": "Rechazar peticiones",
+        "help": "Todas las peticiones se rechazan como si faltara la sesión, hubiera caducado o no hubiera permisos."
+      },
+      "endpoints": {
+        "title": "Endpoints",
+        "subtitle": "Endpoints que siempre responden lo mismo, sin mirar sus reglas.",
+        "add": "Forzar respuesta",
+        "help": "Un endpoint responde siempre con la respuesta que elijas, sin mirar sus reglas. Por ejemplo, POST /pagos responde 402."
+      },
+      "streams": {
+        "title": "Streams",
+        "subtitle": "Streams que se pausan, cambian de ritmo o pierden eventos.",
+        "add": "Añadir stream",
+        "help": "Pausa un stream, cambia su ritmo o hace que pierda, repita o desordene eventos."
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "subtitle": "Webhooks que se pausan, se retrasan o llegan repetidos.",
+        "add": "Añadir webhook",
+        "help": "Pausa un webhook, retrasa sus envíos o hace que lleguen repetidos o desordenados."
+      }
+    },
+    "data": {
+      "fromSnapshot": "Snapshot: {{name}}",
+      "copy": "Copia de los registros actuales",
+      "snapshotDescription": "Los registros de recursos guardados en ese snapshot.",
+      "copyDescription": "Una copia de los registros de tus recursos tal como están ahora.",
+      "records_one": "{{value}} registro.",
+      "records_other": "{{value}} registros."
+    },
+    "network": {
+      "offline": "Sin conexión",
+      "offlineHint": "Las peticiones fallan como si no hubiera red.",
+      "latency": "Latencia",
+      "jitter": "Variación, hasta",
+      "errors": "Errores",
+      "errorStatus": "Código de error",
+      "timeouts": "Sin respuesta (504)",
+      "rateLimit": "Límite de peticiones",
+      "rateLimitToggle": "Limitar peticiones por minuto",
+      "perMinute": "/min",
+      "statuses": {
+        "500": "500 Error interno",
+        "502": "502 Bad Gateway",
+        "503": "503 No disponible",
+        "504": "504 Timeout"
+      }
+    },
+    "endpoints": {
+      "answers": "Responde",
+      "response": "Respuesta forzada de {{route}}",
+      "remove": "Quitar {{route}}",
+      "none": "Todos los endpoints ya están en el escenario"
+    },
+    "streams": {
+      "paused": "Pausado",
+      "speed": "Ritmo",
+      "speeds": {
+        "0.25": "x0,25 (muy lento)",
+        "0.5": "x0,5 (la mitad)",
+        "2": "x2 (el doble)",
+        "5": "x5",
+        "10": "x10"
+      },
+      "drop": "Perder",
+      "duplicate": "Duplicar",
+      "disorder": "Desordenar",
+      "remove": "Quitar {{name}}",
+      "none": "Todos los streams ya están en el escenario"
+    },
+    "webhooks": {
+      "paused": "Pausado",
+      "delay": "Retraso",
+      "duplicate": "Duplicar",
+      "disorder": "Desordenar",
+      "remove": "Quitar {{name}}",
+      "none": "Todos los webhooks ya están en el escenario"
+    },
+    "form": {
+      "name": "Nombre",
+      "namePlaceholder": "Pago rechazado",
+      "nameRequired": "Escribe un nombre.",
+      "slug": "Identificador",
+      "slugRequired": "Escribe un identificador.",
+      "slugInvalid": "Solo minúsculas, números y guiones.",
+      "slugTaken": "Otro escenario ya usa este identificador."
+    },
+    "create": {
+      "title": "Nuevo escenario",
+      "submit": "Crear escenario",
+      "startFrom": "Empezar desde",
+      "blank": "En blanco",
+      "blankDescription": "Sin cambios; los eliges tú."
+    },
+    "detail": {
+      "fix": "Revisa los valores marcados antes de guardar.",
+      "saveAndActivate": "Guardar y activar",
+      "howLabel": "Cómo se usa",
+      "how": "Actívalo para que todas las peticiones del proyecto lo usen, o envía esta cabecera en una petición para aplicarlo solo a ella. Así varios tests pueden usar escenarios distintos a la vez.",
+      "loadError": "No se pudo cargar el escenario.",
+      "notFound": "Este escenario ya no existe.",
+      "back": "Volver a escenarios"
+    },
+    "toasts": {
+      "created": "Escenario creado",
+      "createFailed": "No se pudo crear el escenario",
+      "saved": "Escenario guardado",
+      "updated": "Escenario renombrado",
+      "updateFailed": "No se pudo guardar el escenario",
+      "deleted": "Escenario eliminado",
+      "deleteFailed": "No se pudo eliminar el escenario",
+      "activated": "Escenario activado",
+      "deactivated": "Escenario desactivado",
+      "realData": "Todo vuelve a como lo tienes configurado.",
+      "toggleFailed": "No se pudo cambiar el escenario",
+      "headerCopied": "Cabecera copiada"
+    },
+    "notice": {
+      "title": "Escenario «{{name}}» activo.",
+      "open": "Ver escenario",
+      "data": "La API responde con {{value}}, no con estos registros.",
+      "dataTemplate": "los datos de «{{name}}»",
+      "dataSnapshot": "el snapshot «{{name}}»",
+      "dataCopy": "una copia guardada de los registros",
+      "forced": "este p-endpoint siempre envía la misma respuesta",
+      "forcedNamed": "este p-endpoint siempre envía «{{name}}»",
+      "forcedCount_one": "{{count}} p-endpoint siempre envía la misma respuesta",
+      "forcedCount_other": "{{count}} p-endpoints siempre envían la misma respuesta",
+      "streams_one": "Cambia el ritmo o los fallos de {{count}} stream.",
+      "streams_other": "Cambia el ritmo o los fallos de {{count}} streams.",
+      "webhooks_one": "Cambia cómo se entrega {{count}} webhook.",
+      "webhooks_other": "Cambia cómo se entregan {{count}} webhooks.",
+      "paused": "en pausa",
+      "speed": "ritmo x{{value}}",
+      "dropped": "{{value}} % de eventos perdidos",
+      "duplicated": "{{value}} % duplicados",
+      "disordered": "{{value}} % desordenados",
+      "delay": "{{value}} s de retraso"
+    },
+    "sequences": {
+      "title": "Secuencias",
+      "help": "Encadena escenarios con una duración cada uno: por ejemplo, 2 min normal, 1 min con la red lenta y 30 s con el servidor caído. Mientras corre, la secuencia decide qué escenario está activo. Sirve para demos y para probar cómo se recupera tu app.",
+      "new": "Nueva secuencia",
+      "newTitle": "Nueva secuencia",
+      "editTitle": "Editar secuencia",
+      "dialogDescription": "Cada paso sirve un escenario durante un tiempo, en orden.",
+      "create": "Crear secuencia",
+      "name": "Nombre",
+      "namePlaceholder": "Demo de resiliencia",
+      "nameRequired": "Ponle un nombre.",
+      "steps": "Pasos",
+      "stepScenario": "Escenario del paso {{index}}",
+      "stepLength": "Duración del paso {{index}}",
+      "unit": "Unidad",
+      "units": {
+        "s": "s",
+        "min": "min"
+      },
+      "removeStep": "Quitar el paso {{index}}",
+      "addStep": "Añadir paso",
+      "stepError": "Cada paso dura entre {{min}} s y 24 h.",
+      "loop": "Repetir al terminar",
+      "noScenario": "Sin escenario",
+      "running": "En curso",
+      "summary_one": "{{count}} paso, {{total}}",
+      "summary_other": "{{count}} pasos, {{total}}",
+      "summaryLoop_one": "{{count}} paso, {{total}}, se repite",
+      "summaryLoop_other": "{{count}} pasos, {{total}}, se repite",
+      "now_one": "Paso {{step}} de {{count}}: {{name}}. Quedan {{left}}.",
+      "now_other": "Paso {{step}} de {{count}}: {{name}}. Quedan {{left}}.",
+      "nowLoop_one": "Vuelta {{round}}, paso {{step}} de {{count}}: {{name}}. Quedan {{left}}.",
+      "nowLoop_other": "Vuelta {{round}}, paso {{step}} de {{count}}: {{name}}. Quedan {{left}}.",
+      "start": "Iniciar",
+      "stop": "Detener",
+      "menu": "Más acciones de {{name}}",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "confirmDelete": "¿Eliminar la secuencia «{{name}}»?",
+      "topbar": "Secuencia en curso: {{name}}",
+      "stopNamed": "Detener la secuencia {{name}}",
+      "time": {
+        "seconds_one": "{{count}} s",
+        "seconds_other": "{{count}} s",
+        "minutes_one": "{{count}} min",
+        "minutes_other": "{{count}} min",
+        "hours_one": "{{count}} h",
+        "hours_other": "{{count}} h"
+      },
+      "toasts": {
+        "created": "Secuencia creada",
+        "saved": "Secuencia guardada",
+        "saveFailed": "No se pudo guardar la secuencia",
+        "started": "Secuencia iniciada",
+        "stopped": "Secuencia detenida",
+        "deleted": "Secuencia eliminada"
+      }
+    }
+  },
+  "connectors": {
+    "help": "Credenciales de los servicios externos a los que el proyecto envía datos, como Kafka, Kinesis o BigQuery. Se guardan una vez y las usan los destinos de los streams. Los secretos no se vuelven a mostrar ni se exportan.",
+    "add": "Añadir conexión",
+    "empty": "Todavía no hay conexiones. Conecta un servicio para enviarle los eventos de tus streams.",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "menu": "Más acciones de {{name}}",
+    "usedBy_one": "{{service}}, en {{count}} destino",
+    "usedBy_other": "{{service}}, en {{count}} destinos",
+    "status": {
+      "OK": "Funciona",
+      "ERROR": "Falla",
+      "UNTESTED": "Sin probar"
+    },
+    "dialog": {
+      "newTitle": "Conectar un servicio",
+      "connectTitle": "Conectar {{service}}",
+      "editTitle": "Editar conexión"
+    },
+    "catalog": {
+      "categories": "Categorías",
+      "all": "Todos",
+      "search": "Buscar entre {{count}} servicios",
+      "noResults": "Ningún servicio coincide",
+      "back": "Volver al catálogo"
+    },
+    "form": {
+      "name": "Nombre",
+      "credentials": "Credenciales",
+      "optional": "{{label}} (opcional)",
+      "required": "Este campo es obligatorio",
+      "secretSaved": "Guardado. Escribe para cambiarlo",
+      "test": "Probar conexión",
+      "testing": "Probando…"
+    },
+    "toasts": {
+      "created": "Conexión guardada",
+      "updated": "Conexión actualizada",
+      "deleted": "Conexión eliminada",
+      "deleteFailed": "No se pudo eliminar la conexión",
+      "testOk": "La conexión funciona",
+      "testFailed": "La conexión falla"
+    },
+    "confirmDelete": {
+      "title": "¿Eliminar {{name}}?",
+      "description": "Se borran sus credenciales. No se puede deshacer.",
+      "inUse_one": "La usa {{count}} destino. Quítalo antes de eliminarla.",
+      "inUse_other": "La usan {{count}} destinos. Quítalos antes de eliminarla."
+    },
+    "categories": {
+      "queues": "Colas y mensajería",
+      "aws": "Amazon Web Services",
+      "google": "Google Cloud",
+      "azure": "Microsoft Azure",
+      "analytics": "Analítica y datos",
+      "observability": "Observabilidad",
+      "realtime": "Tiempo real",
+      "databases": "Bases de datos",
+      "messaging": "Chat y avisos",
+      "generic": "HTTP y automatización"
+    },
+    "fields": {
+      "bootstrapServers": "Servidores bootstrap",
+      "securityProtocol": "Protocolo de seguridad",
+      "saslMechanism": "Mecanismo SASL",
+      "username": "Usuario",
+      "password": "Contraseña",
+      "apiKey": "API key",
+      "apiSecret": "API secret",
+      "url": "URL",
+      "host": "Host",
+      "port": "Puerto",
+      "database": "Base de datos",
+      "vhost": "Virtual host",
+      "tls": "Usar TLS",
+      "token": "Token",
+      "region": "Región",
+      "accessKeyId": "Access key ID",
+      "secretAccessKey": "Secret access key",
+      "gcpProjectId": "ID del proyecto",
+      "serviceAccountJson": "Cuenta de servicio (JSON)",
+      "connectionString": "Cadena de conexión",
+      "namespace": "Espacio de nombres",
+      "accountName": "Cuenta",
+      "workspaceUrl": "URL del workspace",
+      "appId": "App ID",
+      "cluster": "Clúster",
+      "site": "Sitio",
+      "webhookUrl": "URL del webhook",
+      "botToken": "Token del bot",
+      "chatId": "ID del chat",
+      "warehouse": "Warehouse",
+      "organization": "Organización"
+    },
+    "targets": {
+      "topic": "Topic",
+      "queue": "Cola",
+      "stream": "Stream",
+      "exchange": "Exchange",
+      "subject": "Subject",
+      "channel": "Canal",
+      "table": "Tabla",
+      "index": "Índice",
+      "bucket": "Bucket y prefijo",
+      "eventBus": "Event bus",
+      "dataSource": "Data source",
+      "measurement": "Measurement",
+      "collection": "Colección",
+      "path": "Ruta",
+      "event": "Evento",
+      "function": "Función"
+    },
+    "destinations": {
+      "changes": "Qué cambios enviar",
+      "change": {
+        "CREATED": "Crear",
+        "UPDATED": "Editar",
+        "DELETED": "Borrar"
+      },
+      "noChanges": "Elige al menos un cambio.",
+      "sends": "Envía: {{changes}}",
+      "webhookChaosHelp": "Si está activo, los retrasos, duplicados y desorden del caos del webhook también llegan a este destino.",
+      "resourceTitle": "Avisar de cambios",
+      "resourceHelp": "Cada vez que se crea, edita o borra un registro, se envía un evento con el registro a la cola o servicio que elijas. Sirve para probar consumidores sin tocar tu backend.",
+      "resourceAddHint": "Kafka, RabbitMQ, SQS... cada cambio llega como un evento.",
+      "webhookTitle": "También entregar en",
+      "webhookHelp": "Además de llamar a la URL, cada entrega se publica en la cola o servicio que elijas, con el mismo contenido.",
+      "webhookAddHint": "Una cola o un servicio que reciba las mismas entregas."
+    }
+  },
+  "portability": {
+    "menuExport": "Exportar",
+    "menuImport": "Importar",
+    "kinds": {
+      "project": "Proyecto",
+      "resource": "Recurso",
+      "endpoint": "p-endpoint",
+      "stream": "Stream",
+      "webhook": "Webhook",
+      "scenario": "Escenario",
+      "sequence": "Secuencia",
+      "connection": "Conexión"
+    },
+    "export": {
+      "title": "Exportar {{name}}",
+      "projectTitle": "Exportar el proyecto",
+      "format": "Formato",
+      "records": "Incluir registros",
+      "recordsHelp": "Con los registros, quien lo importe tiene los mismos datos. Sin ellos el archivo pesa menos y los registros se generan de nuevo al importar.",
+      "size": "{{value}} KB",
+      "sizeMb": "{{value}} MB",
+      "folded_one": "{{count}} registro, clic para verlo",
+      "folded_other": "{{count}} registros, clic para verlos",
+      "copy": "Copiar el contenido",
+      "download": "Descargar",
+      "downloaded": "Archivo descargado",
+      "failed": "No se pudo preparar el archivo. Inténtalo de nuevo.",
+      "standard": "Tipo de documento",
+      "standards": {
+        "MOCKUPAPI": "MockupAPI",
+        "ASYNCAPI": "AsyncAPI"
+      },
+      "standardHelp": "MockupAPI guarda todo para volver a importarlo aquí. AsyncAPI es el estándar para describir APIs de eventos: describe los streams (canales, protocolo y la forma de sus mensajes) para documentarlos o generar clientes con otras herramientas."
+    },
+    "import": {
+      "title": "Importar",
+      "projectTitle": "Importar un proyecto",
+      "description": "Un archivo de MockupAPI, con una pieza o un proyecto entero, o un documento AsyncAPI. Antes de aplicar nada verás qué se crea.",
+      "projectDescription": "Se crea un proyecto nuevo con todo lo que trae el archivo.",
+      "drop": "Arrastra un archivo o haz clic para elegirlo",
+      "formats": "JSON o YAML exportado desde MockupAPI, o un documento AsyncAPI",
+      "paste": "O pega el contenido",
+      "review": "Revisar",
+      "back": "Atrás",
+      "unreadable": "El contenido no es un archivo de MockupAPI ni un documento AsyncAPI.",
+      "summary_one": "El archivo trae {{count}} pieza en {{format}}.",
+      "summary_other": "El archivo trae {{count}} piezas en {{format}}.",
+      "summaryProject_one": "Proyecto «{{name}}»: {{count}} pieza en {{format}}.",
+      "summaryProject_other": "Proyecto «{{name}}»: {{count}} piezas en {{format}}.",
+      "settings": "Ajustes del proyecto",
+      "exists": "Ya existe",
+      "actionFor": "Qué hacer con {{name}}",
+      "actions": {
+        "CREATE": "Crear",
+        "COPY": "Crear una copia",
+        "REPLACE": "Reemplazar",
+        "SKIP": "Omitir"
+      },
+      "done": {
+        "CREATE": "Creado",
+        "COPY": "Copiado",
+        "REPLACE": "Reemplazado",
+        "SKIP": "Omitido"
+      },
+      "failedPiece": "No se importó",
+      "run_one": "Importar {{count}} pieza",
+      "run_other": "Importar {{count}} piezas",
+      "importing": "Importando…",
+      "imported_one": "Se importó {{count}} pieza",
+      "imported_other": "Se importaron {{count}} piezas",
+      "outcomeTitle": "Resultado de la importación",
+      "failed": "No se pudo importar el archivo"
+    },
+    "warnings": {
+      "SECRETS_REMOVED": "La conexión «{{item}}» va sin credenciales: escríbelas en Configuración > Conexiones.",
+      "AUTH_REMOVED": "La autenticación de «{{item}}» va sin sus claves: vuelve a escribirlas tras importar.",
+      "SNAPSHOT_DROPPED": "El escenario «{{item}}» usaba un snapshot, que no viaja en el archivo: queda sin datos propios.",
+      "REPLAY_DROPPED": "El stream «{{item}}» reproducía un archivo, que no viaja: se exporta con sus propios campos.",
+      "MISSING_REFERENCE": "«{{item}}» apunta a «{{detail}}», que no existe en el proyecto: esa parte se dejó fuera.",
+      "PROJECT_SETTINGS": "Los ajustes del proyecto no se cambiaron."
+    }
+  },
+  "docs": {
+    "title": "Documentación",
+    "help": "La API de este proyecto tal como la usa quien la consume: rutas, parámetros, respuestas, streams y webhooks, con ejemplos. Se genera sola y se actualiza con cada cambio.",
+    "index": "Índice de la documentación",
+    "overview": "Introducción",
+    "baseUrl": "URL base",
+    "authTitle": "Autenticación",
+    "auth": {
+      "NONE": "Las peticiones no necesitan credenciales.",
+      "API_KEY": "Envía tu clave en la cabecera {{header}}.",
+      "BEARER": "Envía un token en la cabecera Authorization: Bearer <token>.",
+      "BASIC": "Envía usuario y contraseña en la cabecera Authorization: Basic."
+    },
+    "authOwn": "Este p-endpoint pide su propia autenticación.",
+    "sections": {
+      "resources": "Recursos",
+      "endpoints": "p-endpoints",
+      "streams": "Streams",
+      "webhooks": "Webhooks"
+    },
+    "pathParam": "Parte de la ruta.",
+    "defaultResponse": "Cuando ninguna otra respuesta aplica",
+    "fields": "Campos",
+    "required": "Obligatorio",
+    "optional": "Opcional",
+    "params": "Parámetros",
+    "body": "Cuerpo de la petición",
+    "bodyFree": "Cualquier JSON: este p-endpoint no exige una forma.",
+    "responses": "Respuestas",
+    "noBody": "Sin cuerpo",
+    "languages": {
+      "curl": "cURL",
+      "javascript": "JavaScript",
+      "python": "Python",
+      "java": "Java"
+    },
+    "language": "Lenguaje del ejemplo",
+    "request": "Petición",
+    "response": "Respuesta",
+    "try": "Probar",
+    "trying": "Enviando…",
+    "tryResult": "{{status}} en {{ms}} ms",
+    "tryFailed": "No se pudo enviar la petición.",
+    "tryAgain": "Volver al ejemplo",
+    "copy": "Copiar el ejemplo",
+    "streams": {
+      "connect": "Conectarse",
+      "channel": {
+        "SSE": "Server-Sent Events: una conexión HTTP abierta que recibe cada evento como un mensaje.",
+        "WEBSOCKET": "WebSocket: una conexión abierta que recibe cada evento como un mensaje."
+      },
+      "rate": "Unos {{value}} eventos por minuto.",
+      "event": "Evento de ejemplo"
+    },
+    "webhooks": {
+      "description": "MockupAPI envía un {{method}} a la URL de tu app cada vez que ocurre.",
+      "when": "Cuándo se envía",
+      "signature": "Cada entrega lleva la cabecera {{header}} con una firma HMAC-SHA256 del cuerpo.",
+      "unsigned": "Las entregas no van firmadas.",
+      "arrives": "Así llega a tu app"
+    },
+    "download": "Descargar",
+    "downloads": {
+      "openapi": "OpenAPI",
+      "openapiHint": "p-endpoints y recursos",
+      "asyncapi": "AsyncAPI",
+      "asyncapiHint": "Streams",
+      "downloaded": "Archivo descargado"
+    },
+    "share": "Compartir",
+    "shareTitle": "Compartir la documentación",
+    "shareDescription": "Quien tenga el enlace la ve en modo lectura, sin cuenta. Puedes dejar de compartirla cuando quieras.",
+    "shareSwitch": "Cualquiera con el enlace puede verla",
+    "link": "Enlace",
+    "copyLink": "Copiar el enlace",
+    "sharedOn": "Documentación compartida",
+    "sharedOff": "La documentación ya no se comparte",
+    "loadError": "No pudimos cargar la documentación.",
+    "empty": {
+      "title": "Aún no hay nada que documentar",
+      "description": "Crea un recurso, un p-endpoint, un stream o un webhook y aparecerá aquí con sus ejemplos."
+    },
+    "public": {
+      "madeWith": "Hecha con MockupAPI",
+      "notFoundTitle": "Esta documentación no está disponible",
+      "notFoundDescription": "El enlace no existe o ya no se comparte."
+    }
+  },
+  "overview": {
+    "live": "En vivo",
+    "idle": "Sin actividad ahora",
+    "requests": {
+      "title": "Últimas peticiones",
+      "empty": "Aún no hay peticiones. Prueba una desde la Consola o la Documentación.",
+      "all": "Ver en el Inspector"
+    },
+    "top": {
+      "title": "p-endpoints más usados",
+      "hint": "Últimos 7 días",
+      "empty": "Aún sin uso.",
+      "requests": "{{value}} peticiones"
+    },
+    "steps": {
+      "hide": "Ocultar los primeros pasos",
+      "items": {
+        "resource": {
+          "title": "Crea un recurso",
+          "description": "Los datos que devuelve tu API, con registros generados al momento."
+        },
+        "request": {
+          "title": "Haz tu primera petición",
+          "description": "Desde la Consola, la Documentación o tu propia app."
+        },
+        "stream": {
+          "title": "Crea un stream",
+          "description": "Eventos en tiempo real por SSE o WebSocket."
+        },
+        "webhook": {
+          "title": "Crea un webhook",
+          "description": "Avisa a tu app cuando algo pasa."
+        },
+        "docs": {
+          "title": "Comparte la documentación",
+          "description": "Un enlace de solo lectura para tu equipo."
+        }
+      },
+      "next": "Siguiente paso: {{title}}",
+      "start": "Empezar",
+      "ring": "{{done}} de {{total}} pasos hechos"
+    },
+    "empty": {
+      "title": "Empecemos por lo básico",
+      "description": "Este proyecto aún no tiene piezas. Con estos pasos, en unos minutos tendrás una API que responde."
+    },
+    "pulse": {
+      "title": "Peticiones en las últimas 24 h",
+      "errors": "Errores",
+      "latency": "Latencia p95",
+      "peak": "Hora pico",
+      "perHour": "{{value}} peticiones",
+      "chart_one": "{{count}} petición en las últimas 24 horas",
+      "chart_other": "{{count}} peticiones en las últimas 24 horas",
+      "dayAgo": "Hace 24 h",
+      "halfDayAgo": "Hace 12 h",
+      "now": "Ahora"
+    },
+    "tiles": {
+      "resources": "Recursos",
+      "records_one": "{{value}} registro",
+      "records_other": "{{value}} registros",
+      "resourcesHint_one": "En {{count}} recurso",
+      "resourcesHint_other": "En {{count}} recursos",
+      "streams": "Streams",
+      "perMinute": "{{value}} ev/min",
+      "streamsHint": "{{running}} de {{total}} enviando",
+      "webhooks": "Webhooks entregados",
+      "webhooksHint_one": "{{count}} entrega en 24 h",
+      "webhooksHint_other": "{{count}} entregas en 24 h",
+      "webhooksBars": "Entregas por hora, correctas y fallidas",
+      "noDeliveries": "Sin entregas en 24 h",
+      "scenario": "Escenario activo",
+      "realData": "Datos reales",
+      "noScenario": "Ningún escenario activo",
+      "sequence": "Secuencia {{name}}",
+      "none": "Aún no hay ninguno",
+      "resourcesBar": "Registros por recurso",
+      "streamsBar": "Eventos por minuto de cada stream"
+    },
+    "connectionsFailing_one": "La conexión {{names}} tiene un error: sus destinos no reciben datos.",
+    "connectionsFailing_other": "{{count}} conexiones tienen un error ({{names}}): sus destinos no reciben datos.",
+    "actions": {
+      "title": "¿Qué quieres hacer?",
+      "items": {
+        "rest": {
+          "title": "Simular una API REST",
+          "hint": "Un recurso con sus rutas y datos de ejemplo"
+        },
+        "custom": {
+          "title": "Diseñar una respuesta a medida",
+          "hint": "Reglas, retrasos y errores en un p-endpoint"
+        },
+        "realtime": {
+          "title": "Enviar datos en tiempo real",
+          "hint": "Un stream por SSE o WebSocket"
+        },
+        "notify": {
+          "title": "Avisar a mi app cuando algo pase",
+          "hint": "Un webhook con firma y reintentos"
+        },
+        "failures": {
+          "title": "Probar si mi app aguanta fallos",
+          "hint": "Un escenario de servidor inestable"
+        },
+        "request": {
+          "title": "Hacer una petición",
+          "hint": "En la Consola, con cualquier método"
+        },
+        "watch": {
+          "title": "Ver qué está llamando mi app",
+          "hint": "Cada petición en vivo, en el Inspector"
+        },
+        "share": {
+          "title": "Compartir la API con mi equipo",
+          "hint": "Documentación con ejemplos y un enlace"
+        }
+      }
+    },
+    "ideas": {
+      "title": "Ideas para este proyecto",
+      "none": "Todo en orden. Vuelve cuando el proyecto crezca.",
+      "resourceStream": "«{{name}}» tiene {{count}} registros pero ningún stream: emite sus cambios en tiempo real.",
+      "resourceStreamAction": "Crear un stream",
+      "resourceWebhook": "Nadie se entera cuando cambia «{{name}}»: un webhook puede avisar a tu app.",
+      "resourceWebhookAction": "Crear un webhook",
+      "endpointErrors": "{{route}} falla en el {{value}} % de las peticiones de esta semana.",
+      "endpointErrorsAction": "Revisar sus respuestas",
+      "streamPaused_one": "{{name}} está en pausa: sus clientes no reciben eventos.",
+      "streamPaused_other": "{{count}} streams están en pausa, entre ellos {{name}}.",
+      "streamPausedAction": "Ver los streams",
+      "scenario": "Prueba tu app con «{{name}}» antes de que pase de verdad.",
+      "scenarioAction": "Activarlo",
+      "docs": "La documentación es privada: compártela y tu equipo verá rutas y ejemplos sin pedirte nada.",
+      "docsAction": "Compartir",
+      "sequence": "Encadena escenarios en una secuencia para una demo de resiliencia.",
+      "sequenceAction": "Crear una secuencia",
+      "help": "Se calculan solas mirando el proyecto: p-endpoints que fallan mucho, streams en pausa, recursos sin stream o sin webhook, documentación sin compartir o escenarios sin probar. Salen las dos más importantes y cambian a medida que las resuelves."
+    }
+  },
+  "account": {
+    "roles": {
+      "ADMIN": "Administrador",
+      "USER": "Usuario"
+    },
+    "since": "Miembro desde el {{date}}",
+    "profile": {
+      "title": "Perfil",
+      "description": "Cómo te ven los demás y dónde te escribimos.",
+      "name": "Nombre",
+      "email": "Correo",
+      "username": "Usuario",
+      "managed": "El usuario y el rol los asigna un administrador.",
+      "saved": "Perfil guardado",
+      "saveFailed": "No se pudo guardar el perfil.",
+      "emailTaken": "Otra cuenta ya usa ese correo."
+    },
+    "password": {
+      "title": "Contraseña",
+      "description": "Cámbiala cuando quieras; necesitas la actual para hacerlo.",
+      "current": "Contraseña actual",
+      "new": "Nueva contraseña",
+      "repeat": "Repítela",
+      "rule": "Entre 8 y 72 caracteres, con al menos una letra y un número.",
+      "strength": {
+        "0": "No cumple los requisitos",
+        "1": "Débil",
+        "2": "Aceptable",
+        "3": "Fuerte",
+        "4": "Muy fuerte"
+      },
+      "mismatch": "No coincide con la nueva contraseña.",
+      "submit": "Cambiar contraseña",
+      "changed": "Contraseña cambiada",
+      "wrongCurrent": "La contraseña actual no es correcta.",
+      "failed": "No se pudo cambiar la contraseña."
+    },
+    "preferences": {
+      "title": "Preferencias",
+      "description": "Cómo se ve MockupAPI para ti, en este navegador.",
+      "theme": "Tema",
+      "themes": {
+        "light": "Claro",
+        "dark": "Oscuro",
+        "system": "Sistema"
+      },
+      "language": "Lenguaje de los ejemplos de código"
+    },
+    "tokens": {
+      "title": "Tokens de acceso",
+      "description": "Claves personales para usar la API de MockupAPI desde scripts, CI o la línea de comandos. Tienen tus mismos permisos.",
+      "empty": "Aún no tienes tokens.",
+      "new": "Crear token",
+      "newTitle": "Nuevo token de acceso",
+      "newDescription": "Dale un nombre que diga dónde lo vas a usar.",
+      "name": "Nombre",
+      "nameHint": "Por ejemplo, el repositorio o la máquina.",
+      "namePlaceholder": "CI de GitHub",
+      "expiry": "Caduca",
+      "expiries": {
+        "30": "En 30 días",
+        "90": "En 90 días",
+        "365": "En un año",
+        "never": "Nunca"
+      },
+      "create": "Crear token",
+      "createFailed": "No se pudo crear el token.",
+      "createdTitle": "Token creado",
+      "createdDescription": "Úsalo en la cabecera Authorization de tus peticiones.",
+      "copy": "Copiar el token",
+      "onlyOnce": "Cópialo ahora: por seguridad no se guarda en claro y no podrás verlo de nuevo.",
+      "example": "Ejemplo",
+      "done": "Listo",
+      "used": "Usado {{when}}",
+      "neverUsed": "Sin usar todavía",
+      "expires": "Caduca el {{date}}",
+      "noExpiry": "No caduca",
+      "expired": "Caducado",
+      "revoke": "Revocar",
+      "revokeTitle": "¿Revocar «{{name}}»?",
+      "revokeDescription": "Lo que lo use dejará de funcionar al momento. No se puede deshacer.",
+      "revoked": "Token revocado"
+    }
+  },
+  "admin": {
+    "title": "Usuarios",
+    "help": "Quién puede entrar a esta instalación de MockupAPI. Los administradores crean cuentas, cambian roles y pueden desactivar o eliminar a cualquiera; los usuarios solo ven sus propios proyectos.",
+    "new": "Nuevo usuario",
+    "search": "Buscar usuarios",
+    "loadError": "No pudimos cargar los usuarios.",
+    "empty": "Aún no hay usuarios",
+    "noResults": "Ningún usuario coincide",
+    "filter": {
+      "legend": "Filtrar usuarios",
+      "all": "Todos",
+      "admins": "Administradores",
+      "disabled": "Desactivados"
+    },
+    "columns": {
+      "user": "Usuario",
+      "email": "Correo",
+      "role": "Rol",
+      "status": "Estado",
+      "since": "Alta",
+      "actions": "Acciones"
+    },
+    "status": {
+      "active": "Activo",
+      "disabled": "Desactivado"
+    },
+    "you": "Tú",
+    "actions": "Acciones de {{name}}",
+    "edit": "Editar",
+    "resetPassword": "Restablecer contraseña",
+    "disable": "Desactivar",
+    "enable": "Activar",
+    "delete": "Eliminar",
+    "form": {
+      "newTitle": "Nuevo usuario",
+      "newDescription": "Le generamos una contraseña; tú se la pasas y la cambia en Mi cuenta.",
+      "editTitle": "Editar a {{name}}",
+      "name": "Nombre",
+      "username": "Usuario",
+      "usernameFixed": "No se puede cambiar.",
+      "email": "Correo",
+      "role": "Rol",
+      "roleHint": {
+        "USER": "Ve y gestiona solo sus proyectos.",
+        "ADMIN": "Además, gestiona los usuarios de la instalación."
+      },
+      "password": "Contraseña",
+      "passwordHint": "Generada al azar. Puedes pedir otra o copiarla.",
+      "create": "Crear usuario"
+    },
+    "created": {
+      "title": "Usuario creado",
+      "description": "Pásale estos datos para que entre.",
+      "onlyOnce": "La contraseña no se vuelve a mostrar. Si se pierde, puedes restablecerla.",
+      "copyBoth": "Copiar acceso",
+      "copied": "Acceso copiado",
+      "both": "Entra en {{url}} con el usuario {{username}} y la contraseña {{password}}. Cámbiala en Mi cuenta.",
+      "done": "Listo"
+    },
+    "password": {
+      "title": "Restablecer la contraseña de {{name}}",
+      "description": "Su contraseña actual deja de valer. Pásale la nueva para que entre.",
+      "submit": "Restablecer",
+      "doneTitle": "Contraseña restablecida",
+      "doneDescription": "{{name}} ya puede entrar con la nueva contraseña.",
+      "regenerate": "Generar otra",
+      "copy": "Copiar la contraseña"
+    },
+    "confirmDelete": {
+      "title": "¿Eliminar a {{name}}?",
+      "description": "Pierde el acceso al momento y se borran sus proyectos. Si solo quieres quitarle el acceso, desactívalo."
+    },
+    "toasts": {
+      "saved": "Usuario guardado",
+      "saveFailed": "No se pudo guardar el usuario.",
+      "taken": "Ya existe un usuario con ese nombre de usuario o correo.",
+      "enabled": "Usuario activado",
+      "disabled": "Usuario desactivado",
+      "deleted": "Usuario eliminado",
+      "resetFailed": "No se pudo restablecer la contraseña."
+    }
   }
 }

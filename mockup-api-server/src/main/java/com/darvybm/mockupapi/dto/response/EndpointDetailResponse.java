@@ -18,6 +18,8 @@ public record EndpointDetailResponse(
     boolean enabled,
     @Nullable Instant expiresAt,
     AuthMode authMode,
+    /** The endpoint's own authentication, without secrets; present only when it is custom. */
+    @Nullable AuthSettingsResponse auth,
     List<EndpointResponseDto> responses,
     Instant createdAt,
     Instant updatedAt) {}

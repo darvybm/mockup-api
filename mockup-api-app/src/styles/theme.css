@@ -45,6 +45,9 @@
   --mk-success: light-dark(#2f7d5b, #86d5ae);
   --mk-warning: light-dark(#9a6b12, #e8c170);
   --mk-danger: light-dark(#b64235, #f2a08f);
+  /* Fill of destructive buttons: dark enough for white text in both themes. */
+  --mk-danger-solid: light-dark(#b64235, #c4473a);
+  --mk-danger-solid-hover: light-dark(#9c372c, #d0574a);
 
   /* HTTP methods */
   --mk-method-get: light-dark(#2f7d5b, #86d5ae);
@@ -53,12 +56,29 @@
   --mk-method-patch: light-dark(#7a4fb0, #d3b0ee);
   --mk-method-delete: light-dark(#b64235, #f2a08f);
 
+  /* Marketing pages: warm glow, faint brand strokes and dotted textures */
+  --mk-warm: light-dark(#fbe9dd, #1e140f);
+  --mk-glow: light-dark(rgb(230 105 51 / 0.14), rgb(240 129 79 / 0.14));
+  --mk-stroke-faint: light-dark(rgb(230 105 51 / 0.16), rgb(240 129 79 / 0.18));
+  --mk-dot: light-dark(#e3e6eb, #1f242c);
+  --mk-dot-strong: light-dark(#c5cbd3, #3a414c);
+  --mk-ink-line: light-dark(#0e1116, #3a414c);
+  /*
+   * The edge and the bottom of the pressable marketing buttons: the black ink outline of the design
+   * in light mode; in dark mode a deeper shade of the button itself, like a solid key.
+   */
+  --mk-press-brand: light-dark(#0e1116, #9c4520);
+  --mk-press-neutral: light-dark(#0e1116, #050608);
+  --mk-press-neutral-edge: light-dark(#0e1116, #3a414c);
+
   /* Elevation */
   --mk-overlay: light-dark(rgb(23 23 23 / 0.4), rgb(0 0 0 / 0.6));
 
   /* light-dark() only accepts colors, so the layered shadows switch by scheme below. */
   --mk-shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px rgb(0 0 0 / 0.07);
   --mk-shadow-overlay: 0 24px 60px rgb(14 17 22 / 0.18);
+  /* A card under the pointer: a touch more lift than at rest, far from an overlay. */
+  --mk-shadow-card-hover: 0 2px 4px rgb(0 0 0 / 0.05), 0 14px 32px rgb(0 0 0 / 0.09);
 }
 
 [data-theme="light"] {
@@ -67,14 +87,18 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --mk-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.35);
+  /* Dark cards: no shadow, only a hairline so they never melt into the canvas. */
+  --mk-shadow-card: 0 0 0 1px rgb(255 255 255 / 0.07);
   --mk-shadow-overlay: 0 24px 60px rgb(0 0 0 / 0.5);
+  --mk-shadow-card-hover: 0 0 0 1px rgb(255 255 255 / 0.11);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --mk-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.35);
+    /* Dark cards: no shadow, only a hairline so they never melt into the canvas. */
+    --mk-shadow-card: 0 0 0 1px rgb(255 255 255 / 0.07);
     --mk-shadow-overlay: 0 24px 60px rgb(0 0 0 / 0.5);
+    --mk-shadow-card-hover: 0 0 0 1px rgb(255 255 255 / 0.11);
   }
 }
 
@@ -104,6 +128,8 @@
   --color-success: var(--mk-success);
   --color-warning: var(--mk-warning);
   --color-danger: var(--mk-danger);
+  --color-danger-solid: var(--mk-danger-solid);
+  --color-danger-solid-hover: var(--mk-danger-solid-hover);
 
   --color-method-get: var(--mk-method-get);
   --color-method-post: var(--mk-method-post);
@@ -113,11 +139,23 @@
 
   --color-overlay: var(--mk-overlay);
 
+  --color-warm: var(--mk-warm);
+  --color-glow: var(--mk-glow);
+  --color-stroke-faint: var(--mk-stroke-faint);
+  --color-dot: var(--mk-dot);
+  --color-dot-strong: var(--mk-dot-strong);
+  --color-ink-line: var(--mk-ink-line);
+  --color-press-brand: var(--mk-press-brand);
+  --color-press-neutral: var(--mk-press-neutral);
+  --color-press-neutral-edge: var(--mk-press-neutral-edge);
+
   --shadow-card: var(--mk-shadow-card);
   --shadow-overlay: var(--mk-shadow-overlay);
+  --shadow-card-hover: var(--mk-shadow-card-hover);
 
-  --radius-sm: 5px;
-  --radius-md: 7px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
 }

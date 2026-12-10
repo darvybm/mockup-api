@@ -1,4 +1,4 @@
-import { useId, type ReactElement } from "react";
+import { useId, type ReactElement, type ReactNode } from "react";
 
 interface FieldControlProps {
   id: string;
@@ -8,6 +8,8 @@ interface FieldControlProps {
 
 interface FieldProps {
   label: string;
+  /** Shown at the right of the label, such as a "Forgot it?" link. */
+  labelAside?: ReactNode;
   error?: string | undefined;
   hint?: string;
   /** Receives the props that link the control to its label, hint and error message. */
@@ -15,7 +17,7 @@ interface FieldProps {
 }
 
 /** Label, form control, hint and error message, wired together for assistive technology. */
-export function Field({ label, error, hint, children }: FieldProps) {
+export function Field({ label, labelAside, error, hint, children }: FieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -23,9 +25,12 @@ export function Field({ label, error, hint, children }: FieldProps) {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-fg">
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor={id} className="text-sm font-medium text-fg">
+          {label}
+        </label>
+        {labelAside}
+      </div>
       {children({ id, "aria-invalid": Boolean(error), "aria-describedby": describedBy })}
       {hint && !error && (
         <p id={hintId} className="text-xs text-fg-subtle">
