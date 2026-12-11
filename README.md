@@ -122,6 +122,10 @@ pnpm dev
 Open `http://localhost:5173`. If the server runs on another port, copy `.env.example` to
 `.env.local` and set `API_PROXY_TARGET`.
 
+The web app can also run without the server, on in-browser mocks: set `VITE_USE_MOCKS=true` in
+`.env.local` and sign in with `admin` / `admin123`. The mocks implement every screen; the server
+implements a growing part of them (see [The API contract](#the-api-contract)).
+
 ### 3. Explore the API
 
 - Interactive API docs: `http://localhost:8080/swagger-ui.html`
@@ -160,13 +164,25 @@ mockup-api/
 | Format | `./gradlew spotlessApply` | `pnpm format` |
 | Lint and type-check | `./gradlew build` | `pnpm lint` and `pnpm typecheck` |
 | Full check (as in CI) | `./gradlew build` | `pnpm lint && pnpm format:check && pnpm test && pnpm build` |
+| Contract check | `./gradlew build` first | `pnpm contract:check` |
 
-When the management API changes, regenerate the web app types with the server running:
+### The API contract
+
+`mockup-api-app/src/lib/api/schema.d.ts` is the contract between the web app and the server. It
+describes every operation the screens use, including those the server does not implement yet, and
+it is edited by hand: the server implements it, not the other way around.
+
+The server's build exports the OpenAPI document it publishes to `build/openapi.json`. The contract
+check compares both and fails when an operation the server implements differs from the contract,
+or when the server serves one the contract does not describe. Operations still to implement are
+listed, not reported as errors.
 
 ```bash
-cd mockup-api-app
-pnpm api:types
+cd mockup-api-server && ./gradlew build
+cd ../mockup-api-app && pnpm contract:check
 ```
+
+CI runs the same check after the server build.
 
 ## Roadmap
 

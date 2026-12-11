@@ -1,0 +1,16 @@
+# Differences between the server and the app's contract that are known and planned.
+# The contract check reports them without failing; remove a line once the server matches.
+
+# Project settings: the server has no automatic snapshot settings yet (autoSnapshots and
+# autoSnapshotsKeep).
+GET /api/projects/{id}: the response does not fit the app
+PUT /api/projects/{id}: the response does not fit the app
+PUT /api/projects/{id}/settings: the response does not fit the app
+PUT /api/projects/{id}/auth: the response does not fit the app
+POST /api/projects: the response does not fit the app
+POST /api/projects/{id}/public-id: the response does not fit the app
+
+# Endpoints: the app sends auth: null for endpoints that inherit the project's authentication,
+# and the server's document does not mark auth as nullable.
+POST /api/projects/{projectId}/endpoints: the body does not fit the server
+PUT /api/projects/{projectId}/endpoints/{id}: the body does not fit the server

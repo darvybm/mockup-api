@@ -9,9 +9,31 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 class OpenApiDocumentationTest extends ApiTestSupport {
+
+  /** Where the web app's contract check reads the server's document from. */
+  private static final Path EXPORTED_DOCUMENT = Path.of("build", "openapi.json");
+
+  /**
+   * Saves the OpenAPI document the server publishes, so the web app can check that its contract
+   * (src/lib/api/schema.d.ts) matches what is implemented. Runs with the rest of the build.
+   */
+  @Test
+  void exportsTheDocumentForTheContractCheck() throws Exception {
+    String document =
+        mockMvc
+            .perform(get("/v3/api-docs"))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    Files.createDirectories(EXPORTED_DOCUMENT.getParent());
+    Files.writeString(EXPORTED_DOCUMENT, document);
+  }
 
   @Test
   void specIsPublicAndDescribesOnlyTheManagementApi() throws Exception {
