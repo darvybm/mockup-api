@@ -18,7 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "api:types": "pnpm dlx --package=openapi-typescript@7.13.0 --package=typescript@5.9.3 openapi-typescript http://localhost:8080/v3/api-docs -o src/lib/api/schema.d.ts"
+    "contract:check": "node scripts/contract/check.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

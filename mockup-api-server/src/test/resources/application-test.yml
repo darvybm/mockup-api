@@ -3,6 +3,10 @@ spring:
   datasource:
     url: jdbc:tc:postgresql:18-alpine:///mockupapi
 
+# The controllers that only exist in tests (such as /api/test) are not part of the API document.
+springdoc:
+  paths-to-exclude: /api/test/**
+
 mockupapi:
   admin:
     # Tests create their own users; the startup administrator would interfere with them.

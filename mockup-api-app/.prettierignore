@@ -3,3 +3,6 @@ coverage
 public
 pnpm-lock.yaml
 src/lib/api/schema.d.ts
+scripts/contract/.generated
+.vitest
+.impeccable
